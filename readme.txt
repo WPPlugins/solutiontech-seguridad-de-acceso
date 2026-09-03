@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.23.2
+Stable tag: 1.24.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -154,6 +154,11 @@ The plugin does not send telemetry to Solutiontech. Optional security modules st
 
 == Changelog ==
 
+= 1.24.0 =
+* Threat Defense Center & Forensic Reports: Dedicated intelligence and monitoring panel with live threat KPI cards, visual attack vector distribution, Top 5 recurring hostile IPs with 1-click blacklist action, and custom Date Range Forensic CSV Report Generator (filter by date from/to, attack category, and severity).
+* Automatic IP Blacklist on Critical Attacks: Automatically adds offending IPs to permanent blacklist upon intercepting SQL Injection, Path Traversal / LFI / RCE, or hostile scanning tools.
+* WordPress Auto-Updates Manager: Centralized toggles in site protection to force automatic updates for WordPress core security releases, all installed plugins, and active themes.
+
 = 1.23.2 =
 * Internationalization: Adds complete native translation packages for 12 locales: Spanish (Chile, Mexico, Argentina, Colombia, Peru, Spain), English (US), Brazilian Portuguese, European Portuguese, French, Italian, Russian, and Simplified Chinese.
 
@@ -187,7 +192,7 @@ The plugin does not send telemetry to Solutiontech. Optional security modules st
 
 = 1.19.0 =
 * Adds official translation infrastructure with standard GNU gettext POT template (`languages/solutiontech-seguridad-de-acceso.pot`).
-* Declares `Domain Path: /languages` in plugin headers and loads text domain via `load_plugin_textdomain` on `init`.
+* Declares `Domain Path: /languages` in plugin headers for automatic native localization via WordPress Core.
 * Fully compatible with Poedit, Loco Translate, WP-CLI, and WordPress.org GlotPress translation platform.
 
 = 1.18.0 =

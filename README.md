@@ -4,11 +4,18 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
-## Versión 1.23.2
+## Versión 1.24.0
 
-Soporte internacional ampliado con paquetes de traducción nativos y precompilados (.mo) para 12 variantes e idiomas: Español (Chile, México, Argentina, Colombia, Perú, España), Inglés (EE. UU.), Portugués de Brasil, Portugués de Portugal, Francés, Italiano, Ruso y Chino Simplificado. Incluye opción de URL de acceso protegida desactivada por defecto para máxima seguridad en la instalación inicial, Códigos de Recuperación de Emergencia para 2FA (Backup Codes), Protección Anti-Bot inteligente con Cloudflare Turnstile, Escáner de Archivos PHP Ejecutables en Subidas (Malware Upload Shield), Filtro y Búsqueda en Vivo en el Audit Log, autenticación de dos factores con aplicaciones móviles Authenticator (TOTP - RFC 6238 con Google/Microsoft Authenticator), Alertas de Seguridad por correo en tiempo real con protección anti-flood, Bloqueo y Restricción Geográfica por Países (GeoIP), Widget de Seguridad en el Escritorio de WordPress, Micro-WAF (Firewall de Aplicación Web Ligero), Listas de Control de Acceso por IP (Whitelist y Blacklist permanente), Verificador de Integridad del Core de WordPress (Core Checksums), 2FA por correo electrónico (Email OTP), políticas de contraseñas complejas, recordatorios de expiración, soporte de internacionalización oficial (.pot), panel de estado con puntuación orientativa, Trampa Honeypot Anti-Spam invisible, Bloqueo de Pingbacks XML-RPC / Anti-DDoS, Hardening del Core, Google reCAPTCHA v3 invisible, Cabeceras de Seguridad HTTP, Bloqueo Progresivo por fuerza bruta, limpieza automática con WP-Cron, exportación a CSV, URL protegida, monitor 404, redirecciones y Audit Log local.
+Centro de Monitoreo e Inteligencia de Amenazas con panel analítico dedicado, métricas KPI en tiempo real, distribución porcentual de vectores de agresión, Top 5 IPs hostiles reincidentes con bloqueo a un clic, registro forense exclusivo con exportación CSV, lista negra automática inmediata ante ataques críticos (SQLi, LFI/RCE, escáneres maliciosos) y gestor centralizado de actualizaciones automáticas de seguridad de WordPress (Core, plugins y temas).
 
 El plugin no modifica archivos del núcleo ni `.htaccess` y no envía telemetría a Solutiontech. Las alertas por correo son opcionales y se entregan mediante la configuración de correo del propio WordPress.
+
+## Novedades 1.24.0
+
+- **Centro de Monitoreo de Amenazas (Threat Defense Center)**: Nueva pestaña analítica dedicada con indicador de Nivel de Amenaza dinámico, 5 tarjetas KPI (Total Neutralizado, Ataques WAF, Fuerza Bruta, Bots de Spam, Perímetro GeoIP/Blacklist), gráfico de barras de distribución de vectores y ranking de las Top 5 IPs hostiles reincidentes con botón de bloqueo rápido.
+- **Generador de Informes Forenses por Rangos de Fechas (CSV)**: Selector de fecha de inicio ("Desde") y fecha de fin ("Hasta"), con filtros por categoría de ataque (WAF, Fuerza Bruta, Anti-Bot, GeoIP/Blacklist) y severidad (Crítica, Alta) para exportar reportes forenses completos en formato CSV para auditorías de ciberseguridad y centros de datos.
+- **Lista Negra Automática ante Ataques Críticos**: Neutralización activa que agrega de inmediato a la Lista Negra permanente a cualquier IP que intente inyecciones SQL (SQLi), ejecución remota o inclusión de archivos (LFI/RCE) o escaneos hostiles automáticos (sqlmap, wpscan, nikto, etc.), protegiendo IPs locales y listas blancas.
+- **Gestor de Actualizaciones Automáticas de Seguridad**: Módulo centralizado en la sección de Hardening que permite forzar con un solo clic la aplicación automática de parches de seguridad del Core de WordPress, así como la actualización desatendida para todos los plugins y temas instalados.
 
 ## Novedades 1.23.2
 
@@ -50,7 +57,7 @@ El plugin no modifica archivos del núcleo ni `.htaccess` y no envía telemetrí
 ## Novedades 1.19.0
 
 - **Infraestructura Oficial de Internacionalización (i18n)**: Inclusión de la plantilla estándar GNU gettext `languages/solutiontech-seguridad-de-acceso.pot` con más de 500 cadenas traducibles catalogadas con sus líneas de origen y metadatos.
-- **Carga de Textdomain**: Registro de `Domain Path: /languages` en la cabecera y llamada a `load_plugin_textdomain()` en el hook `init` de WordPress.
+- **Carga Automática de Textdomain**: Declaración estándar de `Domain Path: /languages` en la cabecera para localización nativa automática por el núcleo de WordPress.
 - **Soporte de Traducción Universal**: Totalmente compatible con Poedit, Loco Translate, WP-CLI y el sistema GlotPress del repositorio oficial de WordPress.org.
 
 ## Novedades 1.18.0

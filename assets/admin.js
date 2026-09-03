@@ -249,4 +249,24 @@ document.addEventListener('DOMContentLoaded', function () {
     logSearchInput.addEventListener('input', filterLogs);
     logFilterSelect.addEventListener('change', filterLogs);
   }
+
+  var threatSearchInput = document.getElementById('st-threat-search-input');
+  var threatFilterSelect = document.getElementById('st-threat-category-filter');
+  var threatsTable = document.getElementById('st-threat-logs-table');
+  if (threatsTable && threatSearchInput && threatFilterSelect) {
+    var threatRows = Array.prototype.slice.call(threatsTable.querySelectorAll('tbody tr'));
+    function filterThreats() {
+      var query = (threatSearchInput.value || '').trim().toLowerCase();
+      var category = (threatFilterSelect.value || '').trim().toLowerCase();
+      threatRows.forEach(function (row) {
+        var rowText = (row.getAttribute('data-search') || '').toLowerCase();
+        var cat = (row.getAttribute('data-cat') || '').toLowerCase();
+        var matchesQuery = !query || rowText.indexOf(query) !== -1;
+        var matchesCategory = !category || cat.indexOf(category) !== -1;
+        row.style.display = (matchesQuery && matchesCategory) ? '' : 'none';
+      });
+    }
+    threatSearchInput.addEventListener('input', filterThreats);
+    threatFilterSelect.addEventListener('change', filterThreats);
+  }
 });
