@@ -1,0 +1,2805 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Solutiontech Seguridad de acceso 1.23.2\n"
+"Report-Msgid-Bugs-To: https://solutiontech.cl/\n"
+"POT-Creation-Date: 2026-08-31 03:08+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language-Team: Français <soporte@solutiontech.cl>\n"
+"Language: fr_FR\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Domain: solutiontech-seguridad-de-acceso\n"
+
+#: solutiontech-seguridad-de-acceso.php:2251 solutiontech-seguridad-de-acceso.php:2257
+msgid " en toda la red"
+msgstr " sur tout le réseau"
+
+#: solutiontech-seguridad-de-acceso.php:1764 solutiontech-seguridad-de-acceso.php:4147
+msgid "%1$d de %2$d medidas activas"
+msgstr "%1$d sur %2$d mesures actives"
+
+#: solutiontech-seguridad-de-acceso.php:2286
+msgid "%1$s %2$s: %3$s."
+msgstr "%1$s %2$s : %3$s."
+
+#: solutiontech-seguridad-de-acceso.php:2244
+msgid "%1$s la %2$s “%3$s”."
+msgstr "%1$s la %2$s « %3$s »."
+
+#: solutiontech-seguridad-de-acceso.php:2618
+msgid "%d hora(s)"
+msgstr "%d heure(s)"
+
+#: solutiontech-seguridad-de-acceso.php:2618
+msgid "%d minuto(s)"
+msgstr "%d minute(s)"
+
+#: solutiontech-seguridad-de-acceso.php:4626 solutiontech-seguridad-de-acceso.php:4646
+msgid "... y %d archivo(s) más."
+msgstr "... et %d fichier(s) supplémentaire(s)."
+
+#: solutiontech-seguridad-de-acceso.php:1488
+msgid "1. Escanea este código QR con tu app (Google Authenticator, Microsoft Authenticator o Authy):"
+msgstr "1. Scannez ce code QR avec votre application (Google Authenticator, Microsoft Authenticator ou Authy) :"
+
+#: solutiontech-seguridad-de-acceso.php:4174
+msgid "100% Verificado"
+msgstr "100 % vérifié"
+
+#: solutiontech-seguridad-de-acceso.php:1500
+msgid "2. Ingresa el código de 6 dígitos que muestra tu app para confirmar:"
+msgstr "2. Saisissez le code à 6 chiffres affiché par votre application pour confirmer :"
+
+#: solutiontech-seguridad-de-acceso.php:4326
+msgid "2FA Activo"
+msgstr "2FA actif"
+
+#: solutiontech-seguridad-de-acceso.php:4326
+msgid "2FA Desactivado"
+msgstr "2FA désactivé"
+
+#: solutiontech-seguridad-de-acceso.php:4166
+msgid "2FA Email OTP"
+msgstr "2FA OTP par e-mail"
+
+#: solutiontech-seguridad-de-acceso.php:1797
+msgid "2FA OTP/App"
+msgstr "2FA OTP/Application"
+
+#: solutiontech-seguridad-de-acceso.php:1843
+msgid "Abrir Panel de Control"
+msgstr "Ouvrir le tableau de bord"
+
+#: solutiontech-seguridad-de-acceso.php:4198
+msgid "Abrir acceso"
+msgstr "Ouvrir l’accès"
+
+#: solutiontech-seguridad-de-acceso.php:5057
+msgid "Accede a la sección de Diagnóstico del plugin para ver el desglose de los archivos afectados."
+msgstr "Accédez à la section Diagnostic de l’extension pour voir le détail des fichiers concernés."
+
+#: solutiontech-seguridad-de-acceso.php:652
+msgid "Acceso Bloqueado (403)"
+msgstr "Accès bloqué (403)"
+
+#: solutiontech-seguridad-de-acceso.php:1695
+msgid "Acceso Restringido por GeoIP (403)"
+msgstr "Accès restreint par GeoIP (403)"
+
+#: solutiontech-seguridad-de-acceso.php:1108
+msgid "Acceso bloqueado por reCAPTCHA v3: puntuación baja de bot (%1$s / %2$s requerida)."
+msgstr "Accès bloqué par reCAPTCHA v3 : score de bot faible (%1$s / %2$s requis)."
+
+#: solutiontech-seguridad-de-acceso.php:1683
+msgid "Acceso bloqueado por restricción geográfica GeoIP (País detectado: %1$s, Modo: %2$s)."
+msgstr "Accès bloqué par restriction géographique GeoIP (Pays détecté : %1$s, Mode : %2$s)."
+
+#: solutiontech-seguridad-de-acceso.php:4564
+msgid "Acceso de emergencia"
+msgstr "Accès d’urgence"
+
+#: solutiontech-seguridad-de-acceso.php:1118
+msgid "Acceso denegado: la puntuación de seguridad automática no superó el umbral requerido."
+msgstr "Accès refusé : le score de sécurité automatique n’a pas atteint le seuil requis."
+
+#: solutiontech-seguridad-de-acceso.php:1694
+msgid "Acceso denegado: las políticas de seguridad de este sitio restringen el acceso desde tu país o región geográfica."
+msgstr "Accès refusé : les politiques de sécurité de ce site restreignent l’accès depuis votre pays ou région géographique."
+
+#: solutiontech-seguridad-de-acceso.php:651
+msgid "Acceso denegado: tu dirección IP ha sido bloqueada permanentemente por las directivas de seguridad del sitio."
+msgstr "Accès refusé : votre adresse IP a été bloquée définitivement par les règles de sécurité du site."
+
+#: solutiontech-seguridad-de-acceso.php:4211
+msgid "Acceso y Autenticación"
+msgstr "Accès et authentification"
+
+#: solutiontech-seguridad-de-acceso.php:4103
+msgid "Acceso y Tráfico"
+msgstr "Accès et trafic"
+
+#: solutiontech-seguridad-de-acceso.php:4499
+msgid "Accesos bloqueados"
+msgstr "Accès bloqués"
+
+#: solutiontech-seguridad-de-acceso.php:3860 solutiontech-seguridad-de-acceso.php:3928 solutiontech-seguridad-de-acceso.php:4035 solutiontech-seguridad-de-acceso.php:4046 solutiontech-seguridad-de-acceso.php:4064 solutiontech-seguridad-de-acceso.php:4066
+msgid "Acciones"
+msgstr "Actions"
+
+#: solutiontech-seguridad-de-acceso.php:4554
+msgid "Acepta únicamente archivos JSON válidos de este plugin, hasta 256 KB."
+msgstr "Accepte uniquement les fichiers JSON valides de cette extension, jusqu’à 256 Ko."
+
+#: solutiontech-seguridad-de-acceso.php:4363
+msgid "Activa estas políticas primero en staging si usas SSO, membresías o aplicaciones móviles."
+msgstr "Activez d’abord ces politiques en préproduction (staging) si vous utilisez le SSO, des adhésions ou des applications mobiles."
+
+#: solutiontech-seguridad-de-acceso.php:3866
+msgid "Activado"
+msgstr "Activé"
+
+#: solutiontech-seguridad-de-acceso.php:4507
+msgid "Activar Audit Log"
+msgstr "Activer le journal d’audit"
+
+#: solutiontech-seguridad-de-acceso.php:4379
+msgid "Activar Firewall de Aplicación Web (Micro-WAF)"
+msgstr "Activer le pare-feu d’application Web (Micro-WAF)"
+
+#: solutiontech-seguridad-de-acceso.php:4313
+msgid "Activar Google reCAPTCHA v3"
+msgstr "Activer Google reCAPTCHA v3"
+
+#: solutiontech-seguridad-de-acceso.php:4294
+msgid "Activar URL de acceso protegida"
+msgstr "Activer l’URL de connexion protégée"
+
+#: solutiontech-seguridad-de-acceso.php:4327
+msgid "Activar autenticación en dos pasos (2FA)"
+msgstr "Activer l’authentification à deux facteurs (2FA)"
+
+#: solutiontech-seguridad-de-acceso.php:4425
+msgid "Activar cabeceras de seguridad HTTP"
+msgstr "Activer les en-têtes de sécurité HTTP"
+
+#: solutiontech-seguridad-de-acceso.php:4516
+msgid "Activar envío de alertas de seguridad por correo"
+msgstr "Activer l’envoi d’alertes de sécurité par e-mail"
+
+#: solutiontech-seguridad-de-acceso.php:4388
+msgid "Activar filtrado geográfico por países (GeoIP)"
+msgstr "Activer le filtrage géographique par pays (GeoIP)"
+
+#: solutiontech-seguridad-de-acceso.php:4368
+msgid "Activar monitor de errores 404"
+msgstr "Activer le suivi des erreurs 404"
+
+#: solutiontech-seguridad-de-acceso.php:3845
+msgid "Activar regla"
+msgstr "Activer la règle"
+
+#: solutiontech-seguridad-de-acceso.php:4418
+msgid "Activar trampa Honeypot invisible"
+msgstr "Activer le piège Honeypot invisible"
+
+#: solutiontech-seguridad-de-acceso.php:4115
+msgid "Actividad"
+msgstr "Activité"
+
+#: solutiontech-seguridad-de-acceso.php:1786 solutiontech-seguridad-de-acceso.php:1801 solutiontech-seguridad-de-acceso.php:1816 solutiontech-seguridad-de-acceso.php:1831 solutiontech-seguridad-de-acceso.php:2712 solutiontech-seguridad-de-acceso.php:4225 solutiontech-seguridad-de-acceso.php:4250 solutiontech-seguridad-de-acceso.php:4275 solutiontech-seguridad-de-acceso.php:4292 solutiontech-seguridad-de-acceso.php:4312 solutiontech-seguridad-de-acceso.php:4424
+msgid "Activo"
+msgstr "Actif"
+
+#: solutiontech-seguridad-de-acceso.php:4160
+msgid "Activo (SQLi, XSS, RCE)"
+msgstr "Actif (SQLi, XSS, RCE)"
+
+#: solutiontech-seguridad-de-acceso.php:2251
+msgid "Activó el plugin %1$s%2$s."
+msgstr "A activé l’extension %1$s%2$s."
+
+#: solutiontech-seguridad-de-acceso.php:2284
+msgid "Actualizó"
+msgstr "A mis à jour"
+
+#: solutiontech-seguridad-de-acceso.php:3924
+msgid "Actívalo en la configuración inferior y guarda los cambios para comenzar a detectar URLs inexistentes."
+msgstr "Activez-le dans les réglages ci-dessous et enregistrez les modifications pour commencer à détecter les URL inexistantes."
+
+#: solutiontech-seguridad-de-acceso.php:4545
+msgid "Administración"
+msgstr "Administration"
+
+#: solutiontech-seguridad-de-acceso.php:4593
+msgid "Advertencia"
+msgstr "Avertissement"
+
+#: solutiontech-seguridad-de-acceso.php:4368
+msgid "Agrupa las rutas inexistentes visitadas mediante solicitudes GET o HEAD."
+msgstr "Regroupe les chemins inexistants visités via des requêtes GET ou HEAD."
+
+#: solutiontech-seguridad-de-acceso.php:4214 solutiontech-seguridad-de-acceso.php:4239 solutiontech-seguridad-de-acceso.php:4264
+msgid "Ajustar"
+msgstr "Ajuster"
+
+#: solutiontech-seguridad-de-acceso.php:5316
+msgid "Ajustes"
+msgstr "Réglages"
+
+#: solutiontech-seguridad-de-acceso.php:4357
+msgid "Al iniciar sesión, cierra automáticamente las demás sesiones de la misma cuenta."
+msgstr "Lors de la connexion, ferme automatiquement les autres sessions du même compte."
+
+#: solutiontech-seguridad-de-acceso.php:5047
+msgid "Alerta Crítica: Archivos del Núcleo de WordPress Alterados"
+msgstr "Alerte critique : Fichiers du cœur de WordPress altérés"
+
+#: solutiontech-seguridad-de-acceso.php:750
+msgid "Alerta Crítica: Intento de Inyección SQL (SQLi) bloqueado por el WAF"
+msgstr "Alerte critique : Tentative d’injection SQL (SQLi) bloquée par le WAF"
+
+#: solutiontech-seguridad-de-acceso.php:820
+msgid "Alerta Crítica: Intento de LFI / RCE bloqueado por el WAF"
+msgstr "Alerte critique : Tentative de LFI / RCE bloquée par le WAF"
+
+#: solutiontech-seguridad-de-acceso.php:2637
+msgid "Alerta de Seguridad: Bloqueo de IP por Fuerza Bruta"
+msgstr "Alerte de sécurité : Blocage d’IP pour force brute"
+
+#: solutiontech-seguridad-de-acceso.php:696
+msgid "Alerta de Seguridad: Escáner malicioso bloqueado por el Firewall (WAF)"
+msgstr "Alerte de sécurité : Scanner malveillant bloqué par le pare-feu (WAF)"
+
+#: solutiontech-seguridad-de-acceso.php:785
+msgid "Alerta de Seguridad: Intento de Cross-Site Scripting (XSS) bloqueado por el WAF"
+msgstr "Alerte de sécurité : Tentative de Cross-Site Scripting (XSS) bloquée par le WAF"
+
+#: solutiontech-seguridad-de-acceso.php:3732
+msgid "Alerta en tiempo real ante bloqueos de fuerza bruta, WAF y alteraciones de archivos."
+msgstr "Alerte en temps réel en cas de blocages par force brute, WAF et altérations de fichiers."
+
+#: solutiontech-seguridad-de-acceso.php:4519
+msgid "Alerta por alteración de archivos del Núcleo (Core Integrity)"
+msgstr "Alerte pour altération des fichiers du cœur (Core Integrity)"
+
+#: solutiontech-seguridad-de-acceso.php:4518
+msgid "Alerta por ataque interceptado por el Firewall (WAF)"
+msgstr "Alerte pour attaque interceptée par le pare-feu (WAF)"
+
+#: solutiontech-seguridad-de-acceso.php:4517
+msgid "Alerta por bloqueo de IP por fuerza bruta"
+msgstr "Alerte pour blocage d’IP par force brute"
+
+#: solutiontech-seguridad-de-acceso.php:4358
+msgid "Alertar por dispositivo nuevo"
+msgstr "Alerter en cas de nouvel appareil"
+
+#: solutiontech-seguridad-de-acceso.php:4506
+msgid "Alertas Activas"
+msgstr "Alertes actives"
+
+#: solutiontech-seguridad-de-acceso.php:4506
+msgid "Alertas Inactivas"
+msgstr "Alertes inactives"
+
+#: solutiontech-seguridad-de-acceso.php:4329
+msgid "Ambos métodos permitidos (App Authenticator o Correo)"
+msgstr "Les deux méthodes autorisées (application Authenticator ou e-mail)"
+
+#: solutiontech-seguridad-de-acceso.php:1769
+msgid "Amenazas 24h"
+msgstr "Menaces 24h"
+
+#: solutiontech-seguridad-de-acceso.php:4379
+msgid "Analiza parámetros de URL, cadenas de consulta y cuerpos de peticiones públicas en busca de patrones maliciosos conocidos."
+msgstr "Analyse les paramètres d’URL, les chaînes de requête et les corps des requêtes publiques à la recherche de modèles malveillants connus."
+
+#: solutiontech-seguridad-de-acceso.php:4454
+msgid "Aplica también el modo catálogo a usuarios con permisos de administración. Si se desactiva, los administradores pueden probar el proceso de compra."
+msgstr "Applique également le mode catalogue aux utilisateurs ayant des droits d’administration. Si désactivé, les administrateurs peuvent tester le processus d’achat."
+
+#: solutiontech-seguridad-de-acceso.php:4360
+msgid "Aplicar políticas a"
+msgstr "Appliquer les politiques à"
+
+#: solutiontech-seguridad-de-acceso.php:1219
+msgid "App Authenticator (TOTP)"
+msgstr "Application Authenticator (TOTP)"
+
+#: solutiontech-seguridad-de-acceso.php:1533
+msgid "App Authenticator (TOTP) desvinculada para el usuario “%s”."
+msgstr "Application Authenticator (TOTP) dissociée pour l’utilisateur « %s »."
+
+#: solutiontech-seguridad-de-acceso.php:1559
+msgid "App Authenticator (TOTP) vinculada exitosamente para el usuario “%s”."
+msgstr "Application Authenticator (TOTP) associée avec succès pour l’utilisateur « %s »."
+
+#: solutiontech-seguridad-de-acceso.php:4610
+msgid "Archivos del CMS que coinciden exactamente con la suma criptográfica oficial."
+msgstr "Fichiers du CMS qui correspondent exactement à la somme cryptographique officielle."
+
+#: solutiontech-seguridad-de-acceso.php:4636
+msgid "Archivos del núcleo faltantes:"
+msgstr "Fichiers du cœur manquants :"
+
+#: solutiontech-seguridad-de-acceso.php:5053
+msgid "Archivos faltantes"
+msgstr "Fichiers manquants"
+
+#: solutiontech-seguridad-de-acceso.php:5051
+msgid "Archivos modificados detectados"
+msgstr "Fichiers modifiés détectés"
+
+#: solutiontech-seguridad-de-acceso.php:4616
+msgid "Archivos modificados detectados:"
+msgstr "Fichiers modifiés détectés :"
+
+#: solutiontech-seguridad-de-acceso.php:4610
+msgid "Archivos verificados"
+msgstr "Fichiers vérifiés"
+
+#: solutiontech-seguridad-de-acceso.php:3628 solutiontech-seguridad-de-acceso.php:4180
+msgid "Audit Log"
+msgstr "Journal d’audit"
+
+#: solutiontech-seguridad-de-acceso.php:4672
+msgid "Audit Log reciente"
+msgstr "Journal d’audit récent"
+
+#: solutiontech-seguridad-de-acceso.php:4261
+msgid "Auditoría y Supervisión"
+msgstr "Audit et surveillance"
+
+#: solutiontech-seguridad-de-acceso.php:4326
+msgid "Autenticación de Dos Factores (2FA) y Contraseñas"
+msgstr "Authentification à deux facteurs (2FA) et mots de passe"
+
+#: solutiontech-seguridad-de-acceso.php:1471
+msgid "Autenticación de Dos Factores por App (TOTP - Solutiontech)"
+msgstr "Authentification à deux facteurs par application (TOTP - Solutiontech)"
+
+#: solutiontech-seguridad-de-acceso.php:3700
+msgid "Autenticación en dos pasos (2FA)"
+msgstr "Authentification à deux facteurs (2FA)"
+
+#: solutiontech-seguridad-de-acceso.php:1224
+msgid "Autenticación en dos pasos (2FA) completada correctamente para “%1$s” mediante %2$s."
+msgstr "Authentification à deux facteurs (2FA) réussie pour « %1$s » via %2$s."
+
+#: solutiontech-seguridad-de-acceso.php:1945
+msgid "Aviso de seguridad:"
+msgstr "Avis de sécurité :"
+
+#: solutiontech-seguridad-de-acceso.php:3642
+msgid "Ayuda a detectar enlaces rotos y rutas antiguas que necesitan redirección."
+msgstr "Aide à détecter les liens brisés et les anciens chemins nécessitant une redirection."
+
+#: solutiontech-seguridad-de-acceso.php:3844
+msgid "Añade al destino los parámetros de consulta recibidos en el origen."
+msgstr "Ajoute à la destination les paramètres de requête reçus à la source."
+
+#: solutiontech-seguridad-de-acceso.php:3860
+msgid "Añadido"
+msgstr "Ajouté"
+
+#: solutiontech-seguridad-de-acceso.php:3849
+msgid "Añadir esta redirección"
+msgstr "Ajouter cette redirection"
+
+#: solutiontech-seguridad-de-acceso.php:3827
+msgid "Añadir una redirección"
+msgstr "Ajouter une redirection"
+
+#: solutiontech-seguridad-de-acceso.php:4587
+msgid "Aún no se ha realizado ninguna comprobación de integridad. Haz clic en el botón superior para escanear el núcleo de WordPress."
+msgstr "Aucune vérification d’intégrité n’a encore été effectuée. Cliquez sur le bouton ci-dessus pour analyser le cœur de WordPress."
+
+#: solutiontech-seguridad-de-acceso.php:3684
+msgid "Bloquea bots invisibles en login, recuperación, registro y comentarios."
+msgstr "Bloque les robots invisibles lors de la connexion, de la récupération, de l’inscription et des commentaires."
+
+#: solutiontech-seguridad-de-acceso.php:3612
+msgid "Bloquea consultas públicas de autores."
+msgstr "Bloque les requêtes publiques relatives aux auteurs."
+
+#: solutiontech-seguridad-de-acceso.php:4404
+msgid "Bloquea consultas públicas tipo ?author=1."
+msgstr "Bloque les requêtes publiques du type ?author=1."
+
+#: solutiontech-seguridad-de-acceso.php:4445
+msgid "Bloquea el clic derecho en el contenido público del sitio."
+msgstr "Bloque le clic droit sur le contenu public du site."
+
+#: solutiontech-seguridad-de-acceso.php:4413
+msgid "Bloquea el editor de archivos PHP dentro del panel de administración para prevenir la inyección de puertas traseras en caso de cuentas comprometidas."
+msgstr "Bloque l’éditeur de fichiers PHP dans le tableau de bord pour empêcher l’injection de portes dérobées en cas de comptes compromis."
+
+#: solutiontech-seguridad-de-acceso.php:4467
+msgid "Bloquea el registro público y la creación desde los flujos principales de WordPress. Los usuarios existentes no se eliminan ni se modifican."
+msgstr "Bloque l’inscription publique et la création à partir des flux principaux de WordPress. Les utilisateurs existants ne sont ni supprimés ni modifiés."
+
+#: solutiontech-seguridad-de-acceso.php:4380
+msgid "Bloquea intentos de manipulación de consultas a la base de datos (ej. UNION SELECT, SLEEP, BENCHMARK)."
+msgstr "Bloque les tentatives de manipulation des requêtes vers la base de données (ex. UNION SELECT, SLEEP, BENCHMARK)."
+
+#: solutiontech-seguridad-de-acceso.php:4381
+msgid "Bloquea inyecciones de código HTML/JavaScript malicioso en parámetros públicos."
+msgstr "Bloque les injections de code HTML/JavaScript malveillant dans les paramètres publics."
+
+#: solutiontech-seguridad-de-acceso.php:4460
+msgid "Bloquea nuevos comentarios y pingbacks por tipo de contenido, sin eliminar los existentes."
+msgstr "Bloque les nouveaux commentaires et rétroliens (pingbacks) par type de contenu, sans supprimer les existants."
+
+#: solutiontech-seguridad-de-acceso.php:4302
+msgid "Bloquea temporalmente una IP al superar el umbral."
+msgstr "Bloque temporairement une adresse IP lorsque le seuil est dépassé."
+
+#: solutiontech-seguridad-de-acceso.php:4419
+msgid "Bloquear Pingbacks XML-RPC y retirar cabecera X-Pingback"
+msgstr "Bloquer les rétroliens XML-RPC et retirer l’en-tête X-Pingback"
+
+#: solutiontech-seguridad-de-acceso.php:4446
+msgid "Bloquear atajos de copia y guardado"
+msgstr "Bloquer les raccourcis de copie et d’enregistrement"
+
+#: solutiontech-seguridad-de-acceso.php:4461
+msgid "Bloquear comentarios en entradas"
+msgstr "Bloquer les commentaires sur les articles"
+
+#: solutiontech-seguridad-de-acceso.php:4462
+msgid "Bloquear comentarios en páginas"
+msgstr "Bloquer les commentaires sur les pages"
+
+#: solutiontech-seguridad-de-acceso.php:4467
+msgid "Bloquear creación de nuevos usuarios"
+msgstr "Bloquer la création de nouveaux utilisateurs"
+
+#: solutiontech-seguridad-de-acceso.php:4404
+msgid "Bloquear enumeración de usuarios"
+msgstr "Bloquer l’énumération des utilisateurs"
+
+#: solutiontech-seguridad-de-acceso.php:4383
+msgid "Bloquear herramientas de escaneo y bots maliciosos"
+msgstr "Bloquer les outils d’analyse et les robots malveillants"
+
+#: solutiontech-seguridad-de-acceso.php:4444
+msgid "Bloquear selección y copia de texto"
+msgstr "Bloquer la sélection et la copie de texte"
+
+#: solutiontech-seguridad-de-acceso.php:4428
+msgid "Bloquear todos los iframes"
+msgstr "Bloquer tous les iframes"
+
+#: solutiontech-seguridad-de-acceso.php:4303
+msgid "Bloqueo (minutos)"
+msgstr "Blocage (minutes)"
+
+#: solutiontech-seguridad-de-acceso.php:3688
+msgid "Bloqueo de Pingbacks XML-RPC"
+msgstr "Blocage des rétroliens XML-RPC"
+
+#: solutiontech-seguridad-de-acceso.php:3646
+msgid "Bloqueo progresivo por fuerza bruta"
+msgstr "Blocage progressif par force brute"
+
+#: solutiontech-seguridad-de-acceso.php:4304
+msgid "Bloqueo progresivo por reincidencia"
+msgstr "Blocage progressif par récidive"
+
+#: solutiontech-seguridad-de-acceso.php:4387
+msgid "Bloqueo y Restricción Geográfica por Países (GeoIP)"
+msgstr "Blocage et restriction géographique par pays (GeoIP)"
+
+#: solutiontech-seguridad-de-acceso.php:3946
+msgid "Borrar solo del historial"
+msgstr "Effacer uniquement de l’historique"
+
+#: solutiontech-seguridad-de-acceso.php:3856
+msgid "Buscar"
+msgstr "Rechercher"
+
+#: solutiontech-seguridad-de-acceso.php:3919
+msgid "Buscar URL u origen"
+msgstr "Rechercher une URL ou une source"
+
+#: solutiontech-seguridad-de-acceso.php:3919
+msgid "Buscar errores 404"
+msgstr "Rechercher les erreurs 404"
+
+#: solutiontech-seguridad-de-acceso.php:3856
+msgid "Buscar redirecciones"
+msgstr "Rechercher des redirections"
+
+#: solutiontech-seguridad-de-acceso.php:3658 solutiontech-seguridad-de-acceso.php:4424
+msgid "Cabeceras de seguridad HTTP"
+msgstr "En-têtes de sécurité HTTP"
+
+#: solutiontech-seguridad-de-acceso.php:2707
+msgid "Cabeceras detectadas"
+msgstr "En-têtes détectés"
+
+#: solutiontech-seguridad-de-acceso.php:4336
+msgid "Cada usuario puede escanear su código QR e ingresar la clave secreta desde"
+msgstr "Chaque utilisateur peut scanner son code QR et saisir la clé secrète depuis"
+
+#: solutiontech-seguridad-de-acceso.php:4333
+msgid "Caducidad periódica de contraseñas"
+msgstr "Expiration périodique des mots de passe"
+
+#: solutiontech-seguridad-de-acceso.php:4816
+msgid "Cambió el estado de una redirección."
+msgstr "A modifié l’état d’une redirection."
+
+#: solutiontech-seguridad-de-acceso.php:2333
+msgid "Cambió el tema activo a “%s”."
+msgstr "A changé le thème actif pour « %s »."
+
+#: solutiontech-seguridad-de-acceso.php:3850
+msgid "Cancelar edición"
+msgstr "Annuler la modification"
+
+#: solutiontech-seguridad-de-acceso.php:4046
+msgid "Cerrar"
+msgstr "Fermer"
+
+#: solutiontech-seguridad-de-acceso.php:4051
+msgid "Cerrar las demás sesiones"
+msgstr "Fermer les autres sessions"
+
+#: solutiontech-seguridad-de-acceso.php:4361
+msgid "Cerrar por inactividad"
+msgstr "Fermer pour inactivité"
+
+#: solutiontech-seguridad-de-acceso.php:4066
+msgid "Cerrar sesión"
+msgstr "Se déconnecter"
+
+#: solutiontech-seguridad-de-acceso.php:4063
+msgid "Cerrar todas"
+msgstr "Tout fermer"
+
+#: solutiontech-seguridad-de-acceso.php:4938
+msgid "Cerró manualmente las demás sesiones de su cuenta."
+msgstr "A fermé manuellement les autres sessions de son compte."
+
+#: solutiontech-seguridad-de-acceso.php:2294
+msgid "Cerró sesión."
+msgstr "S’est déconnecté."
+
+#: solutiontech-seguridad-de-acceso.php:4945
+msgid "Cerró todas las sesiones de la cuenta %s."
+msgstr "A fermé toutes les sessions du compte %s."
+
+#: solutiontech-seguridad-de-acceso.php:4927
+msgid "Cerró una sesión individual de la cuenta %s."
+msgstr "A fermé une session individuelle du compte %s."
+
+#: solutiontech-seguridad-de-acceso.php:4315
+msgid "Clave del sitio (Site Key)"
+msgstr "Clé du site (Site Key)"
+
+#: solutiontech-seguridad-de-acceso.php:4316
+msgid "Clave secreta (Secret Key)"
+msgstr "Clé secrète (Secret Key)"
+
+#: solutiontech-seguridad-de-acceso.php:2136
+msgid "Comentario de spam bloqueado por trampa Honeypot."
+msgstr "Commentaire indésirable bloqué par le piège Honeypot."
+
+#: solutiontech-seguridad-de-acceso.php:4460
+msgid "Comentarios"
+msgstr "Commentaires"
+
+#: solutiontech-seguridad-de-acceso.php:4575
+msgid "Compara los archivos instalados en este servidor contra las sumas criptográficas oficiales de WordPress.org."
+msgstr "Compare les fichiers installés sur ce serveur aux sommes cryptographiques officielles de WordPress.org."
+
+#: solutiontech-seguridad-de-acceso.php:4658
+msgid "Compatibilidad y entorno"
+msgstr "Compatibilité et environnement"
+
+#: solutiontech-seguridad-de-acceso.php:2722
+msgid "Compatible"
+msgstr "Compatible"
+
+#: solutiontech-seguridad-de-acceso.php:4456
+msgid "Comportamiento seguro:"
+msgstr "Comportement sécurisé :"
+
+#: solutiontech-seguridad-de-acceso.php:4658
+msgid "Comprobaciones informativas para instalaciones especiales y flujos de acceso."
+msgstr "Vérifications informatives pour les installations spécifiques et les flux d’accès."
+
+#: solutiontech-seguridad-de-acceso.php:5068
+msgid "Comprobación de integridad del core finalizada: %1$d archivos verificados, %2$d modificados, %3$d faltantes."
+msgstr "Vérification d’intégrité du cœur terminée : %1$d fichiers vérifiés, %2$d modifiés, %3$d manquants."
+
+#: solutiontech-seguridad-de-acceso.php:4580
+msgid "Comprobar integridad del núcleo"
+msgstr "Vérifier l’intégrité du cœur"
+
+#: solutiontech-seguridad-de-acceso.php:3720
+msgid "Comprueba que los archivos del CMS coincidan con los hashes oficiales de WordPress.org."
+msgstr "Vérifie que les fichiers du CMS correspondent aux hachages officiels de WordPress.org."
+
+#: solutiontech-seguridad-de-acceso.php:4367
+msgid "Configuración del monitor 404"
+msgstr "Configuration du suivi 404"
+
+#: solutiontech-seguridad-de-acceso.php:4792
+msgid "Configuró la redirección %1$s hacia %2$s."
+msgstr "A configuré la redirection de %1$s vers %2$s."
+
+#: solutiontech-seguridad-de-acceso.php:3844
+msgid "Conservar parámetros"
+msgstr "Conserver les paramètres"
+
+#: solutiontech-seguridad-de-acceso.php:4111
+msgid "Contenido"
+msgstr "Contenu"
+
+#: solutiontech-seguridad-de-acceso.php:4340
+msgid "Control IP"
+msgstr "Contrôle des adresses IP"
+
+#: solutiontech-seguridad-de-acceso.php:4367
+msgid "Controla qué se registra y cuánto historial conserva el sitio."
+msgstr "Contrôle ce qui est enregistré et la durée de conservation de l’historique par le site."
+
+#: solutiontech-seguridad-de-acceso.php:4466
+msgid "Controla si WordPress puede crear nuevas cuentas y define excepciones cuando sean necesarias."
+msgstr "Contrôle si WordPress peut créer de nouveaux comptes et définit des exceptions si nécessaire."
+
+#: solutiontech-seguridad-de-acceso.php:4403
+msgid "Controles opcionales para reducir información pública."
+msgstr "Contrôles optionnels pour réduire les informations publiques."
+
+#: solutiontech-seguridad-de-acceso.php:4195
+msgid "Copiar URL"
+msgstr "Copier l’URL"
+
+#: solutiontech-seguridad-de-acceso.php:4363
+msgid "Correo de alertas:"
+msgstr "E-mail d’alerte :"
+
+#: solutiontech-seguridad-de-acceso.php:4510
+msgid "Correo destinatario de alertas"
+msgstr "E-mail destinataire des alertes"
+
+#: solutiontech-seguridad-de-acceso.php:4535
+msgid "Crea una nueva slug aleatoria. La anterior deja de funcionar inmediatamente."
+msgstr "Génère un nouveau slug aléatoire. L’ancien cesse immédiatement de fonctionner."
+
+#: solutiontech-seguridad-de-acceso.php:4466
+msgid "Creación de usuarios"
+msgstr "Création d’utilisateurs"
+
+#: solutiontech-seguridad-de-acceso.php:2300
+msgid "Creó el usuario “%s”."
+msgstr "A créé l’utilisateur « %s »."
+
+#: solutiontech-seguridad-de-acceso.php:4294
+msgid "Cuando se desactiva, WordPress vuelve a usar wp-login.php y wp-admin con su comportamiento normal."
+msgstr "Lorsqu’elle est désactivée, WordPress réutilise wp-login.php et wp-admin avec leur comportement normal."
+
+#: solutiontech-seguridad-de-acceso.php:1354
+msgid "Código de Verificación en Dos Pasos (2FA)"
+msgstr "Code de vérification à deux facteurs (2FA)"
+
+#: solutiontech-seguridad-de-acceso.php:1254
+msgid "Código de seguridad incorrecto. Inténtalo de nuevo."
+msgstr "Code de sécurité incorrect. Veuillez réessayer."
+
+#: solutiontech-seguridad-de-acceso.php:1317
+msgid "Código de verificación (2FA OTP o App):"
+msgstr "Code de vérification (2FA OTP ou application) :"
+
+#: solutiontech-seguridad-de-acceso.php:1276
+msgid "Código de verificación 2FA enviado al correo del usuario “%s”."
+msgstr "Code de vérification 2FA envoyé à l’e-mail de l’utilisateur « %s »."
+
+#: solutiontech-seguridad-de-acceso.php:4393
+msgid "Códigos de país (ISO-3166 alfa-2, un código de 2 letras por línea)"
+msgstr "Codes pays (ISO-3166 alpha-2, un code à 2 lettres par ligne)"
+
+#: solutiontech-seguridad-de-acceso.php:4524
+msgid "Datos"
+msgstr "Données"
+
+#: solutiontech-seguridad-de-acceso.php:4524
+msgid "Decide qué debe ocurrir con la configuración y los registros al eliminar el plugin."
+msgstr "Détermine ce qui doit advenir de la configuration et des journaux lors de la suppression de l’extension."
+
+#: solutiontech-seguridad-de-acceso.php:4356
+msgid "Define cómo WordPress debe controlar sesiones simultáneas, dispositivos nuevos e inactividad."
+msgstr "Définit la manière dont WordPress doit gérer les sessions simultanées, les nouveaux appareils et l’inactivité."
+
+#: solutiontech-seguridad-de-acceso.php:4292
+msgid "Define la ruta secreta para el formulario de acceso."
+msgstr "Définit le chemin secret pour le formulaire de connexion."
+
+#: solutiontech-seguridad-de-acceso.php:890
+msgid "Demasiados intentos de acceso fallidos. Por seguridad, el acceso está bloqueado temporalmente durante aproximadamente %d hora(s)."
+msgstr "Trop de tentatives de connexion échouées. Par sécurité, l’accès est temporairement bloqué pendant environ %d heure(s)."
+
+#: solutiontech-seguridad-de-acceso.php:894
+msgid "Demasiados intentos de acceso. Inténtalo nuevamente en aproximadamente %d minuto(s)."
+msgstr "Trop de tentatives de connexion. Veuillez réessayer dans environ %d minute(s)."
+
+#: solutiontech-seguridad-de-acceso.php:1242
+msgid "Demasiados intentos fallidos de código 2FA para “%s”. Token revocado."
+msgstr "Trop de tentatives infructueuses de code 2FA pour « %s ». Jeton révoqué."
+
+#: solutiontech-seguridad-de-acceso.php:1248
+msgid "Demasiados intentos incorrectos de código de verificación. Por seguridad, debes iniciar sesión de nuevo."
+msgstr "Trop de tentatives incorrectes de code de vérification. Par sécurité, vous devez vous reconnecter."
+
+#: solutiontech-seguridad-de-acceso.php:4442
+msgid "Desactiva la selección y algunas acciones directas sobre imágenes."
+msgstr "Désactive la sélection et certaines actions directes sur les images."
+
+#: solutiontech-seguridad-de-acceso.php:3866 solutiontech-seguridad-de-acceso.php:4160 solutiontech-seguridad-de-acceso.php:4167 solutiontech-seguridad-de-acceso.php:4181 solutiontech-seguridad-de-acceso.php:4292 solutiontech-seguridad-de-acceso.php:4312 solutiontech-seguridad-de-acceso.php:4378 solutiontech-seguridad-de-acceso.php:4387 solutiontech-seguridad-de-acceso.php:4424
+msgid "Desactivado"
+msgstr "Désactivé"
+
+#: solutiontech-seguridad-de-acceso.php:2712
+msgid "Desactivado (Seguro)"
+msgstr "Désactivé (Sécurisé)"
+
+#: solutiontech-seguridad-de-acceso.php:4428 solutiontech-seguridad-de-acceso.php:4429
+msgid "Desactivar"
+msgstr "Désactiver"
+
+#: solutiontech-seguridad-de-acceso.php:4406
+msgid "Desactivar XML-RPC"
+msgstr "Désactiver XML-RPC"
+
+#: solutiontech-seguridad-de-acceso.php:4413
+msgid "Desactivar editor de código de temas y plugins"
+msgstr "Désactiver l’éditeur de code des thèmes et extensions"
+
+#: solutiontech-seguridad-de-acceso.php:4453
+msgid "Desactivar la tienda"
+msgstr "Désactiver la boutique"
+
+#: solutiontech-seguridad-de-acceso.php:4445
+msgid "Desactivar menú contextual"
+msgstr "Désactiver le menu contextuel"
+
+#: solutiontech-seguridad-de-acceso.php:2257
+msgid "Desactivó el plugin %1$s%2$s."
+msgstr "A désactivé l’extension %1$s%2$s."
+
+#: solutiontech-seguridad-de-acceso.php:4549
+msgid "Descarga un JSON con ajustes, URL protegida y redirecciones. Los logs no se incluyen."
+msgstr "Télécharge un fichier JSON contenant les réglages, l’URL protégée et les redirections. Les journaux ne sont pas inclus."
+
+#: solutiontech-seguridad-de-acceso.php:4420
+msgid "Descarta envíos realizados en menos de 2 segundos, comportamiento característico de scripts y herramientas automáticas."
+msgstr "Ignore les soumissions effectuées en moins de 2 secondes, comportement caractéristique des scripts et outils automatisés."
+
+#: solutiontech-seguridad-de-acceso.php:2186 solutiontech-seguridad-de-acceso.php:3217
+msgid "Desconocida"
+msgstr "Inconnue"
+
+#: solutiontech-seguridad-de-acceso.php:3943
+msgid "Desconocido"
+msgstr "Inconnu"
+
+#: solutiontech-seguridad-de-acceso.php:4524
+msgid "Desinstalación"
+msgstr "Désinstallation"
+
+#: solutiontech-seguridad-de-acceso.php:1481
+msgid "Desvincular y desactivar App Authenticator para mi cuenta"
+msgstr "Dissocier et désactiver l’application Authenticator pour mon compte"
+
+#: solutiontech-seguridad-de-acceso.php:4687
+msgid "Detalle"
+msgstr "Détail"
+
+#: solutiontech-seguridad-de-acceso.php:5142
+msgid "Detalles"
+msgstr "Détails"
+
+#: solutiontech-seguridad-de-acceso.php:4399
+msgid "Detección actual del servidor:"
+msgstr "Détection actuelle du serveur :"
+
+#: solutiontech-seguridad-de-acceso.php:4417
+msgid "Detección y bloqueo automático de robots de spam sin requerir desafíos visuales molestos para los usuarios."
+msgstr "Détection et blocage automatiques des robots de spam sans imposer de tests visuels pénibles aux utilisateurs."
+
+#: solutiontech-seguridad-de-acceso.php:4383
+msgid "Detecta y bloquea User-Agents de escáneres automáticos conocidos como SQLMap, WPScan, Nikto y Acunetix."
+msgstr "Détecte et bloque les User-Agents de scanners automatisés connus tels que SQLMap, WPScan, Nikto et Acunetix."
+
+#: solutiontech-seguridad-de-acceso.php:2701
+msgid "Detectada"
+msgstr "Détectée"
+
+#: solutiontech-seguridad-de-acceso.php:2696 solutiontech-seguridad-de-acceso.php:2717
+msgid "Detectado"
+msgstr "Détecté"
+
+#: solutiontech-seguridad-de-acceso.php:3696
+msgid "Devuelve 404 en lugar de confirmar la ruta de acceso."
+msgstr "Renvoie une erreur 404 au lieu de confirmer le chemin de connexion."
+
+#: solutiontech-seguridad-de-acceso.php:4117 solutiontech-seguridad-de-acceso.php:4658
+msgid "Diagnóstico"
+msgstr "Diagnostic"
+
+#: solutiontech-seguridad-de-acceso.php:700 solutiontech-seguridad-de-acceso.php:754 solutiontech-seguridad-de-acceso.php:789 solutiontech-seguridad-de-acceso.php:824 solutiontech-seguridad-de-acceso.php:2625 solutiontech-seguridad-de-acceso.php:5139
+msgid "Dirección IP"
+msgstr "Adresse IP"
+
+#: solutiontech-seguridad-de-acceso.php:3942
+msgid "Directo o desconocido"
+msgstr "Direct ou inconnu"
+
+#: solutiontech-seguridad-de-acceso.php:3928 solutiontech-seguridad-de-acceso.php:4035 solutiontech-seguridad-de-acceso.php:4046 solutiontech-seguridad-de-acceso.php:4064 solutiontech-seguridad-de-acceso.php:4066
+msgid "Dispositivo"
+msgstr "Appareil"
+
+#: solutiontech-seguridad-de-acceso.php:5204
+msgid "Dispositivo / Navegador"
+msgstr "Appareil / Navigateur"
+
+#: solutiontech-seguridad-de-acceso.php:4167
+msgid "Doble factor activo"
+msgstr "Double facteur actif"
+
+#: solutiontech-seguridad-de-acceso.php:3906
+msgid "Días de retención"
+msgstr "Jours de rétention"
+
+#: solutiontech-seguridad-de-acceso.php:3827 solutiontech-seguridad-de-acceso.php:3872
+msgid "Editar redirección"
+msgstr "Modifier la redirection"
+
+#: solutiontech-seguridad-de-acceso.php:3676
+msgid "Editor de archivos deshabilitado"
+msgstr "Éditeur de fichiers désactivé"
+
+#: solutiontech-seguridad-de-acceso.php:2711
+msgid "Editor de archivos en panel"
+msgstr "Éditeur de fichiers dans le tableau de bord"
+
+#: solutiontech-seguridad-de-acceso.php:4395
+msgid "Ejemplo: CL (Chile), ES (España), US (Estados Unidos), MX (México), AR (Argentina), CO (Colombia), PE (Perú), RU (Rusia), CN (China)."
+msgstr "Exemple : CL (Chili), ES (Espagne), US (États-Unis), MX (Mexique), AR (Argentine), CO (Colombie), PE (Pérou), RU (Russie), CN (Chine)."
+
+#: solutiontech-seguridad-de-acceso.php:699
+msgid "El Firewall de Aplicación Web (Micro-WAF) ha bloqueado un escáner automatizado."
+msgstr "Le pare-feu d’application Web (Micro-WAF) a bloqué un scanner automatisé."
+
+#: solutiontech-seguridad-de-acceso.php:823
+msgid "El Firewall de Aplicación Web (Micro-WAF) ha neutralizado un intento de inclusión de archivos o ejecución remota de comandos (LFI/RCE)."
+msgstr "Le pare-feu d’application Web (Micro-WAF) a neutralisé une tentative d’inclusion de fichiers ou d’exécution de commandes à distance (LFI/RCE)."
+
+#: solutiontech-seguridad-de-acceso.php:753
+msgid "El Firewall de Aplicación Web (Micro-WAF) ha neutralizado un intento de inyección SQL a la base de datos."
+msgstr "Le pare-feu d’application Web (Micro-WAF) a neutralisé une tentative d’injection SQL vers la base de données."
+
+#: solutiontech-seguridad-de-acceso.php:788
+msgid "El Firewall de Aplicación Web (Micro-WAF) ha neutralizado una inyección de script malicioso (XSS)."
+msgstr "Le pare-feu d’application Web (Micro-WAF) a neutralisé une tentative d’injection de script malveillant (XSS)."
+
+#: solutiontech-seguridad-de-acceso.php:2676
+msgid "El acceso público a usuarios mediante REST API está deshabilitado."
+msgstr "L’accès public aux utilisateurs via l’API REST est désactivé."
+
+#: solutiontech-seguridad-de-acceso.php:1199
+msgid "El código de seguridad en dos pasos ha expirado o no es válido. Vuelve a iniciar sesión."
+msgstr "Le code de sécurité à deux facteurs a expiré ou n’est pas valide. Veuillez vous reconnecter."
+
+#: solutiontech-seguridad-de-acceso.php:2821
+msgid "El destino debe ser una URL HTTP(S) absoluta o una ruta local que comience con /."
+msgstr "La destination doit être une URL HTTP(S) absolue ou un chemin local commençant par /."
+
+#: solutiontech-seguridad-de-acceso.php:2824
+msgid "El destino no puede incluir credenciales en la URL."
+msgstr "La destination ne peut pas inclure d’identifiants dans l’URL."
+
+#: solutiontech-seguridad-de-acceso.php:2713
+msgid "El editor interno de código está disponible en el panel."
+msgstr "L’éditeur interne de code est disponible dans le tableau de bord."
+
+#: solutiontech-seguridad-de-acceso.php:3810
+msgid "El estado de la redirección fue actualizado."
+msgstr "L’état de la redirection a été mis à jour."
+
+#: solutiontech-seguridad-de-acceso.php:3894
+msgid "El historial de errores 404 fue vaciado."
+msgstr "L’historique des erreurs 404 a été vidé."
+
+#: solutiontech-seguridad-de-acceso.php:2708
+msgid "El limitador usa REMOTE_ADDR para evitar suplantación de IP mediante cabeceras."
+msgstr "Le limiteur utilise REMOTE_ADDR pour empêcher l’usurpation d’adresse IP via des en-têtes."
+
+#: solutiontech-seguridad-de-acceso.php:3924
+msgid "El monitor está desactivado"
+msgstr "Le suivi est désactivé"
+
+#: solutiontech-seguridad-de-acceso.php:4374
+msgid "El monitor guarda únicamente la ruta, un origen sin parámetros, un nombre general del dispositivo, fechas y contador. Las rutas críticas, REST, AJAX, cron y solicitudes distintas de GET/HEAD se excluyen."
+msgstr "Le suivi enregistre uniquement le chemin, une source sans paramètres, un nom général d’appareil, les dates et le compteur. Les chemins critiques, REST, AJAX, cron et les requêtes autres que GET/HEAD sont exclus."
+
+#: solutiontech-seguridad-de-acceso.php:2760
+msgid "El origen debe ser una URL HTTP(S) del sitio actual o una ruta relativa."
+msgstr "La source doit être une URL HTTP(S) du site actuel ou un chemin relatif."
+
+#: solutiontech-seguridad-de-acceso.php:3839
+msgid "El origen y el destino deben pertenecer al dominio actual. El origen se compara por su ruta, sin distinguir la barra final."
+msgstr "La source et la destination doivent appartenir au domaine actuel. La source est comparée selon son chemin, sans distinction de barre oblique finale."
+
+#: solutiontech-seguridad-de-acceso.php:2523
+msgid "El registro de nuevos clientes está desactivado en este sitio."
+msgstr "L’inscription de nouveaux clients est désactivée sur ce site."
+
+#: solutiontech-seguridad-de-acceso.php:2432 solutiontech-seguridad-de-acceso.php:2505
+msgid "El registro de nuevos usuarios está desactivado en este sitio."
+msgstr "L’inscription de nouveaux utilisateurs est désactivée sur ce site."
+
+#: solutiontech-seguridad-de-acceso.php:2123
+msgid "El registro no pudo completarse."
+msgstr "L’inscription n’a pas pu aboutir."
+
+#: solutiontech-seguridad-de-acceso.php:3893
+msgid "El registro se borró solo del historial. La URL seguirá respondiendo con un error 404 y puede aparecer nuevamente."
+msgstr "L’enregistrement a été supprimé uniquement de l’historique. L’URL continuera de renvoyer une erreur 404 et pourra réapparaître."
+
+#: solutiontech-seguridad-de-acceso.php:4512
+msgid "El registro se conserva únicamente en la base de datos de este WordPress. Las alertas por correo cuentan con un sistema de prevención anti-flood (máximo 1 alerta por IP/evento por hora)."
+msgstr "Le journal est conservé uniquement dans la base de données de ce WordPress. Les alertes par e-mail disposent d’un système de prévention anti-flood (maximum 1 alerte par IP/événement par heure)."
+
+#: solutiontech-seguridad-de-acceso.php:3895
+msgid "El registro solicitado ya no existe."
+msgstr "L’enregistrement demandé n’existe plus."
+
+#: solutiontech-seguridad-de-acceso.php:3407
+msgid "El slug debe tener entre 3 y 64 caracteres."
+msgstr "Le slug doit comporter entre 3 et 64 caractères."
+
+#: solutiontech-seguridad-de-acceso.php:5050
+msgid "El verificador criptográfico de integridad ha detectado posibles alteraciones o archivos faltantes en los archivos oficiales del CMS WordPress."
+msgstr "Le vérificateur cryptographique d’intégrité a détecté de possibles altérations ou des fichiers manquants parmi les fichiers officiels du CMS WordPress."
+
+#: solutiontech-seguridad-de-acceso.php:4499
+msgid "Elige qué ocurre al visitar wp-login.php o wp-admin sin sesión."
+msgstr "Choisissez ce qui se passe lors de la visite de wp-login.php ou wp-admin sans être connecté."
+
+#: solutiontech-seguridad-de-acceso.php:3827
+msgid "Elige una URL de destino para que la ruta deje de responder con un error 404."
+msgstr "Choisissez une URL de destination pour que le chemin cesse de renvoyer une erreur 404."
+
+#: solutiontech-seguridad-de-acceso.php:4411
+msgid "Elimina la etiqueta meta generator, la versión en feeds RSS y retira los parámetros ?ver= de los assets públicos para dificultar el escaneo de vulnerabilidades específicas."
+msgstr "Supprime la balise meta generator, la version dans les flux RSS et retire les paramètres ?ver= des ressources publiques pour compliquer l’analyse de vulnérabilités spécifiques."
+
+#: solutiontech-seguridad-de-acceso.php:3666
+msgid "Elimina la versión en cabeceras, feeds y parámetros de assets."
+msgstr "Supprime la version dans les en-têtes, les flux et les paramètres des ressources."
+
+#: solutiontech-seguridad-de-acceso.php:4525
+msgid "Eliminar datos al desinstalar"
+msgstr "Supprimer les données lors de la désinstallation"
+
+#: solutiontech-seguridad-de-acceso.php:4412
+msgid "Eliminar enlaces de descubrimiento obsoletos"
+msgstr "Supprimer les liens de découverte obsolètes"
+
+#: solutiontech-seguridad-de-acceso.php:3872
+msgid "Eliminar redirección"
+msgstr "Supprimer la redirection"
+
+#: solutiontech-seguridad-de-acceso.php:2314
+msgid "Eliminó el usuario “%s”."
+msgstr "A supprimé l’utilisateur « %s »."
+
+#: solutiontech-seguridad-de-acceso.php:4863
+msgid "Eliminó una URL del monitor de errores 404."
+msgstr "A supprimé une URL du suivi des erreurs 404."
+
+#: solutiontech-seguridad-de-acceso.php:4840
+msgid "Eliminó una redirección."
+msgstr "A supprimé une redirection."
+
+#: solutiontech-seguridad-de-acceso.php:1219
+msgid "Email OTP"
+msgstr "OTP par e-mail"
+
+#: solutiontech-seguridad-de-acceso.php:3610
+msgid "Enumeración de usuarios"
+msgstr "Énumération des utilisateurs"
+
+#: solutiontech-seguridad-de-acceso.php:4425
+msgid "Envía directivas de seguridad en todas las respuestas del servidor."
+msgstr "Envoie des directives de sécurité dans toutes les réponses du serveur."
+
+#: solutiontech-seguridad-de-acceso.php:4358
+msgid "Envía un correo cuando la combinación de IP y navegador no coincide con sesiones anteriores."
+msgstr "Envoie un e-mail lorsque la combinaison de l’adresse IP et du navigateur ne correspond pas aux sessions précédentes."
+
+#: solutiontech-seguridad-de-acceso.php:3702
+msgid "Envía un código de confirmación por correo para iniciar sesión."
+msgstr "Envoie un code de confirmation par e-mail pour se connecter."
+
+#: solutiontech-seguridad-de-acceso.php:3827
+msgid "Envía una ruta específica hacia otra URL del mismo sitio."
+msgstr "Redirige un chemin spécifique vers une autre URL du même site."
+
+#: solutiontech-seguridad-de-acceso.php:4107
+msgid "Errores 404"
+msgstr "Erreurs 404"
+
+#: solutiontech-seguridad-de-acceso.php:4305
+msgid "Errores de acceso genéricos"
+msgstr "Erreurs de connexion génériques"
+
+#: solutiontech-seguridad-de-acceso.php:3604
+msgid "Errores genéricos de acceso"
+msgstr "Erreurs génériques de connexion"
+
+#: solutiontech-seguridad-de-acceso.php:2796
+msgid "Esa ruta está reservada para funciones críticas de WordPress o del plugin."
+msgstr "Ce chemin est réservé à des fonctions critiques de WordPress ou de l’extension."
+
+#: solutiontech-seguridad-de-acceso.php:3648
+msgid "Escala exponencialmente el tiempo de bloqueo ante reincidencias."
+msgstr "Augmente de manière exponentielle la durée de blocage en cas de récidives."
+
+#: solutiontech-seguridad-de-acceso.php:3403
+msgid "Ese slug está reservado por WordPress. Elige otro."
+msgstr "Ce slug est réservé par WordPress. Veuillez en choisir un autre."
+
+#: solutiontech-seguridad-de-acceso.php:3860
+msgid "Estado"
+msgstr "État"
+
+#: solutiontech-seguridad-de-acceso.php:1474
+msgid "Estado de la App Authenticator"
+msgstr "État de l’application Authenticator"
+
+#: solutiontech-seguridad-de-acceso.php:4592
+msgid "Estado general"
+msgstr "État général"
+
+#: solutiontech-seguridad-de-acceso.php:4448
+msgid "Estas medidas dificultan la copia casual, pero no pueden impedir por completo que un visitante obtenga contenido que su navegador ya descargó o capture la pantalla."
+msgstr "Ces mesures compliquent la copie occasionnelle, mais ne peuvent empêcher totalement un visiteur de récupérer du contenu déjà téléchargé par son navigateur ou d’effectuer une capture d’écran."
+
+#: solutiontech-seguridad-de-acceso.php:1361
+msgid "Este código expira en 10 minutos. Si no has intentado iniciar sesión, cambia tu contraseña de inmediato."
+msgstr "Ce code expire dans 10 minutes. Si vous n’avez pas tenté de vous connecter, modifiez immédiatement votre mot de passe."
+
+#: solutiontech-seguridad-de-acceso.php:4668
+msgid "Este diagnóstico no realiza conexiones externas ni modifica la configuración del servidor. Después de cambios de login, prueba siempre acceso, cierre de sesión y recuperación en una ventana privada."
+msgstr "Ce diagnostic n’effectue aucune connexion externe et ne modifie pas la configuration du serveur. Après des modifications de connexion, testez toujours l’accès, la déconnexion et la récupération dans une fenêtre de navigation privée."
+
+#: solutiontech-seguridad-de-acceso.php:3946
+msgid "Esto solo borrará la fila del historial; la URL continuará generando un error 404 y podría aparecer otra vez. ¿Deseas continuar?"
+msgstr "Cela supprimera uniquement la ligne de l’historique ; l’URL continuera de générer une erreur 404 et pourrait réapparaître. Voulez-vous continuer ?"
+
+#: solutiontech-seguridad-de-acceso.php:4319
+msgid "Estricto: exige alta confianza"
+msgstr "Strict : exige un haut niveau de confiance"
+
+#: solutiontech-seguridad-de-acceso.php:4388
+msgid "Evalúa las cabeceras HTTP de geolocalización en cada petición y restringe el acceso según la lista configurada."
+msgstr "Évalue les en-têtes HTTP de géolocalisation à chaque requête et restreint l’accès selon la liste configurée."
+
+#: solutiontech-seguridad-de-acceso.php:4313
+msgid "Evalúa las interacciones sin mostrar desafíos visuales y bloquea solicitudes con baja puntuación."
+msgstr "Évalue les interactions sans afficher de tests visuels et bloque les requêtes ayant un score faible."
+
+#: solutiontech-seguridad-de-acceso.php:4687
+msgid "Evento"
+msgstr "Événement"
+
+#: solutiontech-seguridad-de-acceso.php:4443
+msgid "Evita el arrastre de imágenes hacia el escritorio u otras aplicaciones."
+msgstr "Empêche le glisser-déposer des images vers le bureau ou d’autres applications."
+
+#: solutiontech-seguridad-de-acceso.php:4321
+msgid "Evita que bots saturen el envío de correos de restablecimiento de contraseña."
+msgstr "Empêche les robots de saturer l’envoi d’e-mails de réinitialisation de mot de passe."
+
+#: solutiontech-seguridad-de-acceso.php:4305
+msgid "Evita revelar si un usuario existe."
+msgstr "Évite de révéler si un utilisateur existe."
+
+#: solutiontech-seguridad-de-acceso.php:3606
+msgid "Evita revelar si una cuenta existe."
+msgstr "Évite de révéler si un compte existe."
+
+#: solutiontech-seguridad-de-acceso.php:4470
+msgid "Excepciones"
+msgstr "Exceptions"
+
+#: solutiontech-seguridad-de-acceso.php:4447
+msgid "Excluir administradores"
+msgstr "Exclure les administrateurs"
+
+#: solutiontech-seguridad-de-acceso.php:3708
+msgid "Exige longitud mínima de 12 caracteres y combinación de caracteres."
+msgstr "Exige une longueur minimale de 12 caractères et une combinaison de caractères."
+
+#: solutiontech-seguridad-de-acceso.php:4327
+msgid "Exige un código de verificación temporal de 6 dígitos para completar el inicio de sesión."
+msgstr "Exige un code de vérification temporaire à 6 chiffres pour terminer la connexion."
+
+#: solutiontech-seguridad-de-acceso.php:4330
+msgid "Exigir 2FA para"
+msgstr "Exiger la 2FA pour"
+
+#: solutiontech-seguridad-de-acceso.php:4335
+msgid "Exigir contraseñas seguras y complejas"
+msgstr "Exiger des mots de passe forts et complexes"
+
+#: solutiontech-seguridad-de-acceso.php:4035 solutiontech-seguridad-de-acceso.php:4046 solutiontech-seguridad-de-acceso.php:4064 solutiontech-seguridad-de-acceso.php:4066
+msgid "Expira"
+msgstr "Expire"
+
+#: solutiontech-seguridad-de-acceso.php:3917 solutiontech-seguridad-de-acceso.php:4678
+msgid "Exportar CSV"
+msgstr "Exporter en CSV"
+
+#: solutiontech-seguridad-de-acceso.php:4550
+msgid "Exportar JSON"
+msgstr "Exporter en JSON"
+
+#: solutiontech-seguridad-de-acceso.php:4548
+msgid "Exportar configuración"
+msgstr "Exporter la configuration"
+
+#: solutiontech-seguridad-de-acceso.php:950
+msgid "Fallo de inicio de sesión para “%1$s” (%2$s)."
+msgstr "Échec de connexion pour « %1$s » (%2$s)."
+
+#: solutiontech-seguridad-de-acceso.php:4687
+msgid "Fecha"
+msgstr "Date"
+
+#: solutiontech-seguridad-de-acceso.php:704 solutiontech-seguridad-de-acceso.php:758 solutiontech-seguridad-de-acceso.php:793 solutiontech-seguridad-de-acceso.php:828 solutiontech-seguridad-de-acceso.php:2631
+msgid "Fecha / Hora"
+msgstr "Date / Heure"
+
+#: solutiontech-seguridad-de-acceso.php:5136
+msgid "Fecha / Hora (UTC)"
+msgstr "Date / Heure (UTC)"
+
+#: solutiontech-seguridad-de-acceso.php:5137
+msgid "Fecha / Hora local"
+msgstr "Date / Heure locale"
+
+#: solutiontech-seguridad-de-acceso.php:5055
+msgid "Fecha del análisis"
+msgstr "Date de l’analyse"
+
+#: solutiontech-seguridad-de-acceso.php:3714
+msgid "Filtra ataques SQLi, XSS, inclusión de archivos y scanners maliciosos."
+msgstr "Filtre les attaques SQLi, XSS, l’inclusion de fichiers et les scanners malveillants."
+
+#: solutiontech-seguridad-de-acceso.php:3726
+msgid "Filtra el acceso por país detectado mediante cabeceras de proxy inverso."
+msgstr "Filtre l’accès par pays détecté via les en-têtes du reverse proxy."
+
+#: solutiontech-seguridad-de-acceso.php:1812
+msgid "Filtro GeoIP"
+msgstr "Filtre GeoIP"
+
+#: solutiontech-seguridad-de-acceso.php:4381
+msgid "Filtro de Cross-Site Scripting (XSS)"
+msgstr "Filtre de Cross-Site Scripting (XSS)"
+
+#: solutiontech-seguridad-de-acceso.php:4382
+msgid "Filtro de Inclusión de Archivos y Ejecución (LFI / Path Traversal / RCE)"
+msgstr "Filtre d’inclusion de fichiers et d’exécution (LFI / Path Traversal / RCE)"
+
+#: solutiontech-seguridad-de-acceso.php:4380
+msgid "Filtro de Inyección SQL (SQLi)"
+msgstr "Filtre d’injection SQL (SQLi)"
+
+#: solutiontech-seguridad-de-acceso.php:4420
+msgid "Filtro de velocidad de envío (Time-Gate)"
+msgstr "Filtre de vitesse de soumission (Time-Gate)"
+
+#: solutiontech-seguridad-de-acceso.php:686
+msgid "Firewall (WAF): escáner/herramienta bloqueada (%1$s). User-Agent: %2$s"
+msgstr "Pare-feu (WAF) : scanner/outil bloqué (%1$s). User-Agent : %2$s"
+
+#: solutiontech-seguridad-de-acceso.php:778
+msgid "Firewall (WAF): intento de Cross-Site Scripting (XSS) neutralizado."
+msgstr "Pare-feu (WAF) : tentative de Cross-Site Scripting (XSS) neutralisée."
+
+#: solutiontech-seguridad-de-acceso.php:813
+msgid "Firewall (WAF): intento de inclusión de archivos / ejecución remota (LFI/RCE) neutralizado."
+msgstr "Pare-feu (WAF) : tentative d’inclusion de fichiers / exécution à distance (LFI/RCE) neutralisée."
+
+#: solutiontech-seguridad-de-acceso.php:743
+msgid "Firewall (WAF): intento de inyección SQL (SQLi) neutralizado."
+msgstr "Pare-feu (WAF) : tentative d’injection SQL (SQLi) neutralisée."
+
+#: solutiontech-seguridad-de-acceso.php:3712 solutiontech-seguridad-de-acceso.php:4378
+msgid "Firewall de Aplicación Web (Micro-WAF)"
+msgstr "Pare-feu d’application Web (Micro-WAF)"
+
+#: solutiontech-seguridad-de-acceso.php:4236
+msgid "Firewall y Hardening"
+msgstr "Pare-feu et renforcement (Hardening)"
+
+#: solutiontech-seguridad-de-acceso.php:1603
+msgid "Generado automáticamente por el plugin Seguridad de Acceso por Solutiontech."
+msgstr "Généré automatiquement par l’extension Sécurité d’accès par Solutiontech."
+
+#: solutiontech-seguridad-de-acceso.php:1364
+msgid "Generado por el plugin Seguridad de Acceso por Solutiontech."
+msgstr "Généré par l’extension Sécurité d’accès par Solutiontech."
+
+#: solutiontech-seguridad-de-acceso.php:4387
+msgid "GeoIP Activo"
+msgstr "GeoIP actif"
+
+#: solutiontech-seguridad-de-acceso.php:3652 solutiontech-seguridad-de-acceso.php:4312
+msgid "Google reCAPTCHA v3"
+msgstr "Google reCAPTCHA v3"
+
+#: solutiontech-seguridad-de-acceso.php:3540
+msgid "Google reCAPTCHA v3 no se activó porque falta la clave del sitio o la clave secreta."
+msgstr "Google reCAPTCHA v3 n’a pas été activé car la clé du site ou la clé secrète est manquante."
+
+#: solutiontech-seguridad-de-acceso.php:4297
+msgid "Guardar configuración"
+msgstr "Enregistrer la configuration"
+
+#: solutiontech-seguridad-de-acceso.php:3849
+msgid "Guardar redirección"
+msgstr "Enregistrer la redirection"
+
+#: solutiontech-seguridad-de-acceso.php:4528
+msgid "Guardar todos los cambios"
+msgstr "Enregistrer toutes les modifications"
+
+#: solutiontech-seguridad-de-acceso.php:3849
+msgid "Guardar y resolver este 404"
+msgstr "Enregistrer et résoudre cette erreur 404"
+
+#: solutiontech-seguridad-de-acceso.php:4516
+msgid "Habilita el despacho de correos HTML ante incidentes de seguridad en el sitio."
+msgstr "Active l’envoi d’e-mails HTML lors d’incidents de sécurité sur le site."
+
+#: solutiontech-seguridad-de-acceso.php:4410
+msgid "Hardening del Core y huellas del sistema"
+msgstr "Renforcement du cœur et empreintes du système"
+
+#: solutiontech-seguridad-de-acceso.php:1359
+msgid "Has solicitado iniciar sesión. Utiliza el siguiente código de verificación temporal:"
+msgstr "Vous avez demandé à vous connecter. Utilisez le code de vérification temporaire suivant :"
+
+#: solutiontech-seguridad-de-acceso.php:1503
+msgid "Haz clic en «Actualizar perfil» abajo para guardar y completar la vinculación."
+msgstr "Cliquez sur « Mettre à jour le profil » ci-dessous pour enregistrer et finaliser l’association."
+
+#: solutiontech-seguridad-de-acceso.php:4116
+msgid "Herramientas"
+msgstr "Outils"
+
+#: solutiontech-seguridad-de-acceso.php:4545
+msgid "Herramientas y recuperación"
+msgstr "Outils et récupération"
+
+#: solutiontech-seguridad-de-acceso.php:4506
+msgid "Historial local de acciones y notificaciones inmediatas ante incidentes críticos de seguridad."
+msgstr "Historique local des actions et notifications immédiates lors d’incidents critiques de sécurité."
+
+#: solutiontech-seguridad-de-acceso.php:1358
+msgid "Hola %s,"
+msgstr "Bonjour %s,"
+
+#: solutiontech-seguridad-de-acceso.php:1827
+msgid "Honeypot"
+msgstr "Honeypot"
+
+#: solutiontech-seguridad-de-acceso.php:4035 solutiontech-seguridad-de-acceso.php:4046 solutiontech-seguridad-de-acceso.php:4064 solutiontech-seguridad-de-acceso.php:4066 solutiontech-seguridad-de-acceso.php:4687
+msgid "IP"
+msgstr "IP"
+
+#: solutiontech-seguridad-de-acceso.php:4306
+msgid "IPs excluidas del límite de intentos"
+msgstr "Adresses IP exclues de la limite de tentatives"
+
+#: solutiontech-seguridad-de-acceso.php:4345
+msgid "IPs o rangos CIDR exentos de bloqueos por límite de intentos y reglas del WAF."
+msgstr "Adresses IP ou plages CIDR exemptées de blocages par limite de tentatives et règles du WAF."
+
+#: solutiontech-seguridad-de-acceso.php:4350
+msgid "IPs o rangos bloqueados permanentemente en todo el sitio con respuesta 403."
+msgstr "Adresses IP ou plages bloquées définitivement sur tout le site avec réponse 403."
+
+#: solutiontech-seguridad-de-acceso.php:4369
+msgid "Ignorar bots y monitores conocidos"
+msgstr "Ignorer les robots et outils de surveillance connus"
+
+#: solutiontech-seguridad-de-acceso.php:4443
+msgid "Impedir arrastrar imágenes"
+msgstr "Empêcher le glisser-déposer des images"
+
+#: solutiontech-seguridad-de-acceso.php:4335
+msgid "Impide contraseñas débiles al exigir un mínimo de 12 caracteres combinando mayúsculas, minúsculas, números y símbolos."
+msgstr "Empêche les mots de passe faibles en exigeant un minimum de 12 caractères combinant majuscules, minuscules, chiffres et symboles."
+
+#: solutiontech-seguridad-de-acceso.php:3678
+msgid "Impide la edición de código de plugins y temas desde el panel."
+msgstr "Empêche la modification du code des extensions et des thèmes depuis le tableau de bord."
+
+#: solutiontech-seguridad-de-acceso.php:4382
+msgid "Impide la navegación entre directorios del servidor (../) y llamadas a funciones de sistema en peticiones."
+msgstr "Empêche la traversée de répertoires du serveur (../) et les appels de fonctions système dans les requêtes."
+
+#: solutiontech-seguridad-de-acceso.php:4461
+msgid "Impide nuevos comentarios y pingbacks en las entradas."
+msgstr "Empêche les nouveaux commentaires et rétroliens sur les articles."
+
+#: solutiontech-seguridad-de-acceso.php:4462
+msgid "Impide nuevos comentarios y pingbacks en las páginas."
+msgstr "Empêche les nouveaux commentaires et rétroliens sur les pages."
+
+#: solutiontech-seguridad-de-acceso.php:4426
+msgid "Impide que los navegadores intenten adivinar tipos MIME distintos al declarado."
+msgstr "Empêche les navigateurs de tenter de deviner des types MIME différents de celui déclaré."
+
+#: solutiontech-seguridad-de-acceso.php:4444
+msgid "Impide seleccionar texto con el ratón y copiarlo de forma convencional."
+msgstr "Empêche de sélectionner du texte avec la souris et de le copier de manière conventionnelle."
+
+#: solutiontech-seguridad-de-acceso.php:4448 solutiontech-seguridad-de-acceso.php:4495
+msgid "Importante:"
+msgstr "Important :"
+
+#: solutiontech-seguridad-de-acceso.php:4555
+msgid "Importar"
+msgstr "Importer"
+
+#: solutiontech-seguridad-de-acceso.php:4553
+msgid "Importar configuración"
+msgstr "Importer la configuration"
+
+#: solutiontech-seguridad-de-acceso.php:5278
+msgid "Importó una configuración del plugin."
+msgstr "A importé une configuration de l’extension."
+
+#: solutiontech-seguridad-de-acceso.php:1786 solutiontech-seguridad-de-acceso.php:1801 solutiontech-seguridad-de-acceso.php:1816 solutiontech-seguridad-de-acceso.php:1831 solutiontech-seguridad-de-acceso.php:4225 solutiontech-seguridad-de-acceso.php:4250 solutiontech-seguridad-de-acceso.php:4275
+msgid "Inactivo"
+msgstr "Inactif"
+
+#: solutiontech-seguridad-de-acceso.php:4304
+msgid "Incrementa automáticamente el tiempo de bloqueo en caso de ataques reiterados desde la misma IP (1x base → 4x → 24 horas)."
+msgstr "Augmente automatiquement la durée de blocage en cas d’attaques répétées depuis la même IP (1x base → 4x → 24 heures)."
+
+#: solutiontech-seguridad-de-acceso.php:4435
+msgid "Indica a los navegadores que solo deben conectarse mediante HTTPS seguro. Actívalo únicamente si todo tu dominio cuenta con SSL permanente."
+msgstr "Indique aux navigateurs qu’ils doivent se connecter uniquement via HTTPS sécurisé. Activez-le uniquement si l’ensemble de votre domaine dispose d’un SSL permanent."
+
+#: solutiontech-seguridad-de-acceso.php:2806
+msgid "Indica una URL de destino válida."
+msgstr "Indiquez une URL de destination valide."
+
+#: solutiontech-seguridad-de-acceso.php:2731
+msgid "Indica una URL de origen válida."
+msgstr "Indiquez une URL source valide."
+
+#: solutiontech-seguridad-de-acceso.php:1323
+msgid "Ingresa el código de 6 dígitos de tu aplicación móvil o de tu correo electrónico."
+msgstr "Saisissez le code à 6 chiffres de votre application mobile ou de votre e-mail."
+
+#: solutiontech-seguridad-de-acceso.php:1297
+msgid "Ingresa el código de 6 dígitos de tu app Authenticator o el código enviado a tu correo."
+msgstr "Saisissez le code à 6 chiffres de votre application Authenticator ou le code envoyé à votre e-mail."
+
+#: solutiontech-seguridad-de-acceso.php:1295
+msgid "Ingresa el código de seguridad de 6 dígitos generado por tu aplicación Authenticator."
+msgstr "Saisissez le code de sécurité à 6 chiffres généré par votre application Authenticator."
+
+#: solutiontech-seguridad-de-acceso.php:4035 solutiontech-seguridad-de-acceso.php:4046 solutiontech-seguridad-de-acceso.php:4064 solutiontech-seguridad-de-acceso.php:4066
+msgid "Inicio"
+msgstr "Accueil"
+
+#: solutiontech-seguridad-de-acceso.php:2290
+msgid "Inició sesión correctamente."
+msgstr "Connexion réussie."
+
+#: solutiontech-seguridad-de-acceso.php:4378
+msgid "Inspección de peticiones entrantes para interceptar ataques antes de que alcancen WordPress."
+msgstr "Inspection des requêtes entrantes pour intercepter les attaques avant qu’elles n’atteignent WordPress."
+
+#: solutiontech-seguridad-de-acceso.php:2700
+msgid "Instalación en subdirectorio"
+msgstr "Installation en sous-répertoire"
+
+#: solutiontech-seguridad-de-acceso.php:2697
+msgid "Instalación estándar de un solo sitio."
+msgstr "Installation standard sur un seul site."
+
+#: solutiontech-seguridad-de-acceso.php:2284
+msgid "Instaló"
+msgstr "A installé"
+
+#: solutiontech-seguridad-de-acceso.php:4173
+msgid "Integridad Core"
+msgstr "Intégrité du cœur"
+
+#: solutiontech-seguridad-de-acceso.php:4574
+msgid "Integridad de Archivos del Core de WordPress"
+msgstr "Intégrité des fichiers du cœur de WordPress"
+
+#: solutiontech-seguridad-de-acceso.php:3718
+msgid "Integridad del Core de WordPress"
+msgstr "Intégrité du cœur de WordPress"
+
+#: solutiontech-seguridad-de-acceso.php:2098
+msgid "Intento de acceso bloqueado por trampa Honeypot anti-spam."
+msgstr "Tentative de connexion bloquée par le piège honeypot anti-spam."
+
+#: solutiontech-seguridad-de-acceso.php:4303
+msgid "Intentos permitidos"
+msgstr "Tentatives autorisées"
+
+#: solutiontech-seguridad-de-acceso.php:4446
+msgid "Intercepta Ctrl/Cmd+C, S, U y P en el frontend, excepto dentro de campos editables."
+msgstr "Intercepte Ctrl/Cmd+C, S, U et P sur le frontend, sauf dans les champs modifiables."
+
+#: solutiontech-seguridad-de-acceso.php:4424
+msgid "Inyecta directivas HTTP estándar para proteger contra Clickjacking, fuga de datos y sniffing de tipos MIME."
+msgstr "Injecte des directives HTTP standard pour protéger contre le clickjacking, la fuite de données et le reniflage de types MIME."
+
+#: solutiontech-seguridad-de-acceso.php:4418
+msgid "Inyecta un campo oculto señuelo en los formularios de acceso, recuperación de contraseña, registro y comentarios. Los bots que lo completen serán bloqueados de inmediato."
+msgstr "Injecte un champ leurre masqué dans les formulaires de connexion, de récupération de mot de passe, d’inscription et de commentaires. Les robots qui le remplissent seront immédiatement bloqués."
+
+#: solutiontech-seguridad-de-acceso.php:4214
+msgid "Ir a configuración de acceso"
+msgstr "Aller à la configuration d’accès"
+
+#: solutiontech-seguridad-de-acceso.php:4239
+msgid "Ir a configuración de protección"
+msgstr "Aller à la configuration de protection"
+
+#: solutiontech-seguridad-de-acceso.php:4264
+msgid "Ir a registro de auditoría"
+msgstr "Aller au journal d’audit"
+
+#: solutiontech-seguridad-de-acceso.php:4998
+msgid "La API de WordPress.org no devolvió sumas de verificación para esta versión."
+msgstr "L’API de WordPress.org n’a pas renvoyé de sommes de contrôle pour cette version."
+
+#: solutiontech-seguridad-de-acceso.php:2836
+msgid "La URL de destino debe pertenecer al dominio de este sitio WordPress."
+msgstr "L’URL de destination doit appartenir au domaine de ce site WordPress."
+
+#: solutiontech-seguridad-de-acceso.php:2768 solutiontech-seguridad-de-acceso.php:2771
+msgid "La URL de origen debe pertenecer a este sitio WordPress."
+msgstr "L’URL d’origine doit appartenir à ce site WordPress."
+
+#: solutiontech-seguridad-de-acceso.php:2754
+msgid "La URL de origen no tiene un formato válido."
+msgstr "L’URL d’origine n’a pas un format valide."
+
+#: solutiontech-seguridad-de-acceso.php:3516
+msgid "La URL personalizada no es válida o apunta a una ruta de acceso protegida. Se mantuvo la respuesta 404."
+msgstr "L’URL personnalisée n’est pas valide ou pointe vers une route d’accès protégée. La réponse 404 a été conservée."
+
+#: solutiontech-seguridad-de-acceso.php:4127
+msgid "La URL protegida está temporalmente desactivada por SOLUTIONTECH_ACCESS_RECOVERY en wp-config.php."
+msgstr "L’URL protégée est temporairement désactivée par SOLUTIONTECH_ACCESS_RECOVERY dans wp-config.php."
+
+#: solutiontech-seguridad-de-acceso.php:2718
+msgid "La autenticación de Mi cuenta sigue usando las APIs estándar de WordPress; prueba acceso y recuperación después de activar cambios."
+msgstr "L’authentification « Mon compte » continue d’utiliser les API standard de WordPress ; testez la connexion et la récupération après avoir activé les modifications."
+
+#: solutiontech-seguridad-de-acceso.php:2697
+msgid "La configuración se aplica por sitio. Prueba el acceso de cada sitio antes de cerrar sesión."
+msgstr "La configuration s’applique par site. Testez l’accès à chaque site avant de vous déconnecter."
+
+#: solutiontech-seguridad-de-acceso.php:1864
+msgid "La contraseña debe incluir al menos una letra mayúscula, una minúscula, un número y un símbolo especial (@$!%*?&#, etc.)."
+msgstr "Le mot de passe doit comporter au moins une lettre majuscule, une minuscule, un chiffre et un symbole spécial (@$!%*?&#, etc.)."
+
+#: solutiontech-seguridad-de-acceso.php:1869
+msgid "La contraseña no puede contener tu nombre de usuario."
+msgstr "Le mot de passe ne peut pas contenir votre identifiant."
+
+#: solutiontech-seguridad-de-acceso.php:2486
+msgid "La creación de nuevos usuarios está desactivada en este sitio."
+msgstr "La création de nouveaux utilisateurs est désactivée sur ce site."
+
+#: solutiontech-seguridad-de-acceso.php:2462
+msgid "La creación de nuevos usuarios está desactivada por Seguridad de acceso por Solutiontech."
+msgstr "La création de nouveaux utilisateurs est désactivée par Sécurité d’accès par Solutiontech."
+
+#: solutiontech-seguridad-de-acceso.php:3981
+msgid "La cuenta o sesión seleccionada ya no existe o no es accesible."
+msgstr "Le compte ou la session sélectionné(e) n’existe plus ou n’est pas accessible."
+
+#: solutiontech-seguridad-de-acceso.php:2713
+msgid "La edición directa de archivos PHP de temas y plugins está deshabilitada."
+msgstr "La modification directe des fichiers PHP des thèmes et extensions est désactivée."
+
+#: solutiontech-seguridad-de-acceso.php:3228
+msgid "La política de sesión única cerró las demás sesiones de la cuenta."
+msgstr "La politique de session unique a fermé les autres sessions du compte."
+
+#: solutiontech-seguridad-de-acceso.php:2790
+msgid "La portada no puede utilizarse como origen para evitar bloquear todo el sitio."
+msgstr "La page d’accueil ne peut pas être utilisée comme origine pour éviter de bloquer l’ensemble du site."
+
+#: solutiontech-seguridad-de-acceso.php:503
+msgid "La página solicitada no existe."
+msgstr "La page demandée n’existe pas."
+
+#: solutiontech-seguridad-de-acceso.php:3808
+msgid "La redirección fue actualizada correctamente."
+msgstr "La redirection a été mise à jour avec succès."
+
+#: solutiontech-seguridad-de-acceso.php:3807
+msgid "La redirección fue añadida correctamente."
+msgstr "La redirection a été ajoutée avec succès."
+
+#: solutiontech-seguridad-de-acceso.php:3809
+msgid "La redirección fue eliminada."
+msgstr "La redirection a été supprimée."
+
+#: solutiontech-seguridad-de-acceso.php:3816
+msgid "La redirección solicitada ya no existe."
+msgstr "La redirection demandée n’existe plus."
+
+#: solutiontech-seguridad-de-acceso.php:3814
+msgid "La regla produciría un bucle de redirecciones y no fue guardada."
+msgstr "La règle provoquerait une boucle de redirection et n’a pas été enregistrée."
+
+#: solutiontech-seguridad-de-acceso.php:2778
+msgid "La ruta de origen contiene caracteres no permitidos."
+msgstr "Le chemin d’origine contient des caractères non autorisés."
+
+#: solutiontech-seguridad-de-acceso.php:3594
+msgid "La ruta estándar de acceso está oculta cuando esta protección está activada."
+msgstr "Le chemin d’accès standard est masqué lorsque cette protection est activée."
+
+#: solutiontech-seguridad-de-acceso.php:3257
+msgid "La sesión expiró tras %d minutos de inactividad."
+msgstr "La session a expiré après %d minutes d’inactivité."
+
+#: solutiontech-seguridad-de-acceso.php:3980
+msgid "La sesión que estás utilizando está protegida. Para cerrarla, usa Cerrar sesión en WordPress."
+msgstr "La session que vous utilisez est protégée. Pour la fermer, utilisez Déconnexion dans WordPress."
+
+#: solutiontech-seguridad-de-acceso.php:3979
+msgid "La sesión seleccionada fue cerrada."
+msgstr "La session sélectionnée a été fermée."
+
+#: solutiontech-seguridad-de-acceso.php:2113
+msgid "La solicitud no pudo procesarse."
+msgstr "La requête n’a pas pu être traitée."
+
+#: solutiontech-seguridad-de-acceso.php:1097
+msgid "La verificación de seguridad de Google reCAPTCHA v3 falló. Inténtalo de nuevo."
+msgstr "La vérification de sécurité Google reCAPTCHA v3 a échoué. Veuillez réessayer."
+
+#: solutiontech-seguridad-de-acceso.php:1054
+msgid "La verificación de seguridad de Google reCAPTCHA v3 no se completó. Asegúrate de tener JavaScript habilitado e inténtalo nuevamente."
+msgstr "La vérification de sécurité Google reCAPTCHA v3 n’a pas pu aboutir. Assurez-vous d’avoir activé JavaScript et réessayez."
+
+#: solutiontech-seguridad-de-acceso.php:4073
+msgid "Las IP se muestran parcialmente ocultas. Con el gestor de sesiones estándar de WordPress, los botones usan HMAC opacos y no exponen cookies ni tokens de acceso. Se muestran hasta 100 cuentas y 500 sesiones."
+msgstr "Les adresses IP sont partiellement masquées. Avec le gestionnaire de sessions standard de WordPress, les boutons utilisent des HMAC opaques et n’exposent ni cookies ni jetons d’accès. Jusqu’à 100 comptes et 500 sessions sont affichés."
+
+#: solutiontech-seguridad-de-acceso.php:3556
+msgid "Las alertas por correo no se activaron porque el correo indicado no es válido."
+msgstr "Les alertes par e-mail n’ont pas été activées car l’adresse e-mail indiquée n’est pas valide."
+
+#: solutiontech-seguridad-de-acceso.php:4475
+msgid "Las cuentas con estos roles pueden crearse aunque el bloqueo general esté activo. En el registro público se respeta además la opción nativa “Cualquiera puede registrarse” de WordPress."
+msgstr "Les comptes ayant ces rôles peuvent être créés même si le blocage général est actif. Pour l’inscription publique, l’option native « Tout le monde peut s’enregistrer » de WordPress est également respectée."
+
+#: solutiontech-seguridad-de-acceso.php:3977
+msgid "Las demás sesiones de tu cuenta fueron cerradas."
+msgstr "Les autres sessions de votre compte ont été fermées."
+
+#: solutiontech-seguridad-de-acceso.php:2723
+msgid "Las solicitudes de Recovery Mode conservan el acceso estándar y las URLs de recuperación se trasladan a la ruta protegida."
+msgstr "Les requêtes de Recovery Mode conservent l’accès standard et les URL de récupération sont transférées vers la route protégée."
+
+#: solutiontech-seguridad-de-acceso.php:3636
+msgid "Limita sesiones simultáneas o reduce el tiempo de exposición por inactividad."
+msgstr "Limite les sessions simultanées ou réduit le temps d’exposition dû à l’inactivité."
+
+#: solutiontech-seguridad-de-acceso.php:4302
+msgid "Limitar intentos"
+msgstr "Limiter les tentatives"
+
+#: solutiontech-seguridad-de-acceso.php:3670
+msgid "Limpieza de enlaces de descubrimiento"
+msgstr "Nettoyage des liens de découverte"
+
+#: solutiontech-seguridad-de-acceso.php:4343
+msgid "Lista Blanca (IP Whitelist)"
+msgstr "Liste blanche (IP Whitelist)"
+
+#: solutiontech-seguridad-de-acceso.php:4390
+msgid "Lista Blanca (Permitir solo los países indicados)"
+msgstr "Liste blanche (Autoriser uniquement les pays indiqués)"
+
+#: solutiontech-seguridad-de-acceso.php:4390
+msgid "Lista Negra (Bloquear solo los países indicados)"
+msgstr "Liste noire (Bloquer uniquement les pays indiqués)"
+
+#: solutiontech-seguridad-de-acceso.php:4348
+msgid "Lista Negra (IP Blacklist)"
+msgstr "Liste noire (IP Blacklist)"
+
+#: solutiontech-seguridad-de-acceso.php:4340
+msgid "Listas de Control de Acceso por IP (Whitelist y Blacklist)"
+msgstr "Listes de contrôle d’accès par IP (Whitelist et Blacklist)"
+
+#: solutiontech-seguridad-de-acceso.php:4104
+msgid "Login y WAF / IPs"
+msgstr "Connexion et WAF / IP"
+
+#: solutiontech-seguridad-de-acceso.php:4528
+msgid "Los cambios se aplican inmediatamente al guardar."
+msgstr "Les modifications s’appliquent immédiatement après enregistrement."
+
+#: solutiontech-seguridad-de-acceso.php:2104 solutiontech-seguridad-de-acceso.php:2170
+msgid "Los datos de acceso no son válidos. Revisa la información e inténtalo nuevamente."
+msgstr "Les identifiants de connexion ne sont pas valides. Vérifiez les informations et réessayez."
+
+#: solutiontech-seguridad-de-acceso.php:4495
+msgid "Los sistemas de membresía, LMS y otros plugins pueden implementar flujos propios de creación de usuarios. Prueba estas excepciones en un entorno de staging antes de activarlas en producción."
+msgstr "Les systèmes d’adhésion, LMS et autres extensions peuvent intégrer leurs propres flux de création d’utilisateurs. Testez ces exceptions dans un environnement de staging avant de les activer en production."
+
+#: solutiontech-seguridad-de-acceso.php:3598
+msgid "Límite de intentos"
+msgstr "Limite de tentatives"
+
+#: solutiontech-seguridad-de-acceso.php:4447
+msgid "Mantiene estas restricciones desactivadas para usuarios con permisos de administración."
+msgstr "Maintient ces restrictions désactivées pour les utilisateurs ayant des droits d’administration."
+
+#: solutiontech-seguridad-de-acceso.php:3630
+msgid "Mantiene trazabilidad local de eventos importantes."
+msgstr "Conserve une traçabilité locale des événements importants."
+
+#: solutiontech-seguridad-de-acceso.php:4441
+msgid "Medidas disuasorias opcionales para dificultar la copia casual de textos e imágenes."
+msgstr "Mesures dissuasives facultatives pour entraver la copie occasionnelle de textes et d’images."
+
+#: solutiontech-seguridad-de-acceso.php:1782 solutiontech-seguridad-de-acceso.php:4159
+msgid "Micro-WAF"
+msgstr "Micro-WAF"
+
+#: solutiontech-seguridad-de-acceso.php:2307
+msgid "Modificó el perfil del usuario “%s”."
+msgstr "A modifié le profil de l’utilisateur « %s »."
+
+#: solutiontech-seguridad-de-acceso.php:2324
+msgid "Modificó la URL protegida del plugin."
+msgstr "A modifié l’URL protégée de l’extension."
+
+#: solutiontech-seguridad-de-acceso.php:2325
+msgid "Modificó la configuración de Seguridad de acceso por Solutiontech."
+msgstr "A modifié la configuration de Sécurité d’accès par Solutiontech."
+
+#: solutiontech-seguridad-de-acceso.php:4452
+msgid "Modo catálogo de WooCommerce"
+msgstr "Mode catalogue de WooCommerce"
+
+#: solutiontech-seguridad-de-acceso.php:4454
+msgid "Modo catálogo para administradores"
+msgstr "Mode catalogue pour les administrateurs"
+
+#: solutiontech-seguridad-de-acceso.php:4390
+msgid "Modo de filtrado"
+msgstr "Mode de filtrage"
+
+#: solutiontech-seguridad-de-acceso.php:4127
+msgid "Modo de recuperación activo."
+msgstr "Mode de récupération actif."
+
+#: solutiontech-seguridad-de-acceso.php:3640 solutiontech-seguridad-de-acceso.php:3911
+msgid "Monitor de errores 404"
+msgstr "Moniteur d’erreurs 404"
+
+#: solutiontech-seguridad-de-acceso.php:4151
+msgid "Monitoreo consolidado de directivas de protección, control de acceso perimetral y mitigación de amenazas."
+msgstr "Surveillance consolidée des directives de protection, contrôle d’accès périmétrique et atténuation des menaces."
+
+#: solutiontech-seguridad-de-acceso.php:4501
+msgid "Mostrar 404 (recomendado)"
+msgstr "Afficher 404 (recommandé)"
+
+#: solutiontech-seguridad-de-acceso.php:3841
+msgid "Mostrar opciones avanzadas"
+msgstr "Afficher les options avancées"
+
+#: solutiontech-seguridad-de-acceso.php:4672
+msgid "Muestra los 25 eventos más recientes. El historial completo se limita a 500 eventos y a la retención configurada."
+msgstr "Affiche les 25 événements les plus récents. L’historique complet est limité à 500 événements et à la durée de rétention configurée."
+
+#: solutiontech-seguridad-de-acceso.php:4452
+msgid "Muestra los productos como catálogo sin permitir nuevas compras desde la tienda."
+msgstr "Affiche les produits sous forme de catalogue sans autoriser de nouveaux achats dans la boutique."
+
+#: solutiontech-seguridad-de-acceso.php:4319
+msgid "Muy estricto"
+msgstr "Très strict"
+
+#: solutiontech-seguridad-de-acceso.php:4372
+msgid "Máximo de URLs"
+msgstr "Nombre maximal d’URL"
+
+#: solutiontech-seguridad-de-acceso.php:4329
+msgid "Método de verificación 2FA preferido"
+msgstr "Méthode de vérification 2FA préférée"
+
+#: solutiontech-seguridad-de-acceso.php:4098
+msgid "Navegación del plugin"
+msgstr "Navigation de l’extension"
+
+#: solutiontech-seguridad-de-acceso.php:3327
+msgid "Navegador desconocido"
+msgstr "Navigateur inconnu"
+
+#: solutiontech-seguridad-de-acceso.php:2617
+msgid "Nivel de reincidencia: %d (bloqueo progresivo)"
+msgstr "Niveau de récidive : %d (blocage progressif)"
+
+#: solutiontech-seguridad-de-acceso.php:2617
+msgid "Nivel de reincidencia: 1 (estándar)"
+msgstr "Niveau de récidive : 1 (standard)"
+
+#: solutiontech-seguridad-de-acceso.php:4361
+msgid "No cerrar automáticamente"
+msgstr "Ne pas fermer automatiquement"
+
+#: solutiontech-seguridad-de-acceso.php:2701
+msgid "No detectada"
+msgstr "Non détectée"
+
+#: solutiontech-seguridad-de-acceso.php:2696 solutiontech-seguridad-de-acceso.php:2717
+msgid "No detectado"
+msgstr "Non détecté"
+
+#: solutiontech-seguridad-de-acceso.php:504
+msgid "No encontrado"
+msgstr "Non trouvé"
+
+#: solutiontech-seguridad-de-acceso.php:3982
+msgid "No fue posible completar la acción solicitada."
+msgstr "Impossible de terminer l’action demandée."
+
+#: solutiontech-seguridad-de-acceso.php:5126 solutiontech-seguridad-de-acceso.php:5192
+msgid "No fue posible generar el archivo CSV."
+msgstr "Impossible de générer le fichier CSV."
+
+#: solutiontech-seguridad-de-acceso.php:5092
+msgid "No fue posible generar el archivo de configuración."
+msgstr "Impossible de générer le fichier de configuration."
+
+#: solutiontech-seguridad-de-acceso.php:3812
+msgid "No fue posible guardar la regla: el destino debe pertenecer al dominio de este sitio."
+msgstr "Impossible d’enregistrer la règle : la destination doit appartenir au domaine de ce site."
+
+#: solutiontech-seguridad-de-acceso.php:3811
+msgid "No fue posible guardar la regla: revisa la URL de origen."
+msgstr "Impossible d’enregistrer la règle : vérifiez l’URL d’origine."
+
+#: solutiontech-seguridad-de-acceso.php:4687
+msgid "No hay eventos registrados o el Audit Log está desactivado."
+msgstr "Aucun événement enregistré ou le journal d’audit est désactivé."
+
+#: solutiontech-seguridad-de-acceso.php:4058
+msgid "No hay sesiones activas de otros usuarios que puedas administrar."
+msgstr "Il n’y a aucune session active d’autres utilisateurs que vous puissiez gérer."
+
+#: solutiontech-seguridad-de-acceso.php:2054
+msgid "No rellenar este campo si eres humano"
+msgstr "Ne pas remplir ce champ si vous êtes un humain"
+
+#: solutiontech-seguridad-de-acceso.php:3951
+msgid "No se almacenan direcciones IP ni parámetros de consulta. Las URLs se agrupan por ruta."
+msgstr "Aucune adresse IP ni paramètre de requête n’est stocké. Les URL sont regroupées par chemin."
+
+#: solutiontech-seguridad-de-acceso.php:4399
+msgid "No se detecta cabecera GeoIP directa en este entorno local/servidor. En ausencia de cabecera, las peticiones no son bloqueadas por precaución."
+msgstr "Aucun en-tête GeoIP direct n’est détecté dans cet environnement local/serveur. En l’absence d’en-tête, les requêtes ne sont pas bloquées par mesure de précaution."
+
+#: solutiontech-seguridad-de-acceso.php:2718
+msgid "No se detectó WooCommerce activo."
+msgstr "WooCommerce n’a pas été détecté comme actif."
+
+#: solutiontech-seguridad-de-acceso.php:3876
+msgid "No se encontraron redirecciones con ese texto."
+msgstr "Aucune redirection trouvée avec ce texte."
+
+#: solutiontech-seguridad-de-acceso.php:3950
+msgid "No se encontraron registros 404 con ese texto."
+msgstr "Aucun enregistrement 404 trouvé avec ce texte."
+
+#: solutiontech-seguridad-de-acceso.php:4033
+msgid "No se encontraron sesiones activas para tu cuenta."
+msgstr "Aucune session active trouvée pour votre compte."
+
+#: solutiontech-seguridad-de-acceso.php:1076
+msgid "No se pudo contactar a la API de Google reCAPTCHA (%s). Se permitió el acceso de contingencia."
+msgstr "Impossible de contacter l’API Google reCAPTCHA (%s). L’accès de secours a été autorisé."
+
+#: solutiontech-seguridad-de-acceso.php:4703 solutiontech-seguridad-de-acceso.php:5297 solutiontech-seguridad-de-acceso.php:5307
+msgid "No tienes permisos para realizar esta acción."
+msgstr "Vous n’avez pas l’autorisation d’effectuer cette action."
+
+#: solutiontech-seguridad-de-acceso.php:4518
+msgid "Notifica cuando el WAF neutraliza intentos de inyección SQL, Cross-Site Scripting, LFI o escáneres maliciosos."
+msgstr "Notifie lorsque le WAF neutralise des tentatives d’injection SQL, Cross-Site Scripting, LFI ou des scanners malveillants."
+
+#: solutiontech-seguridad-de-acceso.php:4517
+msgid "Notifica cuando una dirección IP supera el límite de intentos de inicio de sesión fallidos."
+msgstr "Notifie lorsqu’une adresse IP dépasse la limite de tentatives de connexion infructueuses."
+
+#: solutiontech-seguridad-de-acceso.php:4519
+msgid "Notifica si se detectan archivos del núcleo de WordPress modificados o faltantes respecto a la versión oficial."
+msgstr "Notifie si des fichiers du cœur de WordPress modifiés ou manquants sont détectés par rapport à la version officielle."
+
+#: solutiontech-seguridad-de-acceso.php:3730
+msgid "Notificaciones de seguridad por correo"
+msgstr "Notifications de sécurité par e-mail"
+
+#: solutiontech-seguridad-de-acceso.php:4515
+msgid "Notificaciones por Correo Electrónico"
+msgstr "Notifications par e-mail"
+
+#: solutiontech-seguridad-de-acceso.php:4333
+msgid "Nunca caducan"
+msgstr "N’expirent jamais"
+
+#: solutiontech-seguridad-de-acceso.php:1494
+msgid "O introduce manualmente esta clave secreta en tu aplicación:"
+msgstr "Ou saisissez manuellement cette clé secrète dans votre application :"
+
+#: solutiontech-seguridad-de-acceso.php:5141
+msgid "Objeto"
+msgstr "Objet"
+
+#: solutiontech-seguridad-de-acceso.php:4322
+msgid "Obtener credenciales:"
+msgstr "Obtenir des identifiants :"
+
+#: solutiontech-seguridad-de-acceso.php:4410
+msgid "Oculta información sensible del motor de WordPress y restringe herramientas de riesgo."
+msgstr "Masque les informations sensibles du moteur WordPress et restreint les outils à risque."
+
+#: solutiontech-seguridad-de-acceso.php:4453
+msgid "Oculta los botones de añadir al carrito y redirige las páginas principales de carrito y pago hacia la tienda."
+msgstr "Masque les boutons d’ajout au panier et redirige les pages principales de panier et de commande vers la boutique."
+
+#: solutiontech-seguridad-de-acceso.php:4455
+msgid "Oculta los selectores y datos de variaciones cuando el botón de añadir al carrito está oculto."
+msgstr "Masque les sélecteurs et données de variations lorsque le bouton d’ajout au panier est masqué."
+
+#: solutiontech-seguridad-de-acceso.php:4455
+msgid "Ocultar las variaciones de producto"
+msgstr "Masquer les variations de produit"
+
+#: solutiontech-seguridad-de-acceso.php:3664
+msgid "Ocultar versión de WordPress"
+msgstr "Masquer la version de WordPress"
+
+#: solutiontech-seguridad-de-acceso.php:4411
+msgid "Ocultar versión y generador de WordPress"
+msgstr "Masquer la version et le générateur de WordPress"
+
+#: solutiontech-seguridad-de-acceso.php:4441 solutiontech-seguridad-de-acceso.php:4460 solutiontech-seguridad-de-acceso.php:4466
+msgid "Opcional"
+msgstr "Facultatif"
+
+#: solutiontech-seguridad-de-acceso.php:3928
+msgid "Origen"
+msgstr "Origine"
+
+#: solutiontech-seguridad-de-acceso.php:5203
+msgid "Origen / Referrer"
+msgstr "Origine / Référent"
+
+#: solutiontech-seguridad-de-acceso.php:1485
+msgid "Pendiente de Configuración"
+msgstr "En attente de configuration"
+
+#: solutiontech-seguridad-de-acceso.php:3843
+msgid "Permanente"
+msgstr "Permanente"
+
+#: solutiontech-seguridad-de-acceso.php:3843
+msgid "Permanente estricta"
+msgstr "Permanente stricte"
+
+#: solutiontech-seguridad-de-acceso.php:4319
+msgid "Permisivo: solo bloquea bots evidentes"
+msgstr "Permissif : bloque uniquement les robots évidents"
+
+#: solutiontech-seguridad-de-acceso.php:4340
+msgid "Permite autorizar IPs de confianza o bloquear permanentemente IPs y rangos maliciosos."
+msgstr "Permet d’autoriser des adresses IP de confiance ou de bloquer définitivement des IP et des plages malveillantes."
+
+#: solutiontech-seguridad-de-acceso.php:4387
+msgid "Permite o bloquea el acceso según el país de origen detectado por Cloudflare, proxy inverso o cabeceras del servidor."
+msgstr "Autorise ou bloque l’accès selon le pays d’origine détecté par Cloudflare, proxy inverse ou en-têtes du serveur."
+
+#: solutiontech-seguridad-de-acceso.php:4471
+msgid "Permite que usuarios con la capacidad create_users creen cuentas desde el panel de WordPress."
+msgstr "Permet aux utilisateurs disposant de la capacité create_users de créer des comptes depuis le tableau de bord de WordPress."
+
+#: solutiontech-seguridad-de-acceso.php:4471
+msgid "Permitir creación manual por administradores"
+msgstr "Autoriser la création manuelle par les administrateurs"
+
+#: solutiontech-seguridad-de-acceso.php:4472
+msgid "Permitir registro de clientes de WooCommerce"
+msgstr "Autoriser l’inscription des clients WooCommerce"
+
+#: solutiontech-seguridad-de-acceso.php:4357
+msgid "Permitir una sola sesión activa"
+msgstr "Autoriser une seule session active"
+
+#: solutiontech-seguridad-de-acceso.php:1047
+msgid "Petición bloqueada por ausencia de token de Google reCAPTCHA v3."
+msgstr "Requête bloquée en raison de l’absence de jeton Google reCAPTCHA v3."
+
+#: solutiontech-seguridad-de-acceso.php:4431
+msgid "Política de permisos (Permissions-Policy)"
+msgstr "Politique de permissions (Permissions-Policy)"
+
+#: solutiontech-seguridad-de-acceso.php:4429
+msgid "Política de referencia (Referrer-Policy)"
+msgstr "Politique de référence (Referrer-Policy)"
+
+#: solutiontech-seguridad-de-acceso.php:3706
+msgid "Políticas de contraseñas fuertes"
+msgstr "Politiques de mots de passe forts"
+
+#: solutiontech-seguridad-de-acceso.php:3634 solutiontech-seguridad-de-acceso.php:4356
+msgid "Políticas de sesión"
+msgstr "Politiques de session"
+
+#: solutiontech-seguridad-de-acceso.php:1853
+msgid "Por políticas de seguridad, la contraseña debe tener al menos 12 caracteres."
+msgstr "Pour des raisons de politique de sécurité, le mot de passe doit comporter au moins 12 caractères."
+
+#: solutiontech-seguridad-de-acceso.php:2708
+msgid "Por seguridad el plugin usa REMOTE_ADDR y no confía directamente en X-Forwarded-For. Configura el servidor o proxy para entregar la IP real en REMOTE_ADDR."
+msgstr "Par sécurité, l’extension utilise REMOTE_ADDR et ne fait pas directement confiance à X-Forwarded-For. Configurez le serveur ou le proxy pour transmettre l’adresse IP réelle dans REMOTE_ADDR."
+
+#: solutiontech-seguridad-de-acceso.php:4419
+msgid "Previene que atacantes externos utilicen tu sitio web como reflector para amplificar ataques DDoS a otros servidores."
+msgstr "Empêche les attaquants externes d’utiliser votre site web comme réflecteur pour amplifier les attaques DDoS contre d’autres serveurs."
+
+#: solutiontech-seguridad-de-acceso.php:5205
+msgid "Primera Detección"
+msgstr "Première détection"
+
+#: solutiontech-seguridad-de-acceso.php:3941
+msgid "Primera detección: %s"
+msgstr "Première détection : %s"
+
+#: solutiontech-seguridad-de-acceso.php:4100
+msgid "Principal"
+msgstr "Principal"
+
+#: solutiontech-seguridad-de-acceso.php:4417
+msgid "Protección Anti-Spam y Honeypot Invisible"
+msgstr "Protection anti-spam et honeypot invisible"
+
+#: solutiontech-seguridad-de-acceso.php:3747
+msgid "Protección alta"
+msgstr "Protection élevée"
+
+#: solutiontech-seguridad-de-acceso.php:3753
+msgid "Protección básica"
+msgstr "Protection de base"
+
+#: solutiontech-seguridad-de-acceso.php:4428
+msgid "Protección contra Clickjacking (X-Frame-Options)"
+msgstr "Protection contre le clickjacking (X-Frame-Options)"
+
+#: solutiontech-seguridad-de-acceso.php:4441
+msgid "Protección de contenido"
+msgstr "Protection du contenu"
+
+#: solutiontech-seguridad-de-acceso.php:4301
+msgid "Protección de intentos"
+msgstr "Protection des tentatives"
+
+#: solutiontech-seguridad-de-acceso.php:4426
+msgid "Protección de tipo MIME (X-Content-Type-Options: nosniff)"
+msgstr "Protection du type MIME (X-Content-Type-Options: nosniff)"
+
+#: solutiontech-seguridad-de-acceso.php:4110
+msgid "Protección del sitio"
+msgstr "Protection du site"
+
+#: solutiontech-seguridad-de-acceso.php:3654
+msgid "Protección invisible contra bots basada en puntuación."
+msgstr "Protection invisible contre les robots basée sur un score."
+
+#: solutiontech-seguridad-de-acceso.php:4312
+msgid "Protección invisible contra bots y ataques automatizados en formularios de autenticación."
+msgstr "Protection invisible contre les robots et les attaques automatisées sur les formulaires d’authentification."
+
+#: solutiontech-seguridad-de-acceso.php:3750
+msgid "Protección media"
+msgstr "Protection moyenne"
+
+#: solutiontech-seguridad-de-acceso.php:4109
+msgid "Protección y Sistema"
+msgstr "Protection et système"
+
+#: solutiontech-seguridad-de-acceso.php:3690
+msgid "Protege contra ataques de amplificación DDoS."
+msgstr "Protège contre les attaques d’amplification DDoS."
+
+#: solutiontech-seguridad-de-acceso.php:3660
+msgid "Protege contra clickjacking, sniffing y fuga de datos."
+msgstr "Protège contre le clickjacking, le sniffing et la fuite de données."
+
+#: solutiontech-seguridad-de-acceso.php:4442
+msgid "Proteger imágenes"
+msgstr "Protéger les images"
+
+#: solutiontech-seguridad-de-acceso.php:4321
+msgid "Proteger también el formulario de recuperación de contraseña"
+msgstr "Protéger également le formulaire de récupération de mot de passe"
+
+#: solutiontech-seguridad-de-acceso.php:4405
+msgid "Proteger usuarios en REST API"
+msgstr "Protéger les utilisateurs dans l’API REST"
+
+#: solutiontech-seguridad-de-acceso.php:4046
+msgid "Protegida"
+msgstr "Protégée"
+
+#: solutiontech-seguridad-de-acceso.php:2706
+msgid "Proxy / CDN"
+msgstr "Proxy / CDN"
+
+#: solutiontech-seguridad-de-acceso.php:4502
+msgid "Puede ser una URL interna o externa. Para evitar bucles no se permiten wp-login.php, wp-admin ni la URL protegida como destino."
+msgstr "Il peut s’agir d’une URL interne ou externe. Pour éviter les boucles, wp-login.php, wp-admin et l’URL protégée ne sont pas autorisés comme destination."
+
+#: solutiontech-seguridad-de-acceso.php:4322
+msgid "Puedes generar tus claves gratuitas en la consola oficial de Google reCAPTCHA seleccionando el tipo v3."
+msgstr "Vous pouvez générer vos clés gratuites sur la console officielle de Google reCAPTCHA en sélectionnant le type v3."
+
+#: solutiontech-seguridad-de-acceso.php:3845
+msgid "Puedes guardarla desactivada y habilitarla después."
+msgstr "Vous pouvez l’enregistrer désactivée et l’activer ultérieurement."
+
+#: solutiontech-seguridad-de-acceso.php:4319
+msgid "Puntuación mínima de confianza"
+msgstr "Score de confiance minimal"
+
+#: solutiontech-seguridad-de-acceso.php:4410 solutiontech-seguridad-de-acceso.php:4417 solutiontech-seguridad-de-acceso.php:4429
+msgid "Recomendado"
+msgstr "Recommandé"
+
+#: solutiontech-seguridad-de-acceso.php:4319
+msgid "Recomendado: equilibrio óptimo"
+msgstr "Recommandé : équilibre optimal"
+
+#: solutiontech-seguridad-de-acceso.php:4428
+msgid "Recomendado: permite iframe solo en el mismo dominio"
+msgstr "Recommandé : autorise les iframes uniquement sur le même domaine"
+
+#: solutiontech-seguridad-de-acceso.php:2721
+msgid "Recovery Mode y contraseña"
+msgstr "Mode de récupération et mot de passe"
+
+#: solutiontech-seguridad-de-acceso.php:4539
+msgid "Recuperación"
+msgstr "Récupération"
+
+#: solutiontech-seguridad-de-acceso.php:4106
+msgid "Redirecciones"
+msgstr "Redirections"
+
+#: solutiontech-seguridad-de-acceso.php:4501
+msgid "Redirigir a URL personalizada"
+msgstr "Rediriger vers une URL personnalisée"
+
+#: solutiontech-seguridad-de-acceso.php:4501
+msgid "Redirigir al inicio"
+msgstr "Rediriger vers l’accueil"
+
+#: solutiontech-seguridad-de-acceso.php:3835
+msgid "Redirigir desde la URL específica…"
+msgstr "Rediriger depuis l’URL spécifique…"
+
+#: solutiontech-seguridad-de-acceso.php:3860
+msgid "Redirigir desde…"
+msgstr "Rediriger depuis…"
+
+#: solutiontech-seguridad-de-acceso.php:4301
+msgid "Reduce ataques automatizados al formulario de acceso."
+msgstr "Réduit les attaques automatisées sur le formulaire de connexion."
+
+#: solutiontech-seguridad-de-acceso.php:3600
+msgid "Reduce ataques automatizados de fuerza bruta."
+msgstr "Réduit les attaques automatisées par force brute."
+
+#: solutiontech-seguridad-de-acceso.php:4369
+msgid "Reduce ruido de crawlers, herramientas automáticas y servicios de disponibilidad."
+msgstr "Réduit le bruit généré par les robots d’indexation, les outils automatisés et les services de surveillance de disponibilité."
+
+#: solutiontech-seguridad-de-acceso.php:3624
+msgid "Reduce superficie de acceso si el sitio no lo necesita."
+msgstr "Réduit la surface d’exposition si le site n’en a pas besoin."
+
+#: solutiontech-seguridad-de-acceso.php:4535
+msgid "Regenerar URL"
+msgstr "Régénérer l’URL"
+
+#: solutiontech-seguridad-de-acceso.php:4536
+msgid "Regenerar slug"
+msgstr "Régénérer le slug"
+
+#: solutiontech-seguridad-de-acceso.php:4507
+msgid "Registra cambios de entradas/páginas, plugins, usuarios, tema, sesiones y fallos de inicio de sesión."
+msgstr "Enregistre les modifications d’articles/pages, extensions, utilisateurs, thème, sessions et échecs de connexion."
+
+#: solutiontech-seguridad-de-acceso.php:4506
+msgid "Registro de actividad y Alertas por Correo"
+msgstr "Journal d’activité et alertes par e-mail"
+
+#: solutiontech-seguridad-de-acceso.php:4262
+msgid "Registro forense, errores 404 y sesiones."
+msgstr "Journal forensique, erreurs 404 et sessions."
+
+#: solutiontech-seguridad-de-acceso.php:2629
+msgid "Reincidencia"
+msgstr "Récidive"
+
+#: solutiontech-seguridad-de-acceso.php:4374
+msgid "Rendimiento y privacidad:"
+msgstr "Performances et confidentialité :"
+
+#: solutiontech-seguridad-de-acceso.php:3827
+msgid "Resolver error 404"
+msgstr "Résoudre l’erreur 404"
+
+#: solutiontech-seguridad-de-acceso.php:3946
+msgid "Resolver permanentemente"
+msgstr "Résoudre de façon permanente"
+
+#: solutiontech-seguridad-de-acceso.php:4545
+msgid "Respalda, restaura o restablece la configuración del plugin."
+msgstr "Sauvegarde, restaure ou réinitialise la configuration de l’extension."
+
+#: solutiontech-seguridad-de-acceso.php:4500
+msgid "Respuesta"
+msgstr "Réponse"
+
+#: solutiontech-seguridad-de-acceso.php:3694
+msgid "Respuesta discreta a rutas bloqueadas"
+msgstr "Réponse discrète aux routes bloquées"
+
+#: solutiontech-seguridad-de-acceso.php:4558 solutiontech-seguridad-de-acceso.php:4560
+msgid "Restablecer"
+msgstr "Réinitialiser"
+
+#: solutiontech-seguridad-de-acceso.php:5290
+msgid "Restableció la configuración del plugin a sus valores predeterminados."
+msgstr "A réinitialisé la configuration de l’extension à ses valeurs par défaut."
+
+#: solutiontech-seguridad-de-acceso.php:3724
+msgid "Restricción Geográfica por Países (GeoIP)"
+msgstr "Restriction géographique par pays (GeoIP)"
+
+#: solutiontech-seguridad-de-acceso.php:4405
+msgid "Restringe /wp/v2/users a visitantes no autenticados."
+msgstr "Restreint /wp/v2/users aux visiteurs non authentifiés."
+
+#: solutiontech-seguridad-de-acceso.php:4433
+msgid "Restringe el acceso de navegadores a APIs de hardware como cámara, micrófono o geolocalización."
+msgstr "Restreint l’accès des navigateurs aux API matérielles telles que la caméra, le microphone ou la géolocalisation."
+
+#: solutiontech-seguridad-de-acceso.php:3618
+msgid "Restringe la exposición pública de usuarios."
+msgstr "Restreint l’exposition publique des utilisateurs."
+
+#: solutiontech-seguridad-de-acceso.php:4101
+msgid "Resumen"
+msgstr "Résumé"
+
+#: solutiontech-seguridad-de-acceso.php:4150
+msgid "Resumen de Seguridad Integral"
+msgstr "Résumé de sécurité globale"
+
+#: solutiontech-seguridad-de-acceso.php:4371
+msgid "Retención"
+msgstr "Rétention"
+
+#: solutiontech-seguridad-de-acceso.php:4509
+msgid "Retención del historial (días)"
+msgstr "Rétention de l’historique (jours)"
+
+#: solutiontech-seguridad-de-acceso.php:3672
+msgid "Retira RSD, WLWManifest y discovery tags de oEmbed."
+msgstr "Supprime RSD, WLWManifest et les balises de découverte oEmbed."
+
+#: solutiontech-seguridad-de-acceso.php:4412
+msgid "Retira del encabezado enlaces de descubrimiento heredados como RSD (Really Simple Discovery), WLWManifest (Windows Live Writer) y discovery tags de oEmbed."
+msgstr "Supprime de l’en-tête les liens de découverte hérités tels que RSD (Really Simple Discovery), WLWManifest (Windows Live Writer) et les balises de découverte oEmbed."
+
+#: solutiontech-seguridad-de-acceso.php:4056
+msgid "Revisa cada dispositivo y cierra una sesión concreta o todas las de una cuenta."
+msgstr "Examinez chaque appareil et fermez une session précise ou toutes les sessions d’un compte."
+
+#: solutiontech-seguridad-de-acceso.php:4474
+msgid "Roles permitidos para nuevas cuentas"
+msgstr "Rôles autorisés pour les nouveaux comptes"
+
+#: solutiontech-seguridad-de-acceso.php:5202
+msgid "Ruta 404"
+msgstr "Chemin 404"
+
+#: solutiontech-seguridad-de-acceso.php:2703
+msgid "Ruta base detectada: /%s/. El enrutado del login la normaliza automáticamente."
+msgstr "Chemin de base détecté : /%s/. Le routage de connexion le normalise automatiquement."
+
+#: solutiontech-seguridad-de-acceso.php:756 solutiontech-seguridad-de-acceso.php:791 solutiontech-seguridad-de-acceso.php:826
+msgid "Ruta solicitada"
+msgstr "Chemin demandé"
+
+#: solutiontech-seguridad-de-acceso.php:4212
+msgid "Rutas protegidas, 2FA y límites."
+msgstr "Routes protégées, 2FA et limites."
+
+#: solutiontech-seguridad-de-acceso.php:4138
+msgid "Salud"
+msgstr "Santé"
+
+#: solutiontech-seguridad-de-acceso.php:3815
+msgid "Se alcanzó el máximo de 100 redirecciones."
+msgstr "Le nombre maximal de 100 redirections a été atteint."
+
+#: solutiontech-seguridad-de-acceso.php:4592
+msgid "Se detectaron discrepancias o archivos alterados en la instalación."
+msgstr "Des divergences ou des fichiers altérés ont été détectés dans l’installation."
+
+#: solutiontech-seguridad-de-acceso.php:3221
+msgid "Se detectó un inicio de sesión desde un dispositivo nuevo."
+msgstr "Une connexion a été détectée depuis un nouvel appareil."
+
+#: solutiontech-seguridad-de-acceso.php:2622
+msgid "Se ha bloqueado temporalmente el acceso desde una dirección IP por superar el límite de intentos fallidos permitidos."
+msgstr "L’accès depuis une adresse IP a été temporairement bloqué pour avoir dépassé la limite de tentatives infructueuses autorisées."
+
+#: solutiontech-seguridad-de-acceso.php:1298
+msgid "Se ha enviado un código de seguridad de 6 dígitos a tu correo electrónico. Ingrésalo a continuación para continuar."
+msgstr "Un code de sécurité à 6 chiffres a été envoyé à votre adresse e-mail. Saisissez-le ci-dessous pour continuer."
+
+#: solutiontech-seguridad-de-acceso.php:4094
+msgid "Secciones"
+msgstr "Sections"
+
+#: solutiontech-seguridad-de-acceso.php:1711
+msgid "Seguridad de Acceso por Solutiontech"
+msgstr "Sécurité d’accès par Solutiontech"
+
+#: solutiontech-seguridad-de-acceso.php:3570
+msgid "Seguridad de acceso"
+msgstr "Sécurité d’accès"
+
+#: solutiontech-seguridad-de-acceso.php:3569
+msgid "Seguridad de acceso por Solutiontech"
+msgstr "Sécurité d’accès par Solutiontech"
+
+#: solutiontech-seguridad-de-acceso.php:4435
+msgid "Seguridad de transporte estricta (HSTS)"
+msgstr "Sécurité stricte des transports (HSTS)"
+
+#: solutiontech-seguridad-de-acceso.php:4326
+msgid "Seguridad reforzada mediante códigos OTP por correo o aplicaciones Authenticator (Google / Microsoft / Authy)."
+msgstr "Sécurité renforcée par codes OTP par e-mail ou applications Authenticator (Google / Microsoft / Authy)."
+
+#: solutiontech-seguridad-de-acceso.php:4105
+msgid "Sesiones"
+msgstr "Sessions"
+
+#: solutiontech-seguridad-de-acceso.php:4056
+msgid "Sesiones abiertas de otros usuarios"
+msgstr "Sessions ouvertes d’autres utilisateurs"
+
+#: solutiontech-seguridad-de-acceso.php:4029
+msgid "Sesiones activas registradas por WordPress para tu cuenta."
+msgstr "Sessions actives enregistrées par WordPress pour votre compte."
+
+#: solutiontech-seguridad-de-acceso.php:4046
+msgid "Sesión actual"
+msgstr "Session actuelle"
+
+#: solutiontech-seguridad-de-acceso.php:4472
+msgid "Si WooCommerce está activo, no bloquea su validación de registro de clientes."
+msgstr "Si WooCommerce est actif, ne bloque pas sa validation d’enregistrement des clients."
+
+#: solutiontech-seguridad-de-acceso.php:4525
+msgid "Si está desactivado, se conservan configuración y logs para una posible reinstalación."
+msgstr "S’il est désactivé, la configuration et les journaux sont conservés en vue d’une éventuelle réinstallation."
+
+#: solutiontech-seguridad-de-acceso.php:4539
+msgid "Si olvidas la URL, desactiva el plugin desde el panel de hosting, FTP o SSH. WordPress volverá a usar wp-login.php."
+msgstr "Si vous oubliez l’URL, désactivez l’extension depuis le panneau d’hébergement, par FTP ou SSH. WordPress réutilisera wp-login.php."
+
+#: solutiontech-seguridad-de-acceso.php:4565
+msgid "Si pierdes la URL protegida, añade temporalmente en wp-config.php:"
+msgstr "Si vous perdez l’URL protégée, ajoutez temporairement dans wp-config.php :"
+
+#: solutiontech-seguridad-de-acceso.php:2707
+msgid "Sin cabeceras proxy"
+msgstr "Sans en-têtes de proxy"
+
+#: solutiontech-seguridad-de-acceso.php:4540
+msgid "Sin cambios al núcleo"
+msgstr "Aucune modification du cœur"
+
+#: solutiontech-seguridad-de-acceso.php:4367
+msgid "Sin direcciones IP"
+msgstr "Aucune adresse IP"
+
+#: solutiontech-seguridad-de-acceso.php:4174
+msgid "Sin verificar / Alerta"
+msgstr "Non vérifié / Alerte"
+
+#: solutiontech-seguridad-de-acceso.php:2198
+msgid "Sistema"
+msgstr "Système"
+
+#: solutiontech-seguridad-de-acceso.php:4293
+msgid "Slug personalizada"
+msgstr "Slug personnalisé"
+
+#: solutiontech-seguridad-de-acceso.php:712 solutiontech-seguridad-de-acceso.php:766 solutiontech-seguridad-de-acceso.php:801 solutiontech-seguridad-de-acceso.php:836
+msgid "Solicitud Bloqueada por WAF (403)"
+msgstr "Requête bloquée par le WAF (403)"
+
+#: solutiontech-seguridad-de-acceso.php:644
+msgid "Solicitud rechazada desde la dirección IP bloqueada “%s”."
+msgstr "Requête rejetée depuis l’adresse IP bloquée « %s »."
+
+#: solutiontech-seguridad-de-acceso.php:4329
+msgid "Solo App Authenticator (Google / Microsoft Authenticator TOTP)"
+msgstr "Uniquement application Authenticator (Google / Microsoft Authenticator TOTP)"
+
+#: solutiontech-seguridad-de-acceso.php:4360
+msgid "Solo administradores"
+msgstr "Administrateurs uniquement"
+
+#: solutiontech-seguridad-de-acceso.php:4330
+msgid "Solo administradores (Recomendado)"
+msgstr "Administrateurs uniquement (Recommandé)"
+
+#: solutiontech-seguridad-de-acceso.php:4329
+msgid "Solo correo electrónico (Email OTP)"
+msgstr "Uniquement e-mail (Email OTP)"
+
+#: solutiontech-seguridad-de-acceso.php:4567
+msgid "Solo desactiva temporalmente el ocultamiento de wp-login.php. Retira la constante después de recuperar el acceso."
+msgstr "Désactive uniquement de manière temporaire le masquage de wp-login.php. Supprimez la constante après avoir récupéré l’accès."
+
+#: solutiontech-seguridad-de-acceso.php:4391
+msgid "Solo formulario de acceso y panel de administración (Recomendado)"
+msgstr "Uniquement formulaire de connexion et tableau de bord (Recommandé)"
+
+#: solutiontech-seguridad-de-acceso.php:2142
+msgid "Spam bloqueado"
+msgstr "Spam bloqué"
+
+#: solutiontech-seguridad-de-acceso.php:4403
+msgid "Superficie de exposición"
+msgstr "Surface d’exposition"
+
+#: solutiontech-seguridad-de-acceso.php:4114
+msgid "Supervisión y Control"
+msgstr "Supervision et contrôle"
+
+#: solutiontech-seguridad-de-acceso.php:3843
+msgid "Temporal"
+msgstr "Temporaire"
+
+#: solutiontech-seguridad-de-acceso.php:3843
+msgid "Temporal estricta"
+msgstr "Temporaire stricte"
+
+#: solutiontech-seguridad-de-acceso.php:2627
+msgid "Tiempo de bloqueo"
+msgstr "Durée de blocage"
+
+#: solutiontech-seguridad-de-acceso.php:3860
+msgid "Tipo"
+msgstr "Type"
+
+#: solutiontech-seguridad-de-acceso.php:5140
+msgid "Tipo de Evento"
+msgstr "Type d’événement"
+
+#: solutiontech-seguridad-de-acceso.php:3843
+msgid "Tipo de redirección"
+msgstr "Type de redirection"
+
+#: solutiontech-seguridad-de-acceso.php:3978
+msgid "Todas las sesiones de la cuenta seleccionada fueron cerradas."
+msgstr "Toutes les sessions du compte sélectionné ont été fermées."
+
+#: solutiontech-seguridad-de-acceso.php:3858
+msgid "Todavía no hay redirecciones. Añade la primera con el formulario superior."
+msgstr "Il n’y a pas encore de redirection. Ajoutez la première à l’aide du formulaire ci-dessus."
+
+#: solutiontech-seguridad-de-acceso.php:3926
+msgid "Todavía no se han detectado errores 404. Los nuevos registros aparecerán aquí agrupados por URL."
+msgstr "Aucune erreur 404 n’a encore été détectée. Les nouveaux enregistrements apparaîtront ici groupés par URL."
+
+#: solutiontech-seguridad-de-acceso.php:4391
+msgid "Todo el sitio web (Frontend y Backend)"
+msgstr "L’ensemble du site web (Frontend et Backend)"
+
+#: solutiontech-seguridad-de-acceso.php:4592
+msgid "Todos los archivos del núcleo están intactos y coinciden con la versión oficial."
+msgstr "Tous les fichiers du cœur sont intacts et correspondent à la version officielle."
+
+#: solutiontech-seguridad-de-acceso.php:4330
+msgid "Todos los roles de usuario"
+msgstr "Tous les rôles d’utilisateur"
+
+#: solutiontech-seguridad-de-acceso.php:4360
+msgid "Todos los usuarios"
+msgstr "Tous les utilisateurs"
+
+#: solutiontech-seguridad-de-acceso.php:4356
+msgid "Tokens nativos"
+msgstr "Jetons natifs"
+
+#: solutiontech-seguridad-de-acceso.php:5207
+msgid "Total Visitas"
+msgstr "Total des visites"
+
+#: solutiontech-seguridad-de-acceso.php:3682
+msgid "Trampa Honeypot anti-spam"
+msgstr "Piège honeypot anti-spam"
+
+#: solutiontech-seguridad-de-acceso.php:4181
+msgid "Trazabilidad activa"
+msgstr "Traçabilité active"
+
+#: solutiontech-seguridad-de-acceso.php:2141
+msgid "Tu comentario ha sido detectado como posible spam y fue rechazado."
+msgstr "Votre commentaire a été détecté comme un spam potentiel et a été rejeté."
+
+#: solutiontech-seguridad-de-acceso.php:1949
+msgid "Tu contraseña tiene más de %1$d días y ha caducado según la política de seguridad del sitio. Por favor <a href=\"%2$s\">actualiza tu contraseña aquí</a> para mantener tu cuenta protegida."
+msgstr "Votre mot de passe a plus de %1$d jours et a expiré selon la politique de sécurité du site. Veuillez <a href=\"
+
+#: solutiontech-seguridad-de-acceso.php:4399
+msgid "Tu país detectado actualmente es %s."
+msgstr "Votre pays actuellement détecté est %s."
+
+#: solutiontech-seguridad-de-acceso.php:3274
+msgid "Tu sesión se cerró por inactividad. Vuelve a iniciar sesión."
+msgstr "Votre session a été fermée en raison de l’inactivité. Veuillez vous reconnecter."
+
+#: solutiontech-seguridad-de-acceso.php:711
+msgid "Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Escáner o herramienta automatizada no permitida)."
+msgstr "Votre requête a été bloquée par le pare-feu de sécurité Solutiontech (scanner ou outil automatisé non autorisé)."
+
+#: solutiontech-seguridad-de-acceso.php:835
+msgid "Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro LFI / RCE)."
+msgstr "Votre requête a été bloquée par le pare-feu de sécurité Solutiontech (filtre LFI / RCE)."
+
+#: solutiontech-seguridad-de-acceso.php:800
+msgid "Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro XSS)."
+msgstr "Votre requête a été bloquée par le pare-feu de sécurité Solutiontech (filtre XSS)."
+
+#: solutiontech-seguridad-de-acceso.php:765
+msgid "Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro de Inyección SQL)."
+msgstr "Votre requête a été bloquée par le pare-feu de sécurité Solutiontech (filtre d’injection SQL)."
+
+#: solutiontech-seguridad-de-acceso.php:4029
+msgid "Tus dispositivos y sesiones"
+msgstr "Vos appareils et sessions"
+
+#: solutiontech-seguridad-de-acceso.php:3856
+msgid "Tus redirecciones"
+msgstr "Vos redirections"
+
+#: solutiontech-seguridad-de-acceso.php:3592
+msgid "URL de acceso personalizada"
+msgstr "URL de connexion personnalisée"
+
+#: solutiontech-seguridad-de-acceso.php:3928
+msgid "URL inexistente"
+msgstr "URL inexistante"
+
+#: solutiontech-seguridad-de-acceso.php:4502
+msgid "URL personalizada"
+msgstr "URL personnalisée"
+
+#: solutiontech-seguridad-de-acceso.php:4292
+msgid "URL protegida"
+msgstr "URL protégée"
+
+#: solutiontech-seguridad-de-acceso.php:4190
+msgid "URL secreta de acceso al panel"
+msgstr "URL secrète de connexion au tableau de bord"
+
+#: solutiontech-seguridad-de-acceso.php:3904
+msgid "URLs distintas"
+msgstr "URL distinctes"
+
+#: solutiontech-seguridad-de-acceso.php:4308
+msgid "Una IP por línea. Solo se aceptan IPv4 o IPv6 válidas y confiables."
+msgstr "Une adresse IP par ligne. Seules les IPv4 ou IPv6 valides et fiables sont acceptées."
+
+#: solutiontech-seguridad-de-acceso.php:4296
+msgid "Usa letras minúsculas, números y guiones. Guarda la URL antes de cerrar sesión."
+msgstr "Utilisez des lettres minuscules, des chiffres et des tirets. Enregistrez l’URL avant de vous déconnecter."
+
+#: solutiontech-seguridad-de-acceso.php:3911
+msgid "Usa “Resolver permanentemente” para crear una redirección 301. Borrar solo retira la fila del historial y no corrige la URL."
+msgstr "Utilisez « Résoudre de façon permanente » pour créer une redirection 301. La suppression retire uniquement la ligne de l’historique et ne corrige pas l’URL."
+
+#: solutiontech-seguridad-de-acceso.php:3860
+msgid "Usado"
+msgstr "Utilisé"
+
+#: solutiontech-seguridad-de-acceso.php:702
+msgid "User-Agent"
+msgstr "User-Agent"
+
+#: solutiontech-seguridad-de-acceso.php:4687
+msgid "Usuario"
+msgstr "Utilisateur"
+
+#: solutiontech-seguridad-de-acceso.php:5138
+msgid "Usuario / Actor"
+msgstr "Utilisateur / Auteur"
+
+#: solutiontech-seguridad-de-acceso.php:2195
+msgid "Usuario eliminado"
+msgstr "Utilisateur supprimé"
+
+#: solutiontech-seguridad-de-acceso.php:2623
+msgid "Usuario intentado"
+msgstr "Identifiant tenté"
+
+#: solutiontech-seguridad-de-acceso.php:3616
+msgid "Usuarios en REST API"
+msgstr "Utilisateurs dans l’API REST"
+
+#: solutiontech-seguridad-de-acceso.php:4112
+msgid "Usuarios y comentarios"
+msgstr "Utilisateurs et commentaires"
+
+#: solutiontech-seguridad-de-acceso.php:3951
+msgid "Vaciar historial"
+msgstr "Vider l’historique"
+
+#: solutiontech-seguridad-de-acceso.php:4683
+msgid "Vaciar registro"
+msgstr "Vider le journal"
+
+#: solutiontech-seguridad-de-acceso.php:4871
+msgid "Vació el historial del monitor de errores 404."
+msgstr "A vidé l’historique du moniteur d’erreurs 404."
+
+#: solutiontech-seguridad-de-acceso.php:1090
+msgid "Verificación de Google reCAPTCHA v3 rechazada."
+msgstr "Vérification Google reCAPTCHA v3 rejetée."
+
+#: solutiontech-seguridad-de-acceso.php:4119
+msgid "Versión"
+msgstr "Version"
+
+#: solutiontech-seguridad-de-acceso.php:4602
+msgid "Versión WP %1$s (%2$s)"
+msgstr "Version WP %1$s (%2$s)"
+
+#: solutiontech-seguridad-de-acceso.php:4336
+msgid "Vincular App Authenticator:"
+msgstr "Lier l’application Authenticator :"
+
+#: solutiontech-seguridad-de-acceso.php:952 solutiontech-seguridad-de-acceso.php:1049 solutiontech-seguridad-de-acceso.php:1092 solutiontech-seguridad-de-acceso.php:1113
+msgid "Visitante"
+msgstr "Visiteur"
+
+#: solutiontech-seguridad-de-acceso.php:3928
+msgid "Visitas"
+msgstr "Visites"
+
+#: solutiontech-seguridad-de-acceso.php:3905
+msgid "Visitas 404 registradas"
+msgstr "Visites 404 enregistrées"
+
+#: solutiontech-seguridad-de-acceso.php:4559
+msgid "Vuelve a los valores iniciales y genera una nueva URL protegida."
+msgstr "Rétablit les valeurs par défaut et génère une nouvelle URL protégée."
+
+#: solutiontech-seguridad-de-acceso.php:4378
+msgid "WAF Activo"
+msgstr "WAF actif"
+
+#: solutiontech-seguridad-de-acceso.php:4237
+msgid "WAF, Anti-Spam y reducción de superficie."
+msgstr "WAF, anti-spam et réduction de surface."
+
+#: solutiontech-seguridad-de-acceso.php:2716
+msgid "WooCommerce"
+msgstr "WooCommerce"
+
+#: solutiontech-seguridad-de-acceso.php:4452
+msgid "WooCommerce detectado"
+msgstr "WooCommerce détecté"
+
+#: solutiontech-seguridad-de-acceso.php:4456
+msgid "WooCommerce marcará los productos como no comprables, por lo que escribir manualmente una URL de añadir al carrito tampoco permitirá comprar. Los enlaces de pedidos ya existentes, como pagar un pedido o ver su confirmación, se mantienen disponibles."
+msgstr "WooCommerce marquera les produits comme non achetables ; ainsi, saisir manuellement une URL d’ajout au panier ne permettra pas non plus d’acheter. Les liens de commande existants, tels que payer une commande ou voir sa confirmation, restent accessibles."
+
+#: solutiontech-seguridad-de-acceso.php:4452
+msgid "WooCommerce no detectado"
+msgstr "WooCommerce non détecté"
+
+#: solutiontech-seguridad-de-acceso.php:2695
+msgid "WordPress Multisite"
+msgstr "WordPress Multisite"
+
+#: solutiontech-seguridad-de-acceso.php:2703
+msgid "WordPress está publicado desde la raíz del dominio."
+msgstr "WordPress est publié depuis la racine du domaine."
+
+#: solutiontech-seguridad-de-acceso.php:3622
+msgid "XML-RPC"
+msgstr "XML-RPC"
+
+#: solutiontech-seguridad-de-acceso.php:3813
+msgid "Ya existe una redirección para esa ruta de origen."
+msgstr "Une redirection existe déjà pour ce chemin d’origine."
+
+#: solutiontech-seguridad-de-acceso.php:3204
+msgid "[%s] Nuevo dispositivo detectado"
+msgstr "[%s] Nouvel appareil détecté"
+
+#: solutiontech-seguridad-de-acceso.php:1349
+msgid "[%s] Tu código de seguridad en dos pasos (2FA)"
+msgstr "[%s] Votre code de sécurité à deux facteurs (2FA)"
+
+#: solutiontech-seguridad-de-acceso.php:4363
+msgid "configura un correo válido en Actividad."
+msgstr "configurez une adresse e-mail valide dans Activité."
+
+#: solutiontech-seguridad-de-acceso.php:2240
+msgid "creó"
+msgstr "a créé"
+
+#: solutiontech-seguridad-de-acceso.php:4333 solutiontech-seguridad-de-acceso.php:4333 solutiontech-seguridad-de-acceso.php:4333 solutiontech-seguridad-de-acceso.php:4371 solutiontech-seguridad-de-acceso.php:4371 solutiontech-seguridad-de-acceso.php:4371 solutiontech-seguridad-de-acceso.php:4371 solutiontech-seguridad-de-acceso.php:4371
+msgid "días"
+msgstr "jours"
+
+#: solutiontech-seguridad-de-acceso.php:4333
+msgid "días (Recomendado)"
+msgstr "jours (Recommandé)"
+
+#: solutiontech-seguridad-de-acceso.php:2239
+msgid "entrada"
+msgstr "article"
+
+#: solutiontech-seguridad-de-acceso.php:4361
+msgid "hora"
+msgstr "heure"
+
+#: solutiontech-seguridad-de-acceso.php:4361 solutiontech-seguridad-de-acceso.php:4361 solutiontech-seguridad-de-acceso.php:4361 solutiontech-seguridad-de-acceso.php:4361
+msgid "horas"
+msgstr "heures"
+
+#: solutiontech-seguridad-de-acceso.php:4361 solutiontech-seguridad-de-acceso.php:4361
+msgid "minutos"
+msgstr "minutes"
+
+#: solutiontech-seguridad-de-acceso.php:2240
+msgid "modificó"
+msgstr "a modifié"
+
+#: solutiontech-seguridad-de-acceso.php:2283
+msgid "plugin"
+msgstr "extension"
+
+#: solutiontech-seguridad-de-acceso.php:2239
+msgid "página"
+msgstr "page"
+
+#: solutiontech-seguridad-de-acceso.php:3337
+msgid "sistema desconocido"
+msgstr "système inconnu"
+
+#: solutiontech-seguridad-de-acceso.php:4336
+msgid "su Perfil de Usuario en WordPress"
+msgstr "son profil d’utilisateur dans WordPress"
+
+#: solutiontech-seguridad-de-acceso.php:2283
+msgid "tema"
+msgstr "thème"
+
+#: solutiontech-seguridad-de-acceso.php:4066
+msgid "¿Cerrar esta sesión de %s?"
+msgstr "Fermer cette session de %s ?"
+
+#: solutiontech-seguridad-de-acceso.php:4046
+msgid "¿Cerrar esta sesión?"
+msgstr "Fermer cette session ?"
+
+#: solutiontech-seguridad-de-acceso.php:4063
+msgid "¿Cerrar todas las sesiones de %s?"
+msgstr "Fermer toutes les sessions de %s ?"
+
+#: solutiontech-seguridad-de-acceso.php:4051
+msgid "¿Cerrar todas tus demás sesiones?"
+msgstr "Fermer toutes vos autres sessions ?"
+
+#: solutiontech-seguridad-de-acceso.php:3872
+msgid "¿Eliminar esta redirección?"
+msgstr "Supprimer cette redirection ?"
+
+#: solutiontech-seguridad-de-acceso.php:4560
+msgid "¿Restablecer toda la configuración?"
+msgstr "Réinitialiser toute la configuration ?"
+
+#: solutiontech-seguridad-de-acceso.php:3951
+msgid "¿Vaciar todo el historial 404?"
+msgstr "Vider tout l’historique 404 ?"
+
+#: solutiontech-seguridad-de-acceso.php:4680
+msgid "¿Vaciar todo el registro de auditoría?"
+msgstr "Vider tout le journal d’audit ?"
+
+#: solutiontech-seguridad-de-acceso.php:4391
+msgid "Ámbito de restricción"
+msgstr "Périmètre de restriction"
+
+#: solutiontech-seguridad-de-acceso.php:4593
+msgid "Íntegro"
+msgstr "Intègre"
+
+#: solutiontech-seguridad-de-acceso.php:5206
+msgid "Última Detección"
+msgstr "Dernière détection"
+
+#: solutiontech-seguridad-de-acceso.php:3928
+msgid "Última vez"
+msgstr "Dernière fois"
+
+#: solutiontech-seguridad-de-acceso.php:4598
+msgid "Último escaneo"
+msgstr "Dernier scan"
+
+#: solutiontech-seguridad-de-acceso.php:4406
+msgid "Úsalo solo si tu sitio no depende de XML-RPC."
+msgstr "À utiliser uniquement si votre site ne dépend pas de XML-RPC."
+
+#: solutiontech-seguridad-de-acceso.php:3837
+msgid "…a una URL específica:"
+msgstr "…vers une URL spécifique :"
+
+#: solutiontech-seguridad-de-acceso.php:3860
+msgid "…hacia"
+msgstr "…vers"
+
+#: solutiontech-seguridad-de-acceso.php:1477
+msgid "✓ Vinculado y Activo"
+msgstr "✓ Lié et actif"
+

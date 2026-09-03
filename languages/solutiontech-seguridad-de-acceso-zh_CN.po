@@ -1,0 +1,2805 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Solutiontech Seguridad de acceso 1.23.2\n"
+"Report-Msgid-Bugs-To: https://solutiontech.cl/\n"
+"POT-Creation-Date: 2026-08-31 03:08+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language-Team: 简体中文 <soporte@solutiontech.cl>\n"
+"Language: zh_CN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Domain: solutiontech-seguridad-de-acceso\n"
+
+#: solutiontech-seguridad-de-acceso.php:2251 solutiontech-seguridad-de-acceso.php:2257
+msgid " en toda la red"
+msgstr " 在整个网络中"
+
+#: solutiontech-seguridad-de-acceso.php:1764 solutiontech-seguridad-de-acceso.php:4147
+msgid "%1$d de %2$d medidas activas"
+msgstr "%2$d 项措施中已激活 %1$d 项"
+
+#: solutiontech-seguridad-de-acceso.php:2286
+msgid "%1$s %2$s: %3$s."
+msgstr "%1$s %2$s：%3$s。"
+
+#: solutiontech-seguridad-de-acceso.php:2244
+msgid "%1$s la %2$s “%3$s”."
+msgstr "%1$s了%2$s“%3$s”。"
+
+#: solutiontech-seguridad-de-acceso.php:2618
+msgid "%d hora(s)"
+msgstr "%d 小时"
+
+#: solutiontech-seguridad-de-acceso.php:2618
+msgid "%d minuto(s)"
+msgstr "%d 分钟"
+
+#: solutiontech-seguridad-de-acceso.php:4626 solutiontech-seguridad-de-acceso.php:4646
+msgid "... y %d archivo(s) más."
+msgstr "... 以及另外 %d 个文件。"
+
+#: solutiontech-seguridad-de-acceso.php:1488
+msgid "1. Escanea este código QR con tu app (Google Authenticator, Microsoft Authenticator o Authy):"
+msgstr "1. 使用您的应用程序（Google Authenticator、Microsoft Authenticator 或 Authy）扫描此二维码："
+
+#: solutiontech-seguridad-de-acceso.php:4174
+msgid "100% Verificado"
+msgstr "100% 已验证"
+
+#: solutiontech-seguridad-de-acceso.php:1500
+msgid "2. Ingresa el código de 6 dígitos que muestra tu app para confirmar:"
+msgstr "2. 输入应用程序中显示的 6 位验证码以确认："
+
+#: solutiontech-seguridad-de-acceso.php:4326
+msgid "2FA Activo"
+msgstr "2FA 已启用"
+
+#: solutiontech-seguridad-de-acceso.php:4326
+msgid "2FA Desactivado"
+msgstr "2FA 已停用"
+
+#: solutiontech-seguridad-de-acceso.php:4166
+msgid "2FA Email OTP"
+msgstr "2FA 邮件动态密码 (OTP)"
+
+#: solutiontech-seguridad-de-acceso.php:1797
+msgid "2FA OTP/App"
+msgstr "2FA 动态密码 (OTP)/应用程序"
+
+#: solutiontech-seguridad-de-acceso.php:1843
+msgid "Abrir Panel de Control"
+msgstr "打开控制面板"
+
+#: solutiontech-seguridad-de-acceso.php:4198
+msgid "Abrir acceso"
+msgstr "开启访问"
+
+#: solutiontech-seguridad-de-acceso.php:5057
+msgid "Accede a la sección de Diagnóstico del plugin para ver el desglose de los archivos afectados."
+msgstr "访问插件的“诊断”部分以查看受影响文件的详细分解。"
+
+#: solutiontech-seguridad-de-acceso.php:652
+msgid "Acceso Bloqueado (403)"
+msgstr "访问已被阻止 (403)"
+
+#: solutiontech-seguridad-de-acceso.php:1695
+msgid "Acceso Restringido por GeoIP (403)"
+msgstr "受 GeoIP 限制的访问 (403)"
+
+#: solutiontech-seguridad-de-acceso.php:1108
+msgid "Acceso bloqueado por reCAPTCHA v3: puntuación baja de bot (%1$s / %2$s requerida)."
+msgstr "访问已被 reCAPTCHA v3 阻止：机器人评分过低（当前 %1$s / 要求 %2$s）。"
+
+#: solutiontech-seguridad-de-acceso.php:1683
+msgid "Acceso bloqueado por restricción geográfica GeoIP (País detectado: %1$s, Modo: %2$s)."
+msgstr "访问已被 GeoIP 地理位置限制阻止（检测到的国家/地区：%1$s，模式：%2$s）。"
+
+#: solutiontech-seguridad-de-acceso.php:4564
+msgid "Acceso de emergencia"
+msgstr "紧急访问"
+
+#: solutiontech-seguridad-de-acceso.php:1118
+msgid "Acceso denegado: la puntuación de seguridad automática no superó el umbral requerido."
+msgstr "访问被拒绝：自动安全评分未达到所需阈值。"
+
+#: solutiontech-seguridad-de-acceso.php:1694
+msgid "Acceso denegado: las políticas de seguridad de este sitio restringen el acceso desde tu país o región geográfica."
+msgstr "访问被拒绝：本站点的安全策略限制从您所在的国家或地理区域进行访问。"
+
+#: solutiontech-seguridad-de-acceso.php:651
+msgid "Acceso denegado: tu dirección IP ha sido bloqueada permanentemente por las directivas de seguridad del sitio."
+msgstr "访问被拒绝：根据站点的安全策略，您的 IP 地址已被永久封禁。"
+
+#: solutiontech-seguridad-de-acceso.php:4211
+msgid "Acceso y Autenticación"
+msgstr "访问与身份验证"
+
+#: solutiontech-seguridad-de-acceso.php:4103
+msgid "Acceso y Tráfico"
+msgstr "访问与流量"
+
+#: solutiontech-seguridad-de-acceso.php:4499
+msgid "Accesos bloqueados"
+msgstr "已拦截的访问"
+
+#: solutiontech-seguridad-de-acceso.php:3860 solutiontech-seguridad-de-acceso.php:3928 solutiontech-seguridad-de-acceso.php:4035 solutiontech-seguridad-de-acceso.php:4046 solutiontech-seguridad-de-acceso.php:4064 solutiontech-seguridad-de-acceso.php:4066
+msgid "Acciones"
+msgstr "操作"
+
+#: solutiontech-seguridad-de-acceso.php:4554
+msgid "Acepta únicamente archivos JSON válidos de este plugin, hasta 256 KB."
+msgstr "仅接受此插件的有效 JSON 文件，最大 256 KB。"
+
+#: solutiontech-seguridad-de-acceso.php:4363
+msgid "Activa estas políticas primero en staging si usas SSO, membresías o aplicaciones móviles."
+msgstr "如果您使用 SSO、会员系统或移动应用程序，请先在预发布环境（staging）中启用这些策略。"
+
+#: solutiontech-seguridad-de-acceso.php:3866
+msgid "Activado"
+msgstr "已启用"
+
+#: solutiontech-seguridad-de-acceso.php:4507
+msgid "Activar Audit Log"
+msgstr "启用审计日志 (Audit Log)"
+
+#: solutiontech-seguridad-de-acceso.php:4379
+msgid "Activar Firewall de Aplicación Web (Micro-WAF)"
+msgstr "启用 Web 应用防火墙 (Micro-WAF)"
+
+#: solutiontech-seguridad-de-acceso.php:4313
+msgid "Activar Google reCAPTCHA v3"
+msgstr "启用 Google reCAPTCHA v3"
+
+#: solutiontech-seguridad-de-acceso.php:4294
+msgid "Activar URL de acceso protegida"
+msgstr "启用受保护的登录 URL"
+
+#: solutiontech-seguridad-de-acceso.php:4327
+msgid "Activar autenticación en dos pasos (2FA)"
+msgstr "启用双重身份验证 (2FA)"
+
+#: solutiontech-seguridad-de-acceso.php:4425
+msgid "Activar cabeceras de seguridad HTTP"
+msgstr "启用 HTTP 安全响应头"
+
+#: solutiontech-seguridad-de-acceso.php:4516
+msgid "Activar envío de alertas de seguridad por correo"
+msgstr "启用安全警报邮件通知"
+
+#: solutiontech-seguridad-de-acceso.php:4388
+msgid "Activar filtrado geográfico por países (GeoIP)"
+msgstr "启用国家/地区地理过滤 (GeoIP)"
+
+#: solutiontech-seguridad-de-acceso.php:4368
+msgid "Activar monitor de errores 404"
+msgstr "启用 404 错误监控器"
+
+#: solutiontech-seguridad-de-acceso.php:3845
+msgid "Activar regla"
+msgstr "启用规则"
+
+#: solutiontech-seguridad-de-acceso.php:4418
+msgid "Activar trampa Honeypot invisible"
+msgstr "启用隐形蜜罐 (Honeypot) 陷阱"
+
+#: solutiontech-seguridad-de-acceso.php:4115
+msgid "Actividad"
+msgstr "活动"
+
+#: solutiontech-seguridad-de-acceso.php:1786 solutiontech-seguridad-de-acceso.php:1801 solutiontech-seguridad-de-acceso.php:1816 solutiontech-seguridad-de-acceso.php:1831 solutiontech-seguridad-de-acceso.php:2712 solutiontech-seguridad-de-acceso.php:4225 solutiontech-seguridad-de-acceso.php:4250 solutiontech-seguridad-de-acceso.php:4275 solutiontech-seguridad-de-acceso.php:4292 solutiontech-seguridad-de-acceso.php:4312 solutiontech-seguridad-de-acceso.php:4424
+msgid "Activo"
+msgstr "已激活"
+
+#: solutiontech-seguridad-de-acceso.php:4160
+msgid "Activo (SQLi, XSS, RCE)"
+msgstr "已启用 (SQLi, XSS, RCE)"
+
+#: solutiontech-seguridad-de-acceso.php:2251
+msgid "Activó el plugin %1$s%2$s."
+msgstr "启用了插件 %1$s%2$s。"
+
+#: solutiontech-seguridad-de-acceso.php:2284
+msgid "Actualizó"
+msgstr "已更新"
+
+#: solutiontech-seguridad-de-acceso.php:3924
+msgid "Actívalo en la configuración inferior y guarda los cambios para comenzar a detectar URLs inexistentes."
+msgstr "在下方设置中启用它并保存更改，以开始检测不存在的 URL。"
+
+#: solutiontech-seguridad-de-acceso.php:4545
+msgid "Administración"
+msgstr "管理"
+
+#: solutiontech-seguridad-de-acceso.php:4593
+msgid "Advertencia"
+msgstr "警告"
+
+#: solutiontech-seguridad-de-acceso.php:4368
+msgid "Agrupa las rutas inexistentes visitadas mediante solicitudes GET o HEAD."
+msgstr "对通过 GET 或 HEAD 请求访问的不存在路径进行分组。"
+
+#: solutiontech-seguridad-de-acceso.php:4214 solutiontech-seguridad-de-acceso.php:4239 solutiontech-seguridad-de-acceso.php:4264
+msgid "Ajustar"
+msgstr "调整"
+
+#: solutiontech-seguridad-de-acceso.php:5316
+msgid "Ajustes"
+msgstr "设置"
+
+#: solutiontech-seguridad-de-acceso.php:4357
+msgid "Al iniciar sesión, cierra automáticamente las demás sesiones de la misma cuenta."
+msgstr "登录时，自动注销该帐户的其他会话。"
+
+#: solutiontech-seguridad-de-acceso.php:5047
+msgid "Alerta Crítica: Archivos del Núcleo de WordPress Alterados"
+msgstr "严重警报：WordPress 核心文件被篡改"
+
+#: solutiontech-seguridad-de-acceso.php:750
+msgid "Alerta Crítica: Intento de Inyección SQL (SQLi) bloqueado por el WAF"
+msgstr "严重警报：WAF 阻止了 SQL 注入 (SQLi) 尝试"
+
+#: solutiontech-seguridad-de-acceso.php:820
+msgid "Alerta Crítica: Intento de LFI / RCE bloqueado por el WAF"
+msgstr "严重警报：WAF 阻止了 LFI / RCE 尝试"
+
+#: solutiontech-seguridad-de-acceso.php:2637
+msgid "Alerta de Seguridad: Bloqueo de IP por Fuerza Bruta"
+msgstr "安全警报：暴力破解导致的 IP 封禁"
+
+#: solutiontech-seguridad-de-acceso.php:696
+msgid "Alerta de Seguridad: Escáner malicioso bloqueado por el Firewall (WAF)"
+msgstr "安全警报：防火墙 (WAF) 阻止了恶意扫描工具"
+
+#: solutiontech-seguridad-de-acceso.php:785
+msgid "Alerta de Seguridad: Intento de Cross-Site Scripting (XSS) bloqueado por el WAF"
+msgstr "安全警报：WAF 阻止了跨站脚本 (XSS) 尝试"
+
+#: solutiontech-seguridad-de-acceso.php:3732
+msgid "Alerta en tiempo real ante bloqueos de fuerza bruta, WAF y alteraciones de archivos."
+msgstr "针对暴力破解封禁、WAF 拦截和文件篡改提供实时警报。"
+
+#: solutiontech-seguridad-de-acceso.php:4519
+msgid "Alerta por alteración de archivos del Núcleo (Core Integrity)"
+msgstr "核心文件篡改警报 (Core Integrity)"
+
+#: solutiontech-seguridad-de-acceso.php:4518
+msgid "Alerta por ataque interceptado por el Firewall (WAF)"
+msgstr "防火墙 (WAF) 拦截攻击警报"
+
+#: solutiontech-seguridad-de-acceso.php:4517
+msgid "Alerta por bloqueo de IP por fuerza bruta"
+msgstr "暴力破解 IP 封禁警报"
+
+#: solutiontech-seguridad-de-acceso.php:4358
+msgid "Alertar por dispositivo nuevo"
+msgstr "检测到新设备时发出警报"
+
+#: solutiontech-seguridad-de-acceso.php:4506
+msgid "Alertas Activas"
+msgstr "已启用警报"
+
+#: solutiontech-seguridad-de-acceso.php:4506
+msgid "Alertas Inactivas"
+msgstr "未启用警报"
+
+#: solutiontech-seguridad-de-acceso.php:4329
+msgid "Ambos métodos permitidos (App Authenticator o Correo)"
+msgstr "允许两种方式（身份验证器应用程序或邮件）"
+
+#: solutiontech-seguridad-de-acceso.php:1769
+msgid "Amenazas 24h"
+msgstr "24小时内威胁"
+
+#: solutiontech-seguridad-de-acceso.php:4379
+msgid "Analiza parámetros de URL, cadenas de consulta y cuerpos de peticiones públicas en busca de patrones maliciosos conocidos."
+msgstr "分析 URL 参数、查询字符串以及公开请求体，查找已知的恶意特征模式。"
+
+#: solutiontech-seguridad-de-acceso.php:4454
+msgid "Aplica también el modo catálogo a usuarios con permisos de administración. Si se desactiva, los administradores pueden probar el proceso de compra."
+msgstr "对具有管理权限的用户同样应用目录模式。如果停用，管理员可以测试结账购物流程。"
+
+#: solutiontech-seguridad-de-acceso.php:4360
+msgid "Aplicar políticas a"
+msgstr "将策略应用于"
+
+#: solutiontech-seguridad-de-acceso.php:1219
+msgid "App Authenticator (TOTP)"
+msgstr "身份验证器应用程序 (TOTP)"
+
+#: solutiontech-seguridad-de-acceso.php:1533
+msgid "App Authenticator (TOTP) desvinculada para el usuario “%s”."
+msgstr "已为用户“%s”解绑身份验证器应用程序 (TOTP)。"
+
+#: solutiontech-seguridad-de-acceso.php:1559
+msgid "App Authenticator (TOTP) vinculada exitosamente para el usuario “%s”."
+msgstr "已成功为用户“%s”绑定身份验证器应用程序 (TOTP)。"
+
+#: solutiontech-seguridad-de-acceso.php:4610
+msgid "Archivos del CMS que coinciden exactamente con la suma criptográfica oficial."
+msgstr "与官方加密校验和完全一致的 CMS 文件。"
+
+#: solutiontech-seguridad-de-acceso.php:4636
+msgid "Archivos del núcleo faltantes:"
+msgstr "缺失的核心文件："
+
+#: solutiontech-seguridad-de-acceso.php:5053
+msgid "Archivos faltantes"
+msgstr "缺失的文件"
+
+#: solutiontech-seguridad-de-acceso.php:5051
+msgid "Archivos modificados detectados"
+msgstr "检测到已修改的文件"
+
+#: solutiontech-seguridad-de-acceso.php:4616
+msgid "Archivos modificados detectados:"
+msgstr "检测到已修改的文件："
+
+#: solutiontech-seguridad-de-acceso.php:4610
+msgid "Archivos verificados"
+msgstr "已验证的文件"
+
+#: solutiontech-seguridad-de-acceso.php:3628 solutiontech-seguridad-de-acceso.php:4180
+msgid "Audit Log"
+msgstr "审计日志"
+
+#: solutiontech-seguridad-de-acceso.php:4672
+msgid "Audit Log reciente"
+msgstr "近期审计日志"
+
+#: solutiontech-seguridad-de-acceso.php:4261
+msgid "Auditoría y Supervisión"
+msgstr "审计与监控"
+
+#: solutiontech-seguridad-de-acceso.php:4326
+msgid "Autenticación de Dos Factores (2FA) y Contraseñas"
+msgstr "双重身份验证 (2FA) 与密码"
+
+#: solutiontech-seguridad-de-acceso.php:1471
+msgid "Autenticación de Dos Factores por App (TOTP - Solutiontech)"
+msgstr "基于应用程序的双重身份验证 (TOTP - Solutiontech)"
+
+#: solutiontech-seguridad-de-acceso.php:3700
+msgid "Autenticación en dos pasos (2FA)"
+msgstr "双重身份验证 (2FA)"
+
+#: solutiontech-seguridad-de-acceso.php:1224
+msgid "Autenticación en dos pasos (2FA) completada correctamente para “%1$s” mediante %2$s."
+msgstr "用户“%1$s”已通过 %2$s 成功完成双重身份验证 (2FA)。"
+
+#: solutiontech-seguridad-de-acceso.php:1945
+msgid "Aviso de seguridad:"
+msgstr "安全提示："
+
+#: solutiontech-seguridad-de-acceso.php:3642
+msgid "Ayuda a detectar enlaces rotos y rutas antiguas que necesitan redirección."
+msgstr "帮助检测死链和需要重定向的旧路径。"
+
+#: solutiontech-seguridad-de-acceso.php:3844
+msgid "Añade al destino los parámetros de consulta recibidos en el origen."
+msgstr "将来源接收到的查询参数附加到目标路径。"
+
+#: solutiontech-seguridad-de-acceso.php:3860
+msgid "Añadido"
+msgstr "已添加"
+
+#: solutiontech-seguridad-de-acceso.php:3849
+msgid "Añadir esta redirección"
+msgstr "添加此重定向"
+
+#: solutiontech-seguridad-de-acceso.php:3827
+msgid "Añadir una redirección"
+msgstr "添加重定向"
+
+#: solutiontech-seguridad-de-acceso.php:4587
+msgid "Aún no se ha realizado ninguna comprobación de integridad. Haz clic en el botón superior para escanear el núcleo de WordPress."
+msgstr "尚未执行任何完整性检查。点击上方按钮扫描 WordPress 核心文件。"
+
+#: solutiontech-seguridad-de-acceso.php:3684
+msgid "Bloquea bots invisibles en login, recuperación, registro y comentarios."
+msgstr "在登录、找回密码、注册和评论中拦截隐形机器人。"
+
+#: solutiontech-seguridad-de-acceso.php:3612
+msgid "Bloquea consultas públicas de autores."
+msgstr "阻止公开的作者查询。"
+
+#: solutiontech-seguridad-de-acceso.php:4404
+msgid "Bloquea consultas públicas tipo ?author=1."
+msgstr "阻止类似 ?author=1 的公开查询。"
+
+#: solutiontech-seguridad-de-acceso.php:4445
+msgid "Bloquea el clic derecho en el contenido público del sitio."
+msgstr "在站点公开内容上禁用右键点击。"
+
+#: solutiontech-seguridad-de-acceso.php:4413
+msgid "Bloquea el editor de archivos PHP dentro del panel de administración para prevenir la inyección de puertas traseras en caso de cuentas comprometidas."
+msgstr "在管理面板中禁用 PHP 文件编辑器，以防帐户泄露时被植入后门。"
+
+#: solutiontech-seguridad-de-acceso.php:4467
+msgid "Bloquea el registro público y la creación desde los flujos principales de WordPress. Los usuarios existentes no se eliminan ni se modifican."
+msgstr "阻止来自 WordPress 主流程的公开注册和创建。现有用户不会被删除或修改。"
+
+#: solutiontech-seguridad-de-acceso.php:4380
+msgid "Bloquea intentos de manipulación de consultas a la base de datos (ej. UNION SELECT, SLEEP, BENCHMARK)."
+msgstr "阻止篡改数据库查询的尝试（例如 UNION SELECT、SLEEP、BENCHMARK）。"
+
+#: solutiontech-seguridad-de-acceso.php:4381
+msgid "Bloquea inyecciones de código HTML/JavaScript malicioso en parámetros públicos."
+msgstr "阻止在公开参数中注入恶意的 HTML/JavaScript 代码。"
+
+#: solutiontech-seguridad-de-acceso.php:4460
+msgid "Bloquea nuevos comentarios y pingbacks por tipo de contenido, sin eliminar los existentes."
+msgstr "按文章类型阻止新评论和 Pingback，不会删除已有评论。"
+
+#: solutiontech-seguridad-de-acceso.php:4302
+msgid "Bloquea temporalmente una IP al superar el umbral."
+msgstr "超过阈值时临时封禁该 IP。"
+
+#: solutiontech-seguridad-de-acceso.php:4419
+msgid "Bloquear Pingbacks XML-RPC y retirar cabecera X-Pingback"
+msgstr "阻止 XML-RPC Pingback 并移除 X-Pingback 响应头"
+
+#: solutiontech-seguridad-de-acceso.php:4446
+msgid "Bloquear atajos de copia y guardado"
+msgstr "禁用复制和保存快捷键"
+
+#: solutiontech-seguridad-de-acceso.php:4461
+msgid "Bloquear comentarios en entradas"
+msgstr "禁用文章评论"
+
+#: solutiontech-seguridad-de-acceso.php:4462
+msgid "Bloquear comentarios en páginas"
+msgstr "禁用页面评论"
+
+#: solutiontech-seguridad-de-acceso.php:4467
+msgid "Bloquear creación de nuevos usuarios"
+msgstr "禁止创建新用户"
+
+#: solutiontech-seguridad-de-acceso.php:4404
+msgid "Bloquear enumeración de usuarios"
+msgstr "阻止枚举用户"
+
+#: solutiontech-seguridad-de-acceso.php:4383
+msgid "Bloquear herramientas de escaneo y bots maliciosos"
+msgstr "阻止扫描工具与恶意机器人"
+
+#: solutiontech-seguridad-de-acceso.php:4444
+msgid "Bloquear selección y copia de texto"
+msgstr "禁止文本选取与复制"
+
+#: solutiontech-seguridad-de-acceso.php:4428
+msgid "Bloquear todos los iframes"
+msgstr "阻止所有 iframe 嵌入"
+
+#: solutiontech-seguridad-de-acceso.php:4303
+msgid "Bloqueo (minutos)"
+msgstr "封禁时间（分钟）"
+
+#: solutiontech-seguridad-de-acceso.php:3688
+msgid "Bloqueo de Pingbacks XML-RPC"
+msgstr "拦截 XML-RPC Pingback"
+
+#: solutiontech-seguridad-de-acceso.php:3646
+msgid "Bloqueo progresivo por fuerza bruta"
+msgstr "暴力破解渐进式封禁"
+
+#: solutiontech-seguridad-de-acceso.php:4304
+msgid "Bloqueo progresivo por reincidencia"
+msgstr "针对重复违规的渐进式封禁"
+
+#: solutiontech-seguridad-de-acceso.php:4387
+msgid "Bloqueo y Restricción Geográfica por Países (GeoIP)"
+msgstr "按国家/地区进行地理限制与封禁 (GeoIP)"
+
+#: solutiontech-seguridad-de-acceso.php:3946
+msgid "Borrar solo del historial"
+msgstr "仅从历史记录中删除"
+
+#: solutiontech-seguridad-de-acceso.php:3856
+msgid "Buscar"
+msgstr "搜索"
+
+#: solutiontech-seguridad-de-acceso.php:3919
+msgid "Buscar URL u origen"
+msgstr "搜索 URL 或来源"
+
+#: solutiontech-seguridad-de-acceso.php:3919
+msgid "Buscar errores 404"
+msgstr "搜索 404 错误"
+
+#: solutiontech-seguridad-de-acceso.php:3856
+msgid "Buscar redirecciones"
+msgstr "搜索重定向"
+
+#: solutiontech-seguridad-de-acceso.php:3658 solutiontech-seguridad-de-acceso.php:4424
+msgid "Cabeceras de seguridad HTTP"
+msgstr "HTTP 安全响应头"
+
+#: solutiontech-seguridad-de-acceso.php:2707
+msgid "Cabeceras detectadas"
+msgstr "检测到的响应头"
+
+#: solutiontech-seguridad-de-acceso.php:4336
+msgid "Cada usuario puede escanear su código QR e ingresar la clave secreta desde"
+msgstr "每位用户均可扫描其专属二维码，并在此输入密钥："
+
+#: solutiontech-seguridad-de-acceso.php:4333
+msgid "Caducidad periódica de contraseñas"
+msgstr "密码定期过期"
+
+#: solutiontech-seguridad-de-acceso.php:4816
+msgid "Cambió el estado de una redirección."
+msgstr "更改了重定向的状态。"
+
+#: solutiontech-seguridad-de-acceso.php:2333
+msgid "Cambió el tema activo a “%s”."
+msgstr "将当前启用的主题更改为“%s”。"
+
+#: solutiontech-seguridad-de-acceso.php:3850
+msgid "Cancelar edición"
+msgstr "取消编辑"
+
+#: solutiontech-seguridad-de-acceso.php:4046
+msgid "Cerrar"
+msgstr "关闭"
+
+#: solutiontech-seguridad-de-acceso.php:4051
+msgid "Cerrar las demás sesiones"
+msgstr "注销其他会话"
+
+#: solutiontech-seguridad-de-acceso.php:4361
+msgid "Cerrar por inactividad"
+msgstr "因无活动自动注销"
+
+#: solutiontech-seguridad-de-acceso.php:4066
+msgid "Cerrar sesión"
+msgstr "注销"
+
+#: solutiontech-seguridad-de-acceso.php:4063
+msgid "Cerrar todas"
+msgstr "注销全部"
+
+#: solutiontech-seguridad-de-acceso.php:4938
+msgid "Cerró manualmente las demás sesiones de su cuenta."
+msgstr "手动注销了其帐户的其他会话。"
+
+#: solutiontech-seguridad-de-acceso.php:2294
+msgid "Cerró sesión."
+msgstr "已注销。"
+
+#: solutiontech-seguridad-de-acceso.php:4945
+msgid "Cerró todas las sesiones de la cuenta %s."
+msgstr "已注销帐户 %s 的所有会话。"
+
+#: solutiontech-seguridad-de-acceso.php:4927
+msgid "Cerró una sesión individual de la cuenta %s."
+msgstr "已注销帐户 %s 的单个会话。"
+
+#: solutiontech-seguridad-de-acceso.php:4315
+msgid "Clave del sitio (Site Key)"
+msgstr "网站密钥 (Site Key)"
+
+#: solutiontech-seguridad-de-acceso.php:4316
+msgid "Clave secreta (Secret Key)"
+msgstr "通信密钥 (Secret Key)"
+
+#: solutiontech-seguridad-de-acceso.php:2136
+msgid "Comentario de spam bloqueado por trampa Honeypot."
+msgstr "蜜罐陷阱已拦截垃圾评论。"
+
+#: solutiontech-seguridad-de-acceso.php:4460
+msgid "Comentarios"
+msgstr "评论"
+
+#: solutiontech-seguridad-de-acceso.php:4575
+msgid "Compara los archivos instalados en este servidor contra las sumas criptográficas oficiales de WordPress.org."
+msgstr "将此服务器上安装的文件与 WordPress.org 官方加密校验和进行比对。"
+
+#: solutiontech-seguridad-de-acceso.php:4658
+msgid "Compatibilidad y entorno"
+msgstr "兼容性与环境"
+
+#: solutiontech-seguridad-de-acceso.php:2722
+msgid "Compatible"
+msgstr "兼容"
+
+#: solutiontech-seguridad-de-acceso.php:4456
+msgid "Comportamiento seguro:"
+msgstr "安全行为："
+
+#: solutiontech-seguridad-de-acceso.php:4658
+msgid "Comprobaciones informativas para instalaciones especiales y flujos de acceso."
+msgstr "针对特殊安装环境和访问流程的信息性检查。"
+
+#: solutiontech-seguridad-de-acceso.php:5068
+msgid "Comprobación de integridad del core finalizada: %1$d archivos verificados, %2$d modificados, %3$d faltantes."
+msgstr "核心完整性检查已完成：%1$d 个文件已验证，%2$d 个已修改，%3$d 个缺失。"
+
+#: solutiontech-seguridad-de-acceso.php:4580
+msgid "Comprobar integridad del núcleo"
+msgstr "检查核心完整性"
+
+#: solutiontech-seguridad-de-acceso.php:3720
+msgid "Comprueba que los archivos del CMS coincidan con los hashes oficiales de WordPress.org."
+msgstr "检查 CMS 文件是否与 WordPress.org 官方哈希值匹配。"
+
+#: solutiontech-seguridad-de-acceso.php:4367
+msgid "Configuración del monitor 404"
+msgstr "404 监控器设置"
+
+#: solutiontech-seguridad-de-acceso.php:4792
+msgid "Configuró la redirección %1$s hacia %2$s."
+msgstr "配置了从 %1$s 到 %2$s 的重定向。"
+
+#: solutiontech-seguridad-de-acceso.php:3844
+msgid "Conservar parámetros"
+msgstr "保留参数"
+
+#: solutiontech-seguridad-de-acceso.php:4111
+msgid "Contenido"
+msgstr "内容"
+
+#: solutiontech-seguridad-de-acceso.php:4340
+msgid "Control IP"
+msgstr "IP 控制"
+
+#: solutiontech-seguridad-de-acceso.php:4367
+msgid "Controla qué se registra y cuánto historial conserva el sitio."
+msgstr "控制站点的记录内容以及保留的历史时长。"
+
+#: solutiontech-seguridad-de-acceso.php:4466
+msgid "Controla si WordPress puede crear nuevas cuentas y define excepciones cuando sean necesarias."
+msgstr "控制 WordPress 是否可以创建新帐户，并在需要时定义例外情况。"
+
+#: solutiontech-seguridad-de-acceso.php:4403
+msgid "Controles opcionales para reducir información pública."
+msgstr "用于减少公开敏感信息的可选控制项。"
+
+#: solutiontech-seguridad-de-acceso.php:4195
+msgid "Copiar URL"
+msgstr "复制 URL"
+
+#: solutiontech-seguridad-de-acceso.php:4363
+msgid "Correo de alertas:"
+msgstr "警报接收邮箱："
+
+#: solutiontech-seguridad-de-acceso.php:4510
+msgid "Correo destinatario de alertas"
+msgstr "警报接收邮箱"
+
+#: solutiontech-seguridad-de-acceso.php:4535
+msgid "Crea una nueva slug aleatoria. La anterior deja de funcionar inmediatamente."
+msgstr "生成一个新的随机别名。原别名将立即失效。"
+
+#: solutiontech-seguridad-de-acceso.php:4466
+msgid "Creación de usuarios"
+msgstr "创建用户"
+
+#: solutiontech-seguridad-de-acceso.php:2300
+msgid "Creó el usuario “%s”."
+msgstr "创建了用户“%s”。"
+
+#: solutiontech-seguridad-de-acceso.php:4294
+msgid "Cuando se desactiva, WordPress vuelve a usar wp-login.php y wp-admin con su comportamiento normal."
+msgstr "停用后，WordPress 将恢复 wp-login.php 和 wp-admin 的默认行为。"
+
+#: solutiontech-seguridad-de-acceso.php:1354
+msgid "Código de Verificación en Dos Pasos (2FA)"
+msgstr "双重身份验证码 (2FA)"
+
+#: solutiontech-seguridad-de-acceso.php:1254
+msgid "Código de seguridad incorrecto. Inténtalo de nuevo."
+msgstr "安全验证码不正确。请重试。"
+
+#: solutiontech-seguridad-de-acceso.php:1317
+msgid "Código de verificación (2FA OTP o App):"
+msgstr "验证码（2FA 动态密码或应用程序）："
+
+#: solutiontech-seguridad-de-acceso.php:1276
+msgid "Código de verificación 2FA enviado al correo del usuario “%s”."
+msgstr "2FA 验证码已发送至用户“%s”的邮箱。"
+
+#: solutiontech-seguridad-de-acceso.php:4393
+msgid "Códigos de país (ISO-3166 alfa-2, un código de 2 letras por línea)"
+msgstr "国家/地区代码（ISO-3166 Alpha-2，每行一个两位字母代码）"
+
+#: solutiontech-seguridad-de-acceso.php:4524
+msgid "Datos"
+msgstr "数据"
+
+#: solutiontech-seguridad-de-acceso.php:4524
+msgid "Decide qué debe ocurrir con la configuración y los registros al eliminar el plugin."
+msgstr "决定在卸载插件时如何处理配置和日志记录。"
+
+#: solutiontech-seguridad-de-acceso.php:4356
+msgid "Define cómo WordPress debe controlar sesiones simultáneas, dispositivos nuevos e inactividad."
+msgstr "定义 WordPress 应如何控制并发会话、新设备及无活动超时。"
+
+#: solutiontech-seguridad-de-acceso.php:4292
+msgid "Define la ruta secreta para el formulario de acceso."
+msgstr "定义登录表单的秘密访问路径。"
+
+#: solutiontech-seguridad-de-acceso.php:890
+msgid "Demasiados intentos de acceso fallidos. Por seguridad, el acceso está bloqueado temporalmente durante aproximadamente %d hora(s)."
+msgstr "登录失败尝试过多。出于安全考虑，访问已暂时被封禁约 %d 小时。"
+
+#: solutiontech-seguridad-de-acceso.php:894
+msgid "Demasiados intentos de acceso. Inténtalo nuevamente en aproximadamente %d minuto(s)."
+msgstr "登录尝试次数过多。请在约 %d 分钟后重试。"
+
+#: solutiontech-seguridad-de-acceso.php:1242
+msgid "Demasiados intentos fallidos de código 2FA para “%s”. Token revocado."
+msgstr "用户“%s”的 2FA 验证码失败尝试过多。令牌已被撤销。"
+
+#: solutiontech-seguridad-de-acceso.php:1248
+msgid "Demasiados intentos incorrectos de código de verificación. Por seguridad, debes iniciar sesión de nuevo."
+msgstr "验证码错误尝试过多。出于安全考虑，您必须重新登录。"
+
+#: solutiontech-seguridad-de-acceso.php:4442
+msgid "Desactiva la selección y algunas acciones directas sobre imágenes."
+msgstr "禁用选中文本以及对图片的部分直接操作。"
+
+#: solutiontech-seguridad-de-acceso.php:3866 solutiontech-seguridad-de-acceso.php:4160 solutiontech-seguridad-de-acceso.php:4167 solutiontech-seguridad-de-acceso.php:4181 solutiontech-seguridad-de-acceso.php:4292 solutiontech-seguridad-de-acceso.php:4312 solutiontech-seguridad-de-acceso.php:4378 solutiontech-seguridad-de-acceso.php:4387 solutiontech-seguridad-de-acceso.php:4424
+msgid "Desactivado"
+msgstr "已停用"
+
+#: solutiontech-seguridad-de-acceso.php:2712
+msgid "Desactivado (Seguro)"
+msgstr "已停用（安全）"
+
+#: solutiontech-seguridad-de-acceso.php:4428 solutiontech-seguridad-de-acceso.php:4429
+msgid "Desactivar"
+msgstr "停用"
+
+#: solutiontech-seguridad-de-acceso.php:4406
+msgid "Desactivar XML-RPC"
+msgstr "停用 XML-RPC"
+
+#: solutiontech-seguridad-de-acceso.php:4413
+msgid "Desactivar editor de código de temas y plugins"
+msgstr "停用主题和插件代码编辑器"
+
+#: solutiontech-seguridad-de-acceso.php:4453
+msgid "Desactivar la tienda"
+msgstr "停用商城"
+
+#: solutiontech-seguridad-de-acceso.php:4445
+msgid "Desactivar menú contextual"
+msgstr "禁用右键上下文菜单"
+
+#: solutiontech-seguridad-de-acceso.php:2257
+msgid "Desactivó el plugin %1$s%2$s."
+msgstr "停用了插件 %1$s%2$s。"
+
+#: solutiontech-seguridad-de-acceso.php:4549
+msgid "Descarga un JSON con ajustes, URL protegida y redirecciones. Los logs no se incluyen."
+msgstr "下载包含设置、受保护 URL 和重定向的 JSON 文件。不包含日志。"
+
+#: solutiontech-seguridad-de-acceso.php:4420
+msgid "Descarta envíos realizados en menos de 2 segundos, comportamiento característico de scripts y herramientas automáticas."
+msgstr "丢弃在 2 秒内完成的提交，这是脚本和自动化工具的典型行为。"
+
+#: solutiontech-seguridad-de-acceso.php:2186 solutiontech-seguridad-de-acceso.php:3217
+msgid "Desconocida"
+msgstr "未知"
+
+#: solutiontech-seguridad-de-acceso.php:3943
+msgid "Desconocido"
+msgstr "未知"
+
+#: solutiontech-seguridad-de-acceso.php:4524
+msgid "Desinstalación"
+msgstr "卸载"
+
+#: solutiontech-seguridad-de-acceso.php:1481
+msgid "Desvincular y desactivar App Authenticator para mi cuenta"
+msgstr "为我的帐户解绑并停用身份验证器应用程序"
+
+#: solutiontech-seguridad-de-acceso.php:4687
+msgid "Detalle"
+msgstr "详情"
+
+#: solutiontech-seguridad-de-acceso.php:5142
+msgid "Detalles"
+msgstr "详细信息"
+
+#: solutiontech-seguridad-de-acceso.php:4399
+msgid "Detección actual del servidor:"
+msgstr "当前服务器检测状态："
+
+#: solutiontech-seguridad-de-acceso.php:4417
+msgid "Detección y bloqueo automático de robots de spam sin requerir desafíos visuales molestos para los usuarios."
+msgstr "自动检测并拦截垃圾邮件机器人，无需向用户展示繁琐的图形验证码。"
+
+#: solutiontech-seguridad-de-acceso.php:4383
+msgid "Detecta y bloquea User-Agents de escáneres automáticos conocidos como SQLMap, WPScan, Nikto y Acunetix."
+msgstr "检测并拦截已知自动化扫描工具的 User-Agent，如 SQLMap、WPScan、Nikto 和 Acunetix。"
+
+#: solutiontech-seguridad-de-acceso.php:2701
+msgid "Detectada"
+msgstr "已检测到"
+
+#: solutiontech-seguridad-de-acceso.php:2696 solutiontech-seguridad-de-acceso.php:2717
+msgid "Detectado"
+msgstr "已检测到"
+
+#: solutiontech-seguridad-de-acceso.php:3696
+msgid "Devuelve 404 en lugar de confirmar la ruta de acceso."
+msgstr "返回 404 而不是确认登录路径。"
+
+#: solutiontech-seguridad-de-acceso.php:4117 solutiontech-seguridad-de-acceso.php:4658
+msgid "Diagnóstico"
+msgstr "诊断"
+
+#: solutiontech-seguridad-de-acceso.php:700 solutiontech-seguridad-de-acceso.php:754 solutiontech-seguridad-de-acceso.php:789 solutiontech-seguridad-de-acceso.php:824 solutiontech-seguridad-de-acceso.php:2625 solutiontech-seguridad-de-acceso.php:5139
+msgid "Dirección IP"
+msgstr "IP 地址"
+
+#: solutiontech-seguridad-de-acceso.php:3942
+msgid "Directo o desconocido"
+msgstr "直接访问或未知"
+
+#: solutiontech-seguridad-de-acceso.php:3928 solutiontech-seguridad-de-acceso.php:4035 solutiontech-seguridad-de-acceso.php:4046 solutiontech-seguridad-de-acceso.php:4064 solutiontech-seguridad-de-acceso.php:4066
+msgid "Dispositivo"
+msgstr "设备"
+
+#: solutiontech-seguridad-de-acceso.php:5204
+msgid "Dispositivo / Navegador"
+msgstr "设备 / 浏览器"
+
+#: solutiontech-seguridad-de-acceso.php:4167
+msgid "Doble factor activo"
+msgstr "双重认证已激活"
+
+#: solutiontech-seguridad-de-acceso.php:3906
+msgid "Días de retención"
+msgstr "保留天数"
+
+#: solutiontech-seguridad-de-acceso.php:3827 solutiontech-seguridad-de-acceso.php:3872
+msgid "Editar redirección"
+msgstr "编辑重定向"
+
+#: solutiontech-seguridad-de-acceso.php:3676
+msgid "Editor de archivos deshabilitado"
+msgstr "文件编辑器已禁用"
+
+#: solutiontech-seguridad-de-acceso.php:2711
+msgid "Editor de archivos en panel"
+msgstr "面板文件编辑器"
+
+#: solutiontech-seguridad-de-acceso.php:4395
+msgid "Ejemplo: CL (Chile), ES (España), US (Estados Unidos), MX (México), AR (Argentina), CO (Colombia), PE (Perú), RU (Rusia), CN (China)."
+msgstr "示例：CL（智利）、ES（西班牙）、US（美国）、MX（墨西哥）、AR（阿根廷）、CO（哥伦比亚）、PE（秘鲁）、RU（俄罗斯）、CN（中国）。"
+
+#: solutiontech-seguridad-de-acceso.php:699
+msgid "El Firewall de Aplicación Web (Micro-WAF) ha bloqueado un escáner automatizado."
+msgstr "Web 应用防火墙 (Micro-WAF) 已拦截一个自动化扫描工具。"
+
+#: solutiontech-seguridad-de-acceso.php:823
+msgid "El Firewall de Aplicación Web (Micro-WAF) ha neutralizado un intento de inclusión de archivos o ejecución remota de comandos (LFI/RCE)."
+msgstr "Web 应用防火墙 (Micro-WAF) 已化解一次文件包含或远程命令执行 (LFI/RCE) 尝试。"
+
+#: solutiontech-seguridad-de-acceso.php:753
+msgid "El Firewall de Aplicación Web (Micro-WAF) ha neutralizado un intento de inyección SQL a la base de datos."
+msgstr "Web 应用防火墙 (Micro-WAF) 已化解一次对数据库的 SQL 注入尝试。"
+
+#: solutiontech-seguridad-de-acceso.php:788
+msgid "El Firewall de Aplicación Web (Micro-WAF) ha neutralizado una inyección de script malicioso (XSS)."
+msgstr "Web 应用防火墙 (Micro-WAF) 已化解一次恶意脚本注入 (XSS)。"
+
+#: solutiontech-seguridad-de-acceso.php:2676
+msgid "El acceso público a usuarios mediante REST API está deshabilitado."
+msgstr "通过 REST API 公开访问用户列表已被禁用。"
+
+#: solutiontech-seguridad-de-acceso.php:1199
+msgid "El código de seguridad en dos pasos ha expirado o no es válido. Vuelve a iniciar sesión."
+msgstr "双重验证安全码已过期或无效。请重新登录。"
+
+#: solutiontech-seguridad-de-acceso.php:2821
+msgid "El destino debe ser una URL HTTP(S) absoluta o una ruta local que comience con /."
+msgstr "目标必须是绝对 HTTP(S) URL 或以 / 开头的本地路径。"
+
+#: solutiontech-seguridad-de-acceso.php:2824
+msgid "El destino no puede incluir credenciales en la URL."
+msgstr "目标 URL 中不能包含凭据信息。"
+
+#: solutiontech-seguridad-de-acceso.php:2713
+msgid "El editor interno de código está disponible en el panel."
+msgstr "控制面板中内置的代码编辑器处于可用状态。"
+
+#: solutiontech-seguridad-de-acceso.php:3810
+msgid "El estado de la redirección fue actualizado."
+msgstr "重定向状态已更新。"
+
+#: solutiontech-seguridad-de-acceso.php:3894
+msgid "El historial de errores 404 fue vaciado."
+msgstr "404 错误历史记录已清空。"
+
+#: solutiontech-seguridad-de-acceso.php:2708
+msgid "El limitador usa REMOTE_ADDR para evitar suplantación de IP mediante cabeceras."
+msgstr "限流器使用 REMOTE_ADDR 以防止通过 HTTP 头伪造 IP。"
+
+#: solutiontech-seguridad-de-acceso.php:3924
+msgid "El monitor está desactivado"
+msgstr "监控器已停用"
+
+#: solutiontech-seguridad-de-acceso.php:4374
+msgid "El monitor guarda únicamente la ruta, un origen sin parámetros, un nombre general del dispositivo, fechas y contador. Las rutas críticas, REST, AJAX, cron y solicitudes distintas de GET/HEAD se excluyen."
+msgstr "监控器仅保存路径、无参数的来源、通用的设备名称、日期和计数器。关键路径、REST、AJAX、Cron 以及非 GET/HEAD 请求均被排除。"
+
+#: solutiontech-seguridad-de-acceso.php:2760
+msgid "El origen debe ser una URL HTTP(S) del sitio actual o una ruta relativa."
+msgstr "来源必须是当前站点的 HTTP(S) URL 或相对路径。"
+
+#: solutiontech-seguridad-de-acceso.php:3839
+msgid "El origen y el destino deben pertenecer al dominio actual. El origen se compara por su ruta, sin distinguir la barra final."
+msgstr "来源和目标必须属于当前域名。来源按路径进行比对，不区分末尾斜杠。"
+
+#: solutiontech-seguridad-de-acceso.php:2523
+msgid "El registro de nuevos clientes está desactivado en este sitio."
+msgstr "本站点已禁用新客户注册。"
+
+#: solutiontech-seguridad-de-acceso.php:2432 solutiontech-seguridad-de-acceso.php:2505
+msgid "El registro de nuevos usuarios está desactivado en este sitio."
+msgstr "本站点已禁用新用户注册。"
+
+#: solutiontech-seguridad-de-acceso.php:2123
+msgid "El registro no pudo completarse."
+msgstr "无法完成注册。"
+
+#: solutiontech-seguridad-de-acceso.php:3893
+msgid "El registro se borró solo del historial. La URL seguirá respondiendo con un error 404 y puede aparecer nuevamente."
+msgstr "该记录仅从历史记录中删除。该 URL 仍将返回 404 错误并可能再次出现。"
+
+#: solutiontech-seguridad-de-acceso.php:4512
+msgid "El registro se conserva únicamente en la base de datos de este WordPress. Las alertas por correo cuentan con un sistema de prevención anti-flood (máximo 1 alerta por IP/evento por hora)."
+msgstr "日志仅保留在此 WordPress 的数据库中。邮件警报具有防泛滥机制（每个 IP/事件每小时最多发送 1 次警报）。"
+
+#: solutiontech-seguridad-de-acceso.php:3895
+msgid "El registro solicitado ya no existe."
+msgstr "请求的记录已不存在。"
+
+#: solutiontech-seguridad-de-acceso.php:3407
+msgid "El slug debe tener entre 3 y 64 caracteres."
+msgstr "别名长度必须在 3 到 64 个字符之间。"
+
+#: solutiontech-seguridad-de-acceso.php:5050
+msgid "El verificador criptográfico de integridad ha detectado posibles alteraciones o archivos faltantes en los archivos oficiales del CMS WordPress."
+msgstr "加密完整性校验器在 WordPress CMS 官方文件中检测到潜在的篡改或缺失文件。"
+
+#: solutiontech-seguridad-de-acceso.php:4499
+msgid "Elige qué ocurre al visitar wp-login.php o wp-admin sin sesión."
+msgstr "选择未登录时访问 wp-login.php 或 wp-admin 的处理方式。"
+
+#: solutiontech-seguridad-de-acceso.php:3827
+msgid "Elige una URL de destino para que la ruta deje de responder con un error 404."
+msgstr "选择一个目标 URL，使该路径不再返回 404 错误。"
+
+#: solutiontech-seguridad-de-acceso.php:4411
+msgid "Elimina la etiqueta meta generator, la versión en feeds RSS y retira los parámetros ?ver= de los assets públicos para dificultar el escaneo de vulnerabilidades específicas."
+msgstr "移除 meta generator 标签、RSS 订阅源中的版本号，并从公开静态资源中移除 ?ver= 参数，以增加针对特定漏洞扫描的难度。"
+
+#: solutiontech-seguridad-de-acceso.php:3666
+msgid "Elimina la versión en cabeceras, feeds y parámetros de assets."
+msgstr "移除响应头、订阅源及静态资源参数中的版本信息。"
+
+#: solutiontech-seguridad-de-acceso.php:4525
+msgid "Eliminar datos al desinstalar"
+msgstr "卸载时删除数据"
+
+#: solutiontech-seguridad-de-acceso.php:4412
+msgid "Eliminar enlaces de descubrimiento obsoletos"
+msgstr "移除过时的发现链接"
+
+#: solutiontech-seguridad-de-acceso.php:3872
+msgid "Eliminar redirección"
+msgstr "删除重定向"
+
+#: solutiontech-seguridad-de-acceso.php:2314
+msgid "Eliminó el usuario “%s”."
+msgstr "删除了用户“%s”。"
+
+#: solutiontech-seguridad-de-acceso.php:4863
+msgid "Eliminó una URL del monitor de errores 404."
+msgstr "从 404 错误监控器中删除了一条 URL。"
+
+#: solutiontech-seguridad-de-acceso.php:4840
+msgid "Eliminó una redirección."
+msgstr "删除了一条重定向。"
+
+#: solutiontech-seguridad-de-acceso.php:1219
+msgid "Email OTP"
+msgstr "邮件动态密码 (OTP)"
+
+#: solutiontech-seguridad-de-acceso.php:3610
+msgid "Enumeración de usuarios"
+msgstr "用户枚举"
+
+#: solutiontech-seguridad-de-acceso.php:4425
+msgid "Envía directivas de seguridad en todas las respuestas del servidor."
+msgstr "在所有服务器响应中发送安全指令。"
+
+#: solutiontech-seguridad-de-acceso.php:4358
+msgid "Envía un correo cuando la combinación de IP y navegador no coincide con sesiones anteriores."
+msgstr "当 IP 与浏览器的组合与以往会话不一致时发送邮件。"
+
+#: solutiontech-seguridad-de-acceso.php:3702
+msgid "Envía un código de confirmación por correo para iniciar sesión."
+msgstr "通过邮件发送用于登录的确认验证码。"
+
+#: solutiontech-seguridad-de-acceso.php:3827
+msgid "Envía una ruta específica hacia otra URL del mismo sitio."
+msgstr "将特定路径重定向到同站点的另一个 URL。"
+
+#: solutiontech-seguridad-de-acceso.php:4107
+msgid "Errores 404"
+msgstr "404 错误"
+
+#: solutiontech-seguridad-de-acceso.php:4305
+msgid "Errores de acceso genéricos"
+msgstr "通用登录错误提示"
+
+#: solutiontech-seguridad-de-acceso.php:3604
+msgid "Errores genéricos de acceso"
+msgstr "通用登录错误提示"
+
+#: solutiontech-seguridad-de-acceso.php:2796
+msgid "Esa ruta está reservada para funciones críticas de WordPress o del plugin."
+msgstr "该路径已预留给 WordPress 或插件的关键功能。"
+
+#: solutiontech-seguridad-de-acceso.php:3648
+msgid "Escala exponencialmente el tiempo de bloqueo ante reincidencias."
+msgstr "对重复违规行为按指数级增加封禁时间。"
+
+#: solutiontech-seguridad-de-acceso.php:3403
+msgid "Ese slug está reservado por WordPress. Elige otro."
+msgstr "该别名已被 WordPress 预留。请选择其他别名。"
+
+#: solutiontech-seguridad-de-acceso.php:3860
+msgid "Estado"
+msgstr "状态"
+
+#: solutiontech-seguridad-de-acceso.php:1474
+msgid "Estado de la App Authenticator"
+msgstr "身份验证器应用程序状态"
+
+#: solutiontech-seguridad-de-acceso.php:4592
+msgid "Estado general"
+msgstr "总体状态"
+
+#: solutiontech-seguridad-de-acceso.php:4448
+msgid "Estas medidas dificultan la copia casual, pero no pueden impedir por completo que un visitante obtenga contenido que su navegador ya descargó o capture la pantalla."
+msgstr "这些措施增加了随意复制的难度，但无法完全阻止访客获取其浏览器已下载的内容或截取屏幕。"
+
+#: solutiontech-seguridad-de-acceso.php:1361
+msgid "Este código expira en 10 minutos. Si no has intentado iniciar sesión, cambia tu contraseña de inmediato."
+msgstr "此验证码将在 10 分钟后过期。如果您未尝试登录，请立即更改密码。"
+
+#: solutiontech-seguridad-de-acceso.php:4668
+msgid "Este diagnóstico no realiza conexiones externas ni modifica la configuración del servidor. Después de cambios de login, prueba siempre acceso, cierre de sesión y recuperación en una ventana privada."
+msgstr "此诊断不会发起外部连接，也不会修改服务器配置。更改登录设置后，请务必在无痕窗口中测试登录、注销和密码找回功能。"
+
+#: solutiontech-seguridad-de-acceso.php:3946
+msgid "Esto solo borrará la fila del historial; la URL continuará generando un error 404 y podría aparecer otra vez. ¿Deseas continuar?"
+msgstr "这只会从历史记录中删除该行；该 URL 将继续产生 404 错误并可能再次出现。是否继续？"
+
+#: solutiontech-seguridad-de-acceso.php:4319
+msgid "Estricto: exige alta confianza"
+msgstr "严格：要求高置信度"
+
+#: solutiontech-seguridad-de-acceso.php:4388
+msgid "Evalúa las cabeceras HTTP de geolocalización en cada petición y restringe el acceso según la lista configurada."
+msgstr "在每次请求中评估地理位置 HTTP 响应头，并根据配置的列表限制访问。"
+
+#: solutiontech-seguridad-de-acceso.php:4313
+msgid "Evalúa las interacciones sin mostrar desafíos visuales y bloquea solicitudes con baja puntuación."
+msgstr "在不显示图形验证码的情况下评估交互，并拦截低评分请求。"
+
+#: solutiontech-seguridad-de-acceso.php:4687
+msgid "Evento"
+msgstr "事件"
+
+#: solutiontech-seguridad-de-acceso.php:4443
+msgid "Evita el arrastre de imágenes hacia el escritorio u otras aplicaciones."
+msgstr "防止将图片拖拽到桌面或其他应用程序。"
+
+#: solutiontech-seguridad-de-acceso.php:4321
+msgid "Evita que bots saturen el envío de correos de restablecimiento de contraseña."
+msgstr "防止机器人滥发重置密码邮件。"
+
+#: solutiontech-seguridad-de-acceso.php:4305
+msgid "Evita revelar si un usuario existe."
+msgstr "避免透露用户是否存在。"
+
+#: solutiontech-seguridad-de-acceso.php:3606
+msgid "Evita revelar si una cuenta existe."
+msgstr "避免透露帐户是否存在。"
+
+#: solutiontech-seguridad-de-acceso.php:4470
+msgid "Excepciones"
+msgstr "例外情况"
+
+#: solutiontech-seguridad-de-acceso.php:4447
+msgid "Excluir administradores"
+msgstr "排除管理员"
+
+#: solutiontech-seguridad-de-acceso.php:3708
+msgid "Exige longitud mínima de 12 caracteres y combinación de caracteres."
+msgstr "要求最少 12 个字符并包含多种字符组合。"
+
+#: solutiontech-seguridad-de-acceso.php:4327
+msgid "Exige un código de verificación temporal de 6 dígitos para completar el inicio de sesión."
+msgstr "要求输入 6 位临时验证码以完成登录。"
+
+#: solutiontech-seguridad-de-acceso.php:4330
+msgid "Exigir 2FA para"
+msgstr "强制要求 2FA 的角色"
+
+#: solutiontech-seguridad-de-acceso.php:4335
+msgid "Exigir contraseñas seguras y complejas"
+msgstr "强制要求高强度复杂密码"
+
+#: solutiontech-seguridad-de-acceso.php:4035 solutiontech-seguridad-de-acceso.php:4046 solutiontech-seguridad-de-acceso.php:4064 solutiontech-seguridad-de-acceso.php:4066
+msgid "Expira"
+msgstr "过期时间"
+
+#: solutiontech-seguridad-de-acceso.php:3917 solutiontech-seguridad-de-acceso.php:4678
+msgid "Exportar CSV"
+msgstr "导出 CSV"
+
+#: solutiontech-seguridad-de-acceso.php:4550
+msgid "Exportar JSON"
+msgstr "导出 JSON"
+
+#: solutiontech-seguridad-de-acceso.php:4548
+msgid "Exportar configuración"
+msgstr "导出配置"
+
+#: solutiontech-seguridad-de-acceso.php:950
+msgid "Fallo de inicio de sesión para “%1$s” (%2$s)."
+msgstr "用户“%1$s”登录失败（%2$s）。"
+
+#: solutiontech-seguridad-de-acceso.php:4687
+msgid "Fecha"
+msgstr "日期"
+
+#: solutiontech-seguridad-de-acceso.php:704 solutiontech-seguridad-de-acceso.php:758 solutiontech-seguridad-de-acceso.php:793 solutiontech-seguridad-de-acceso.php:828 solutiontech-seguridad-de-acceso.php:2631
+msgid "Fecha / Hora"
+msgstr "日期 / 时间"
+
+#: solutiontech-seguridad-de-acceso.php:5136
+msgid "Fecha / Hora (UTC)"
+msgstr "日期 / 时间 (UTC)"
+
+#: solutiontech-seguridad-de-acceso.php:5137
+msgid "Fecha / Hora local"
+msgstr "本地日期 / 时间"
+
+#: solutiontech-seguridad-de-acceso.php:5055
+msgid "Fecha del análisis"
+msgstr "分析日期"
+
+#: solutiontech-seguridad-de-acceso.php:3714
+msgid "Filtra ataques SQLi, XSS, inclusión de archivos y scanners maliciosos."
+msgstr "过滤 SQLi、XSS、文件包含攻击及恶意扫描工具。"
+
+#: solutiontech-seguridad-de-acceso.php:3726
+msgid "Filtra el acceso por país detectado mediante cabeceras de proxy inverso."
+msgstr "通过反向代理响应头检测到的国家/地区来过滤访问。"
+
+#: solutiontech-seguridad-de-acceso.php:1812
+msgid "Filtro GeoIP"
+msgstr "GeoIP 过滤器"
+
+#: solutiontech-seguridad-de-acceso.php:4381
+msgid "Filtro de Cross-Site Scripting (XSS)"
+msgstr "跨站脚本 (XSS) 过滤器"
+
+#: solutiontech-seguridad-de-acceso.php:4382
+msgid "Filtro de Inclusión de Archivos y Ejecución (LFI / Path Traversal / RCE)"
+msgstr "文件包含与执行过滤器 (LFI / 路径穿越 / RCE)"
+
+#: solutiontech-seguridad-de-acceso.php:4380
+msgid "Filtro de Inyección SQL (SQLi)"
+msgstr "SQL 注入 (SQLi) 过滤器"
+
+#: solutiontech-seguridad-de-acceso.php:4420
+msgid "Filtro de velocidad de envío (Time-Gate)"
+msgstr "提交速率过滤 (Time-Gate)"
+
+#: solutiontech-seguridad-de-acceso.php:686
+msgid "Firewall (WAF): escáner/herramienta bloqueada (%1$s). User-Agent: %2$s"
+msgstr "防火墙 (WAF)：已拦截扫描器/工具 (%1$s)。User-Agent: %2$s"
+
+#: solutiontech-seguridad-de-acceso.php:778
+msgid "Firewall (WAF): intento de Cross-Site Scripting (XSS) neutralizado."
+msgstr "防火墙 (WAF)：跨站脚本 (XSS) 尝试已被化解。"
+
+#: solutiontech-seguridad-de-acceso.php:813
+msgid "Firewall (WAF): intento de inclusión de archivos / ejecución remota (LFI/RCE) neutralizado."
+msgstr "防火墙 (WAF)：文件包含/远程执行 (LFI/RCE) 尝试已被化解。"
+
+#: solutiontech-seguridad-de-acceso.php:743
+msgid "Firewall (WAF): intento de inyección SQL (SQLi) neutralizado."
+msgstr "防火墙 (WAF)：SQL 注入 (SQLi) 尝试已被化解。"
+
+#: solutiontech-seguridad-de-acceso.php:3712 solutiontech-seguridad-de-acceso.php:4378
+msgid "Firewall de Aplicación Web (Micro-WAF)"
+msgstr "Web 应用防火墙 (Micro-WAF)"
+
+#: solutiontech-seguridad-de-acceso.php:4236
+msgid "Firewall y Hardening"
+msgstr "防火墙与安全加固"
+
+#: solutiontech-seguridad-de-acceso.php:1603
+msgid "Generado automáticamente por el plugin Seguridad de Acceso por Solutiontech."
+msgstr "由 Solutiontech 的“访问安全”插件自动生成。"
+
+#: solutiontech-seguridad-de-acceso.php:1364
+msgid "Generado por el plugin Seguridad de Acceso por Solutiontech."
+msgstr "由 Solutiontech 的“访问安全”插件生成。"
+
+#: solutiontech-seguridad-de-acceso.php:4387
+msgid "GeoIP Activo"
+msgstr "GeoIP 已启用"
+
+#: solutiontech-seguridad-de-acceso.php:3652 solutiontech-seguridad-de-acceso.php:4312
+msgid "Google reCAPTCHA v3"
+msgstr "Google reCAPTCHA v3"
+
+#: solutiontech-seguridad-de-acceso.php:3540
+msgid "Google reCAPTCHA v3 no se activó porque falta la clave del sitio o la clave secreta."
+msgstr "Google reCAPTCHA v3 未激活，因为缺少网站密钥或通信密钥。"
+
+#: solutiontech-seguridad-de-acceso.php:4297
+msgid "Guardar configuración"
+msgstr "保存配置"
+
+#: solutiontech-seguridad-de-acceso.php:3849
+msgid "Guardar redirección"
+msgstr "保存重定向"
+
+#: solutiontech-seguridad-de-acceso.php:4528
+msgid "Guardar todos los cambios"
+msgstr "保存所有更改"
+
+#: solutiontech-seguridad-de-acceso.php:3849
+msgid "Guardar y resolver este 404"
+msgstr "保存并解决此 404"
+
+#: solutiontech-seguridad-de-acceso.php:4516
+msgid "Habilita el despacho de correos HTML ante incidentes de seguridad en el sitio."
+msgstr "当站点发生安全事件时，启用 HTML 格式的邮件发送。"
+
+#: solutiontech-seguridad-de-acceso.php:4410
+msgid "Hardening del Core y huellas del sistema"
+msgstr "核心加固与系统指纹隐匿"
+
+#: solutiontech-seguridad-de-acceso.php:1359
+msgid "Has solicitado iniciar sesión. Utiliza el siguiente código de verificación temporal:"
+msgstr "您已请求登录。请使用以下临时验证码："
+
+#: solutiontech-seguridad-de-acceso.php:1503
+msgid "Haz clic en «Actualizar perfil» abajo para guardar y completar la vinculación."
+msgstr "点击下方的“更新个人资料”以保存并完成绑定。"
+
+#: solutiontech-seguridad-de-acceso.php:4116
+msgid "Herramientas"
+msgstr "工具"
+
+#: solutiontech-seguridad-de-acceso.php:4545
+msgid "Herramientas y recuperación"
+msgstr "工具与恢复"
+
+#: solutiontech-seguridad-de-acceso.php:4506
+msgid "Historial local de acciones y notificaciones inmediatas ante incidentes críticos de seguridad."
+msgstr "本地操作历史记录及关键安全事件即时通知。"
+
+#: solutiontech-seguridad-de-acceso.php:1358
+msgid "Hola %s,"
+msgstr "您好 %s，"
+
+#: solutiontech-seguridad-de-acceso.php:1827
+msgid "Honeypot"
+msgstr "蜜罐 (Honeypot)"
+
+#: solutiontech-seguridad-de-acceso.php:4035 solutiontech-seguridad-de-acceso.php:4046 solutiontech-seguridad-de-acceso.php:4064 solutiontech-seguridad-de-acceso.php:4066 solutiontech-seguridad-de-acceso.php:4687
+msgid "IP"
+msgstr "IP"
+
+#: solutiontech-seguridad-de-acceso.php:4306
+msgid "IPs excluidas del límite de intentos"
+msgstr "不受尝试次数限制的 IP"
+
+#: solutiontech-seguridad-de-acceso.php:4345
+msgid "IPs o rangos CIDR exentos de bloqueos por límite de intentos y reglas del WAF."
+msgstr "免受尝试次数限制和 WAF 规则封禁的 IP 或 CIDR 地址段。"
+
+#: solutiontech-seguridad-de-acceso.php:4350
+msgid "IPs o rangos bloqueados permanentemente en todo el sitio con respuesta 403."
+msgstr "在全站范围内永久封禁并返回 403 响应的 IP 或地址段。"
+
+#: solutiontech-seguridad-de-acceso.php:4369
+msgid "Ignorar bots y monitores conocidos"
+msgstr "忽略已知机器人和监控服务"
+
+#: solutiontech-seguridad-de-acceso.php:4443
+msgid "Impedir arrastrar imágenes"
+msgstr "禁止拖拽图片"
+
+#: solutiontech-seguridad-de-acceso.php:4335
+msgid "Impide contraseñas débiles al exigir un mínimo de 12 caracteres combinando mayúsculas, minúsculas, números y símbolos."
+msgstr "通过要求最少 12 个字符并包含大写字母、小写字母、数字和符号的组合，防止使用弱密码。"
+
+#: solutiontech-seguridad-de-acceso.php:3678
+msgid "Impide la edición de código de plugins y temas desde el panel."
+msgstr "禁止从管理面板中编辑插件和主题代码。"
+
+#: solutiontech-seguridad-de-acceso.php:4382
+msgid "Impide la navegación entre directorios del servidor (../) y llamadas a funciones de sistema en peticiones."
+msgstr "阻止请求中的服务器目录遍历 (../) 和系统函数调用。"
+
+#: solutiontech-seguridad-de-acceso.php:4461
+msgid "Impide nuevos comentarios y pingbacks en las entradas."
+msgstr "禁止在文章中发布新评论和 Pingback。"
+
+#: solutiontech-seguridad-de-acceso.php:4462
+msgid "Impide nuevos comentarios y pingbacks en las páginas."
+msgstr "禁止在页面中发布新评论和 Pingback。"
+
+#: solutiontech-seguridad-de-acceso.php:4426
+msgid "Impide que los navegadores intenten adivinar tipos MIME distintos al declarado."
+msgstr "防止浏览器尝试推测与声明不同的 MIME 类型。"
+
+#: solutiontech-seguridad-de-acceso.php:4444
+msgid "Impide seleccionar texto con el ratón y copiarlo de forma convencional."
+msgstr "禁止使用鼠标选中文本及常规复制。"
+
+#: solutiontech-seguridad-de-acceso.php:4448 solutiontech-seguridad-de-acceso.php:4495
+msgid "Importante:"
+msgstr "重要提示："
+
+#: solutiontech-seguridad-de-acceso.php:4555
+msgid "Importar"
+msgstr "导入"
+
+#: solutiontech-seguridad-de-acceso.php:4553
+msgid "Importar configuración"
+msgstr "导入配置"
+
+#: solutiontech-seguridad-de-acceso.php:5278
+msgid "Importó una configuración del plugin."
+msgstr "导入了插件配置。"
+
+#: solutiontech-seguridad-de-acceso.php:1786 solutiontech-seguridad-de-acceso.php:1801 solutiontech-seguridad-de-acceso.php:1816 solutiontech-seguridad-de-acceso.php:1831 solutiontech-seguridad-de-acceso.php:4225 solutiontech-seguridad-de-acceso.php:4250 solutiontech-seguridad-de-acceso.php:4275
+msgid "Inactivo"
+msgstr "已停用"
+
+#: solutiontech-seguridad-de-acceso.php:4304
+msgid "Incrementa automáticamente el tiempo de bloqueo en caso de ataques reiterados desde la misma IP (1x base → 4x → 24 horas)."
+msgstr "如果来自同一 IP 的攻击反复发生，自动增加封禁时间（1倍基础时间 → 4倍 → 24小时）。"
+
+#: solutiontech-seguridad-de-acceso.php:4435
+msgid "Indica a los navegadores que solo deben conectarse mediante HTTPS seguro. Actívalo únicamente si todo tu dominio cuenta con SSL permanente."
+msgstr "指示浏览器仅通过安全的 HTTPS 进行连接。仅在您的整个域名均具备永久 SSL 时启用此项。"
+
+#: solutiontech-seguridad-de-acceso.php:2806
+msgid "Indica una URL de destino válida."
+msgstr "请输入有效的目标 URL。"
+
+#: solutiontech-seguridad-de-acceso.php:2731
+msgid "Indica una URL de origen válida."
+msgstr "请输入有效的来源 URL。"
+
+#: solutiontech-seguridad-de-acceso.php:1323
+msgid "Ingresa el código de 6 dígitos de tu aplicación móvil o de tu correo electrónico."
+msgstr "输入移动应用程序或电子邮件中的 6 位验证码。"
+
+#: solutiontech-seguridad-de-acceso.php:1297
+msgid "Ingresa el código de 6 dígitos de tu app Authenticator o el código enviado a tu correo."
+msgstr "输入身份验证器应用程序中的 6 位验证码或发送到您邮箱的验证码。"
+
+#: solutiontech-seguridad-de-acceso.php:1295
+msgid "Ingresa el código de seguridad de 6 dígitos generado por tu aplicación Authenticator."
+msgstr "输入由身份验证器应用程序生成的 6 位安全验证码。"
+
+#: solutiontech-seguridad-de-acceso.php:4035 solutiontech-seguridad-de-acceso.php:4046 solutiontech-seguridad-de-acceso.php:4064 solutiontech-seguridad-de-acceso.php:4066
+msgid "Inicio"
+msgstr "首页"
+
+#: solutiontech-seguridad-de-acceso.php:2290
+msgid "Inició sesión correctamente."
+msgstr "已成功登录。"
+
+#: solutiontech-seguridad-de-acceso.php:4378
+msgid "Inspección de peticiones entrantes para interceptar ataques antes de que alcancen WordPress."
+msgstr "检查传入请求，在攻击到达 WordPress 之前进行拦截。"
+
+#: solutiontech-seguridad-de-acceso.php:2700
+msgid "Instalación en subdirectorio"
+msgstr "子目录安装"
+
+#: solutiontech-seguridad-de-acceso.php:2697
+msgid "Instalación estándar de un solo sitio."
+msgstr "标准单站点安装。"
+
+#: solutiontech-seguridad-de-acceso.php:2284
+msgid "Instaló"
+msgstr "已安装"
+
+#: solutiontech-seguridad-de-acceso.php:4173
+msgid "Integridad Core"
+msgstr "核心完整性"
+
+#: solutiontech-seguridad-de-acceso.php:4574
+msgid "Integridad de Archivos del Core de WordPress"
+msgstr "WordPress 核心文件完整性"
+
+#: solutiontech-seguridad-de-acceso.php:3718
+msgid "Integridad del Core de WordPress"
+msgstr "WordPress 核心完整性"
+
+#: solutiontech-seguridad-de-acceso.php:2098
+msgid "Intento de acceso bloqueado por trampa Honeypot anti-spam."
+msgstr "登录尝试已被防垃圾蜜罐（Honeypot）陷阱拦截。"
+
+#: solutiontech-seguridad-de-acceso.php:4303
+msgid "Intentos permitidos"
+msgstr "允许的尝试次数"
+
+#: solutiontech-seguridad-de-acceso.php:4446
+msgid "Intercepta Ctrl/Cmd+C, S, U y P en el frontend, excepto dentro de campos editables."
+msgstr "在前端拦截 Ctrl/Cmd+C、S、U 和 P，可编辑字段除外。"
+
+#: solutiontech-seguridad-de-acceso.php:4424
+msgid "Inyecta directivas HTTP estándar para proteger contra Clickjacking, fuga de datos y sniffing de tipos MIME."
+msgstr "注入标准 HTTP 标头指令，以防范点击劫持、数据泄露和 MIME 类型探查嗅探。"
+
+#: solutiontech-seguridad-de-acceso.php:4418
+msgid "Inyecta un campo oculto señuelo en los formularios de acceso, recuperación de contraseña, registro y comentarios. Los bots que lo completen serán bloqueados de inmediato."
+msgstr "在登录、找回密码、注册和评论表单中注入隐藏诱饵字段。填写该字段的机器人将被立即拦截。"
+
+#: solutiontech-seguridad-de-acceso.php:4214
+msgid "Ir a configuración de acceso"
+msgstr "前往登录设置"
+
+#: solutiontech-seguridad-de-acceso.php:4239
+msgid "Ir a configuración de protección"
+msgstr "前往防护设置"
+
+#: solutiontech-seguridad-de-acceso.php:4264
+msgid "Ir a registro de auditoría"
+msgstr "前往审计日志"
+
+#: solutiontech-seguridad-de-acceso.php:4998
+msgid "La API de WordPress.org no devolvió sumas de verificación para esta versión."
+msgstr "WordPress.org API 未返回此版本的校验和。"
+
+#: solutiontech-seguridad-de-acceso.php:2836
+msgid "La URL de destino debe pertenecer al dominio de este sitio WordPress."
+msgstr "目标 URL 必须属于此 WordPress 站点的域名。"
+
+#: solutiontech-seguridad-de-acceso.php:2768 solutiontech-seguridad-de-acceso.php:2771
+msgid "La URL de origen debe pertenecer a este sitio WordPress."
+msgstr "源 URL 必须属于此 WordPress 站点。"
+
+#: solutiontech-seguridad-de-acceso.php:2754
+msgid "La URL de origen no tiene un formato válido."
+msgstr "源 URL 格式无效。"
+
+#: solutiontech-seguridad-de-acceso.php:3516
+msgid "La URL personalizada no es válida o apunta a una ruta de acceso protegida. Se mantuvo la respuesta 404."
+msgstr "自定义 URL 无效或指向受保护的登录路径。已保持 404 响应。"
+
+#: solutiontech-seguridad-de-acceso.php:4127
+msgid "La URL protegida está temporalmente desactivada por SOLUTIONTECH_ACCESS_RECOVERY en wp-config.php."
+msgstr "由于 wp-config.php 中的 SOLUTIONTECH_ACCESS_RECOVERY，受保护的 URL 已临时停用。"
+
+#: solutiontech-seguridad-de-acceso.php:2718
+msgid "La autenticación de Mi cuenta sigue usando las APIs estándar de WordPress; prueba acceso y recuperación después de activar cambios."
+msgstr "“我的账户”身份验证仍使用标准 WordPress API；启用更改后请测试登录和找回密码。"
+
+#: solutiontech-seguridad-de-acceso.php:2697
+msgid "La configuración se aplica por sitio. Prueba el acceso de cada sitio antes de cerrar sesión."
+msgstr "配置按站点分别生效。在退出登录前，请测试每个站点的登录功能。"
+
+#: solutiontech-seguridad-de-acceso.php:1864
+msgid "La contraseña debe incluir al menos una letra mayúscula, una minúscula, un número y un símbolo especial (@$!%*?&#, etc.)."
+msgstr "密码必须至少包含一个大写字母、一个小写字母、一个数字和一个特殊符号（@$!%*?&# 等）。"
+
+#: solutiontech-seguridad-de-acceso.php:1869
+msgid "La contraseña no puede contener tu nombre de usuario."
+msgstr "密码不能包含您的用户名。"
+
+#: solutiontech-seguridad-de-acceso.php:2486
+msgid "La creación de nuevos usuarios está desactivada en este sitio."
+msgstr "此站点已禁用新用户创建。"
+
+#: solutiontech-seguridad-de-acceso.php:2462
+msgid "La creación de nuevos usuarios está desactivada por Seguridad de acceso por Solutiontech."
+msgstr "新用户创建已被 Solutiontech 登录安全插件禁用。"
+
+#: solutiontech-seguridad-de-acceso.php:3981
+msgid "La cuenta o sesión seleccionada ya no existe o no es accesible."
+msgstr "所选账户或会话已不存在或无法访问。"
+
+#: solutiontech-seguridad-de-acceso.php:2713
+msgid "La edición directa de archivos PHP de temas y plugins está deshabilitada."
+msgstr "已禁用直接编辑主题和插件的 PHP 文件。"
+
+#: solutiontech-seguridad-de-acceso.php:3228
+msgid "La política de sesión única cerró las demás sesiones de la cuenta."
+msgstr "单一会话策略已关闭该账户的其他会话。"
+
+#: solutiontech-seguridad-de-acceso.php:2790
+msgid "La portada no puede utilizarse como origen para evitar bloquear todo el sitio."
+msgstr "首页不能用作源路径，以避免封锁整个网站。"
+
+#: solutiontech-seguridad-de-acceso.php:503
+msgid "La página solicitada no existe."
+msgstr "请求的页面不存在。"
+
+#: solutiontech-seguridad-de-acceso.php:3808
+msgid "La redirección fue actualizada correctamente."
+msgstr "重定向已成功更新。"
+
+#: solutiontech-seguridad-de-acceso.php:3807
+msgid "La redirección fue añadida correctamente."
+msgstr "重定向已成功添加。"
+
+#: solutiontech-seguridad-de-acceso.php:3809
+msgid "La redirección fue eliminada."
+msgstr "重定向已删除。"
+
+#: solutiontech-seguridad-de-acceso.php:3816
+msgid "La redirección solicitada ya no existe."
+msgstr "请求的重定向已不存在。"
+
+#: solutiontech-seguridad-de-acceso.php:3814
+msgid "La regla produciría un bucle de redirecciones y no fue guardada."
+msgstr "该规则会导致重定向循环，未予保存。"
+
+#: solutiontech-seguridad-de-acceso.php:2778
+msgid "La ruta de origen contiene caracteres no permitidos."
+msgstr "源路径包含不允许的字符。"
+
+#: solutiontech-seguridad-de-acceso.php:3594
+msgid "La ruta estándar de acceso está oculta cuando esta protección está activada."
+msgstr "启用此防护时，标准登录路径将被隐藏。"
+
+#: solutiontech-seguridad-de-acceso.php:3257
+msgid "La sesión expiró tras %d minutos de inactividad."
+msgstr "会话在处于非活动状态 %d 分钟后已过期。"
+
+#: solutiontech-seguridad-de-acceso.php:3980
+msgid "La sesión que estás utilizando está protegida. Para cerrarla, usa Cerrar sesión en WordPress."
+msgstr "您当前正在使用的会话处于受保护状态。如需注销，请使用 WordPress 的“退出登录”。"
+
+#: solutiontech-seguridad-de-acceso.php:3979
+msgid "La sesión seleccionada fue cerrada."
+msgstr "所选会话已关闭。"
+
+#: solutiontech-seguridad-de-acceso.php:2113
+msgid "La solicitud no pudo procesarse."
+msgstr "无法处理该请求。"
+
+#: solutiontech-seguridad-de-acceso.php:1097
+msgid "La verificación de seguridad de Google reCAPTCHA v3 falló. Inténtalo de nuevo."
+msgstr "Google reCAPTCHA v3 安全验证失败。请重试。"
+
+#: solutiontech-seguridad-de-acceso.php:1054
+msgid "La verificación de seguridad de Google reCAPTCHA v3 no se completó. Asegúrate de tener JavaScript habilitado e inténtalo nuevamente."
+msgstr "Google reCAPTCHA v3 安全验证未完成。请确保已启用 JavaScript 并重试。"
+
+#: solutiontech-seguridad-de-acceso.php:4073
+msgid "Las IP se muestran parcialmente ocultas. Con el gestor de sesiones estándar de WordPress, los botones usan HMAC opacos y no exponen cookies ni tokens de acceso. Se muestran hasta 100 cuentas y 500 sesiones."
+msgstr "IP 地址部分遮蔽显示。使用标准 WordPress 会话管理器时，按钮采用不透明 HMAC，不会暴露 Cookie 或访问令牌。最多显示 100 个账户和 500 个会话。"
+
+#: solutiontech-seguridad-de-acceso.php:3556
+msgid "Las alertas por correo no se activaron porque el correo indicado no es válido."
+msgstr "邮件提醒未启用，因为指定的电子邮件地址无效。"
+
+#: solutiontech-seguridad-de-acceso.php:4475
+msgid "Las cuentas con estos roles pueden crearse aunque el bloqueo general esté activo. En el registro público se respeta además la opción nativa “Cualquiera puede registrarse” de WordPress."
+msgstr "即使启用了全局封锁，具有这些角色的账户仍可创建。公开注册还将遵循 WordPress 原生的“任何人都可以注册”选项。"
+
+#: solutiontech-seguridad-de-acceso.php:3977
+msgid "Las demás sesiones de tu cuenta fueron cerradas."
+msgstr "您账户的其他会话已关闭。"
+
+#: solutiontech-seguridad-de-acceso.php:2723
+msgid "Las solicitudes de Recovery Mode conservan el acceso estándar y las URLs de recuperación se trasladan a la ruta protegida."
+msgstr "恢复模式（Recovery Mode）请求保留标准访问权限，恢复 URL 将转移至受保护路径。"
+
+#: solutiontech-seguridad-de-acceso.php:3636
+msgid "Limita sesiones simultáneas o reduce el tiempo de exposición por inactividad."
+msgstr "限制并发会话或减少因非活动状态导致的暴露时间。"
+
+#: solutiontech-seguridad-de-acceso.php:4302
+msgid "Limitar intentos"
+msgstr "限制尝试次数"
+
+#: solutiontech-seguridad-de-acceso.php:3670
+msgid "Limpieza de enlaces de descubrimiento"
+msgstr "清理发现链接"
+
+#: solutiontech-seguridad-de-acceso.php:4343
+msgid "Lista Blanca (IP Whitelist)"
+msgstr "白名单（IP 白名单）"
+
+#: solutiontech-seguridad-de-acceso.php:4390
+msgid "Lista Blanca (Permitir solo los países indicados)"
+msgstr "白名单（仅允许指定国家/地区）"
+
+#: solutiontech-seguridad-de-acceso.php:4390
+msgid "Lista Negra (Bloquear solo los países indicados)"
+msgstr "黑名单（仅封锁指定国家/地区）"
+
+#: solutiontech-seguridad-de-acceso.php:4348
+msgid "Lista Negra (IP Blacklist)"
+msgstr "黑名单（IP 黑名单）"
+
+#: solutiontech-seguridad-de-acceso.php:4340
+msgid "Listas de Control de Acceso por IP (Whitelist y Blacklist)"
+msgstr "IP 访问控制列表（白名单与黑名单）"
+
+#: solutiontech-seguridad-de-acceso.php:4104
+msgid "Login y WAF / IPs"
+msgstr "登录与 WAF / IP"
+
+#: solutiontech-seguridad-de-acceso.php:4528
+msgid "Los cambios se aplican inmediatamente al guardar."
+msgstr "更改在保存后立即生效。"
+
+#: solutiontech-seguridad-de-acceso.php:2104 solutiontech-seguridad-de-acceso.php:2170
+msgid "Los datos de acceso no son válidos. Revisa la información e inténtalo nuevamente."
+msgstr "登录凭据无效。请检查信息并重试。"
+
+#: solutiontech-seguridad-de-acceso.php:4495
+msgid "Los sistemas de membresía, LMS y otros plugins pueden implementar flujos propios de creación de usuarios. Prueba estas excepciones en un entorno de staging antes de activarlas en producción."
+msgstr "会员系统、LMS 和其他插件可能会实现各自的用户创建流程。在生产环境中启用之前，请在暂存（staging）环境中测试这些例外规则。"
+
+#: solutiontech-seguridad-de-acceso.php:3598
+msgid "Límite de intentos"
+msgstr "尝试次数限制"
+
+#: solutiontech-seguridad-de-acceso.php:4447
+msgid "Mantiene estas restricciones desactivadas para usuarios con permisos de administración."
+msgstr "对具有管理员权限的用户保持这些限制停用。"
+
+#: solutiontech-seguridad-de-acceso.php:3630
+msgid "Mantiene trazabilidad local de eventos importantes."
+msgstr "保留重要事件的本地追踪记录。"
+
+#: solutiontech-seguridad-de-acceso.php:4441
+msgid "Medidas disuasorias opcionales para dificultar la copia casual de textos e imágenes."
+msgstr "可选的劝阻措施，增加随意复制文本和图像的难度。"
+
+#: solutiontech-seguridad-de-acceso.php:1782 solutiontech-seguridad-de-acceso.php:4159
+msgid "Micro-WAF"
+msgstr "Micro-WAF"
+
+#: solutiontech-seguridad-de-acceso.php:2307
+msgid "Modificó el perfil del usuario “%s”."
+msgstr "修改了用户“%s”的个人资料。"
+
+#: solutiontech-seguridad-de-acceso.php:2324
+msgid "Modificó la URL protegida del plugin."
+msgstr "修改了插件的受保护 URL。"
+
+#: solutiontech-seguridad-de-acceso.php:2325
+msgid "Modificó la configuración de Seguridad de acceso por Solutiontech."
+msgstr "修改了 Solutiontech 登录安全配置。"
+
+#: solutiontech-seguridad-de-acceso.php:4452
+msgid "Modo catálogo de WooCommerce"
+msgstr "WooCommerce 目录模式"
+
+#: solutiontech-seguridad-de-acceso.php:4454
+msgid "Modo catálogo para administradores"
+msgstr "面向管理员的目录模式"
+
+#: solutiontech-seguridad-de-acceso.php:4390
+msgid "Modo de filtrado"
+msgstr "过滤模式"
+
+#: solutiontech-seguridad-de-acceso.php:4127
+msgid "Modo de recuperación activo."
+msgstr "恢复模式已激活。"
+
+#: solutiontech-seguridad-de-acceso.php:3640 solutiontech-seguridad-de-acceso.php:3911
+msgid "Monitor de errores 404"
+msgstr "404 错误监控器"
+
+#: solutiontech-seguridad-de-acceso.php:4151
+msgid "Monitoreo consolidado de directivas de protección, control de acceso perimetral y mitigación de amenazas."
+msgstr "综合监控防护策略、边界访问控制与威胁缓解。"
+
+#: solutiontech-seguridad-de-acceso.php:4501
+msgid "Mostrar 404 (recomendado)"
+msgstr "显示 404（推荐）"
+
+#: solutiontech-seguridad-de-acceso.php:3841
+msgid "Mostrar opciones avanzadas"
+msgstr "显示高级选项"
+
+#: solutiontech-seguridad-de-acceso.php:4672
+msgid "Muestra los 25 eventos más recientes. El historial completo se limita a 500 eventos y a la retención configurada."
+msgstr "显示最近的 25 个事件。完整历史记录限制为 500 个事件及所配置的保留期限。"
+
+#: solutiontech-seguridad-de-acceso.php:4452
+msgid "Muestra los productos como catálogo sin permitir nuevas compras desde la tienda."
+msgstr "将商品以产品目录形式展示，不允许在商店中进行新的购买。"
+
+#: solutiontech-seguridad-de-acceso.php:4319
+msgid "Muy estricto"
+msgstr "极严格"
+
+#: solutiontech-seguridad-de-acceso.php:4372
+msgid "Máximo de URLs"
+msgstr "最大 URL 数"
+
+#: solutiontech-seguridad-de-acceso.php:4329
+msgid "Método de verificación 2FA preferido"
+msgstr "首选 2FA 验证方式"
+
+#: solutiontech-seguridad-de-acceso.php:4098
+msgid "Navegación del plugin"
+msgstr "插件导航"
+
+#: solutiontech-seguridad-de-acceso.php:3327
+msgid "Navegador desconocido"
+msgstr "未知浏览器"
+
+#: solutiontech-seguridad-de-acceso.php:2617
+msgid "Nivel de reincidencia: %d (bloqueo progresivo)"
+msgstr "再犯级别：%d（渐进式封锁）"
+
+#: solutiontech-seguridad-de-acceso.php:2617
+msgid "Nivel de reincidencia: 1 (estándar)"
+msgstr "再犯级别：1（标准）"
+
+#: solutiontech-seguridad-de-acceso.php:4361
+msgid "No cerrar automáticamente"
+msgstr "不自动关闭"
+
+#: solutiontech-seguridad-de-acceso.php:2701
+msgid "No detectada"
+msgstr "未检测到"
+
+#: solutiontech-seguridad-de-acceso.php:2696 solutiontech-seguridad-de-acceso.php:2717
+msgid "No detectado"
+msgstr "未检测到"
+
+#: solutiontech-seguridad-de-acceso.php:504
+msgid "No encontrado"
+msgstr "未找到"
+
+#: solutiontech-seguridad-de-acceso.php:3982
+msgid "No fue posible completar la acción solicitada."
+msgstr "无法完成请求的操作。"
+
+#: solutiontech-seguridad-de-acceso.php:5126 solutiontech-seguridad-de-acceso.php:5192
+msgid "No fue posible generar el archivo CSV."
+msgstr "无法生成 CSV 文件。"
+
+#: solutiontech-seguridad-de-acceso.php:5092
+msgid "No fue posible generar el archivo de configuración."
+msgstr "无法生成配置文件。"
+
+#: solutiontech-seguridad-de-acceso.php:3812
+msgid "No fue posible guardar la regla: el destino debe pertenecer al dominio de este sitio."
+msgstr "无法保存规则：目标必须属于此站点的域名。"
+
+#: solutiontech-seguridad-de-acceso.php:3811
+msgid "No fue posible guardar la regla: revisa la URL de origen."
+msgstr "无法保存规则：请检查源 URL。"
+
+#: solutiontech-seguridad-de-acceso.php:4687
+msgid "No hay eventos registrados o el Audit Log está desactivado."
+msgstr "没有记录的事件或审计日志（Audit Log）已禁用。"
+
+#: solutiontech-seguridad-de-acceso.php:4058
+msgid "No hay sesiones activas de otros usuarios que puedas administrar."
+msgstr "没有您可以管理的其他用户的活动会话。"
+
+#: solutiontech-seguridad-de-acceso.php:2054
+msgid "No rellenar este campo si eres humano"
+msgstr "如果您是人类，请勿填写此字段"
+
+#: solutiontech-seguridad-de-acceso.php:3951
+msgid "No se almacenan direcciones IP ni parámetros de consulta. Las URLs se agrupan por ruta."
+msgstr "不存储 IP 地址或查询参数。URL 按路径分组。"
+
+#: solutiontech-seguridad-de-acceso.php:4399
+msgid "No se detecta cabecera GeoIP directa en este entorno local/servidor. En ausencia de cabecera, las peticiones no son bloqueadas por precaución."
+msgstr "在此本地环境/服务器中未检测到直接的 GeoIP 请求头。在缺少请求头的情况下，出于审慎考虑，请求不会被封锁。"
+
+#: solutiontech-seguridad-de-acceso.php:2718
+msgid "No se detectó WooCommerce activo."
+msgstr "未检测到已激活的 WooCommerce。"
+
+#: solutiontech-seguridad-de-acceso.php:3876
+msgid "No se encontraron redirecciones con ese texto."
+msgstr "未找到包含该文本的重定向。"
+
+#: solutiontech-seguridad-de-acceso.php:3950
+msgid "No se encontraron registros 404 con ese texto."
+msgstr "未找到包含该文本的 404 记录。"
+
+#: solutiontech-seguridad-de-acceso.php:4033
+msgid "No se encontraron sesiones activas para tu cuenta."
+msgstr "未找到您账户的活动会话。"
+
+#: solutiontech-seguridad-de-acceso.php:1076
+msgid "No se pudo contactar a la API de Google reCAPTCHA (%s). Se permitió el acceso de contingencia."
+msgstr "无法连接至 Google reCAPTCHA API (%s)。已允许应急访问。"
+
+#: solutiontech-seguridad-de-acceso.php:4703 solutiontech-seguridad-de-acceso.php:5297 solutiontech-seguridad-de-acceso.php:5307
+msgid "No tienes permisos para realizar esta acción."
+msgstr "您没有权限执行此操作。"
+
+#: solutiontech-seguridad-de-acceso.php:4518
+msgid "Notifica cuando el WAF neutraliza intentos de inyección SQL, Cross-Site Scripting, LFI o escáneres maliciosos."
+msgstr "当 WAF 拦截 SQL 注入、跨站脚本（XSS）、本地文件包含（LFI）或恶意扫描器尝试时发送通知。"
+
+#: solutiontech-seguridad-de-acceso.php:4517
+msgid "Notifica cuando una dirección IP supera el límite de intentos de inicio de sesión fallidos."
+msgstr "当某个 IP 地址超过失败登录尝试次数限制时发送通知。"
+
+#: solutiontech-seguridad-de-acceso.php:4519
+msgid "Notifica si se detectan archivos del núcleo de WordPress modificados o faltantes respecto a la versión oficial."
+msgstr "如果检测到 WordPress 核心文件与官方版本相比被修改或缺失，则发送通知。"
+
+#: solutiontech-seguridad-de-acceso.php:3730
+msgid "Notificaciones de seguridad por correo"
+msgstr "安全邮件通知"
+
+#: solutiontech-seguridad-de-acceso.php:4515
+msgid "Notificaciones por Correo Electrónico"
+msgstr "电子邮件通知"
+
+#: solutiontech-seguridad-de-acceso.php:4333
+msgid "Nunca caducan"
+msgstr "永不过期"
+
+#: solutiontech-seguridad-de-acceso.php:1494
+msgid "O introduce manualmente esta clave secreta en tu aplicación:"
+msgstr "或者在您的应用程序中手动输入此密钥："
+
+#: solutiontech-seguridad-de-acceso.php:5141
+msgid "Objeto"
+msgstr "对象"
+
+#: solutiontech-seguridad-de-acceso.php:4322
+msgid "Obtener credenciales:"
+msgstr "获取凭证："
+
+#: solutiontech-seguridad-de-acceso.php:4410
+msgid "Oculta información sensible del motor de WordPress y restringe herramientas de riesgo."
+msgstr "隐藏 WordPress 核心引擎的敏感信息并限制高风险工具。"
+
+#: solutiontech-seguridad-de-acceso.php:4453
+msgid "Oculta los botones de añadir al carrito y redirige las páginas principales de carrito y pago hacia la tienda."
+msgstr "隐藏“加入购物车”按钮，并将主要的购物车和结账页面重定向至商店。"
+
+#: solutiontech-seguridad-de-acceso.php:4455
+msgid "Oculta los selectores y datos de variaciones cuando el botón de añadir al carrito está oculto."
+msgstr "当“加入购物车”按钮被隐藏时，隐藏变体选择器和变体数据。"
+
+#: solutiontech-seguridad-de-acceso.php:4455
+msgid "Ocultar las variaciones de producto"
+msgstr "隐藏商品变体"
+
+#: solutiontech-seguridad-de-acceso.php:3664
+msgid "Ocultar versión de WordPress"
+msgstr "隐藏 WordPress 版本"
+
+#: solutiontech-seguridad-de-acceso.php:4411
+msgid "Ocultar versión y generador de WordPress"
+msgstr "隐藏 WordPress 版本和生成器标识"
+
+#: solutiontech-seguridad-de-acceso.php:4441 solutiontech-seguridad-de-acceso.php:4460 solutiontech-seguridad-de-acceso.php:4466
+msgid "Opcional"
+msgstr "可选"
+
+#: solutiontech-seguridad-de-acceso.php:3928
+msgid "Origen"
+msgstr "来源"
+
+#: solutiontech-seguridad-de-acceso.php:5203
+msgid "Origen / Referrer"
+msgstr "来源 / 引用来源（Referrer）"
+
+#: solutiontech-seguridad-de-acceso.php:1485
+msgid "Pendiente de Configuración"
+msgstr "待配置"
+
+#: solutiontech-seguridad-de-acceso.php:3843
+msgid "Permanente"
+msgstr "永久"
+
+#: solutiontech-seguridad-de-acceso.php:3843
+msgid "Permanente estricta"
+msgstr "严格永久"
+
+#: solutiontech-seguridad-de-acceso.php:4319
+msgid "Permisivo: solo bloquea bots evidentes"
+msgstr "宽容：仅拦截明显的机器人"
+
+#: solutiontech-seguridad-de-acceso.php:4340
+msgid "Permite autorizar IPs de confianza o bloquear permanentemente IPs y rangos maliciosos."
+msgstr "允许授权受信任的 IP，或永久封锁恶意 IP 及网段。"
+
+#: solutiontech-seguridad-de-acceso.php:4387
+msgid "Permite o bloquea el acceso según el país de origen detectado por Cloudflare, proxy inverso o cabeceras del servidor."
+msgstr "根据 Cloudflare、反向代理或服务器标头检测到的来源国家/地区，允许或阻止访问。"
+
+#: solutiontech-seguridad-de-acceso.php:4471
+msgid "Permite que usuarios con la capacidad create_users creen cuentas desde el panel de WordPress."
+msgstr "允许具有 create_users 权限的用户从 WordPress 仪表盘创建账户。"
+
+#: solutiontech-seguridad-de-acceso.php:4471
+msgid "Permitir creación manual por administradores"
+msgstr "允许管理员手动创建"
+
+#: solutiontech-seguridad-de-acceso.php:4472
+msgid "Permitir registro de clientes de WooCommerce"
+msgstr "允许 WooCommerce 客户注册"
+
+#: solutiontech-seguridad-de-acceso.php:4357
+msgid "Permitir una sola sesión activa"
+msgstr "仅允许单个活动会话"
+
+#: solutiontech-seguridad-de-acceso.php:1047
+msgid "Petición bloqueada por ausencia de token de Google reCAPTCHA v3."
+msgstr "因缺少 Google reCAPTCHA v3 令牌，请求已被拦截。"
+
+#: solutiontech-seguridad-de-acceso.php:4431
+msgid "Política de permisos (Permissions-Policy)"
+msgstr "权限策略（Permissions-Policy）"
+
+#: solutiontech-seguridad-de-acceso.php:4429
+msgid "Política de referencia (Referrer-Policy)"
+msgstr "引用来源策略（Referrer-Policy）"
+
+#: solutiontech-seguridad-de-acceso.php:3706
+msgid "Políticas de contraseñas fuertes"
+msgstr "强密码策略"
+
+#: solutiontech-seguridad-de-acceso.php:3634 solutiontech-seguridad-de-acceso.php:4356
+msgid "Políticas de sesión"
+msgstr "会话策略"
+
+#: solutiontech-seguridad-de-acceso.php:1853
+msgid "Por políticas de seguridad, la contraseña debe tener al menos 12 caracteres."
+msgstr "根据安全策略，密码长度必须至少为 12 个字符。"
+
+#: solutiontech-seguridad-de-acceso.php:2708
+msgid "Por seguridad el plugin usa REMOTE_ADDR y no confía directamente en X-Forwarded-For. Configura el servidor o proxy para entregar la IP real en REMOTE_ADDR."
+msgstr "出于安全考虑，该插件使用 REMOTE_ADDR，不直接信任 X-Forwarded-For。请配置服务器或代理以在 REMOTE_ADDR 中提供真实 IP。"
+
+#: solutiontech-seguridad-de-acceso.php:4419
+msgid "Previene que atacantes externos utilicen tu sitio web como reflector para amplificar ataques DDoS a otros servidores."
+msgstr "防止外部攻击者利用您的网站作为反射器来放大针对其他服务器的 DDoS 攻击。"
+
+#: solutiontech-seguridad-de-acceso.php:5205
+msgid "Primera Detección"
+msgstr "首次检测"
+
+#: solutiontech-seguridad-de-acceso.php:3941
+msgid "Primera detección: %s"
+msgstr "首次检测：%s"
+
+#: solutiontech-seguridad-de-acceso.php:4100
+msgid "Principal"
+msgstr "主要"
+
+#: solutiontech-seguridad-de-acceso.php:4417
+msgid "Protección Anti-Spam y Honeypot Invisible"
+msgstr "防垃圾邮件与隐形蜜罐防护"
+
+#: solutiontech-seguridad-de-acceso.php:3747
+msgid "Protección alta"
+msgstr "高防护"
+
+#: solutiontech-seguridad-de-acceso.php:3753
+msgid "Protección básica"
+msgstr "基础防护"
+
+#: solutiontech-seguridad-de-acceso.php:4428
+msgid "Protección contra Clickjacking (X-Frame-Options)"
+msgstr "点击劫持防护（X-Frame-Options）"
+
+#: solutiontech-seguridad-de-acceso.php:4441
+msgid "Protección de contenido"
+msgstr "内容防护"
+
+#: solutiontech-seguridad-de-acceso.php:4301
+msgid "Protección de intentos"
+msgstr "尝试防护"
+
+#: solutiontech-seguridad-de-acceso.php:4426
+msgid "Protección de tipo MIME (X-Content-Type-Options: nosniff)"
+msgstr "MIME 类型防护（X-Content-Type-Options: nosniff）"
+
+#: solutiontech-seguridad-de-acceso.php:4110
+msgid "Protección del sitio"
+msgstr "站点防护"
+
+#: solutiontech-seguridad-de-acceso.php:3654
+msgid "Protección invisible contra bots basada en puntuación."
+msgstr "基于评分的隐形防机器人保护。"
+
+#: solutiontech-seguridad-de-acceso.php:4312
+msgid "Protección invisible contra bots y ataques automatizados en formularios de autenticación."
+msgstr "在身份验证表单中针对机器人和自动化攻击的隐形防护。"
+
+#: solutiontech-seguridad-de-acceso.php:3750
+msgid "Protección media"
+msgstr "中等防护"
+
+#: solutiontech-seguridad-de-acceso.php:4109
+msgid "Protección y Sistema"
+msgstr "防护与系统"
+
+#: solutiontech-seguridad-de-acceso.php:3690
+msgid "Protege contra ataques de amplificación DDoS."
+msgstr "防范 DDoS 放大攻击。"
+
+#: solutiontech-seguridad-de-acceso.php:3660
+msgid "Protege contra clickjacking, sniffing y fuga de datos."
+msgstr "防范点击劫持、嗅探和数据泄露。"
+
+#: solutiontech-seguridad-de-acceso.php:4442
+msgid "Proteger imágenes"
+msgstr "保护图像"
+
+#: solutiontech-seguridad-de-acceso.php:4321
+msgid "Proteger también el formulario de recuperación de contraseña"
+msgstr "同时保护找回密码表单"
+
+#: solutiontech-seguridad-de-acceso.php:4405
+msgid "Proteger usuarios en REST API"
+msgstr "在 REST API 中保护用户端点"
+
+#: solutiontech-seguridad-de-acceso.php:4046
+msgid "Protegida"
+msgstr "受保护"
+
+#: solutiontech-seguridad-de-acceso.php:2706
+msgid "Proxy / CDN"
+msgstr "代理 / CDN"
+
+#: solutiontech-seguridad-de-acceso.php:4502
+msgid "Puede ser una URL interna o externa. Para evitar bucles no se permiten wp-login.php, wp-admin ni la URL protegida como destino."
+msgstr "可以是内部或外部 URL。为避免循环，不允许将 wp-login.php、wp-admin 或受保护的 URL 设置为目标。"
+
+#: solutiontech-seguridad-de-acceso.php:4322
+msgid "Puedes generar tus claves gratuitas en la consola oficial de Google reCAPTCHA seleccionando el tipo v3."
+msgstr "您可以在 Google reCAPTCHA 官方控制台中选择 v3 类型生成免费密钥。"
+
+#: solutiontech-seguridad-de-acceso.php:3845
+msgid "Puedes guardarla desactivada y habilitarla después."
+msgstr "您可以先将其保存为停用状态，稍后再启用。"
+
+#: solutiontech-seguridad-de-acceso.php:4319
+msgid "Puntuación mínima de confianza"
+msgstr "最低信任评分"
+
+#: solutiontech-seguridad-de-acceso.php:4410 solutiontech-seguridad-de-acceso.php:4417 solutiontech-seguridad-de-acceso.php:4429
+msgid "Recomendado"
+msgstr "推荐"
+
+#: solutiontech-seguridad-de-acceso.php:4319
+msgid "Recomendado: equilibrio óptimo"
+msgstr "推荐：最佳平衡"
+
+#: solutiontech-seguridad-de-acceso.php:4428
+msgid "Recomendado: permite iframe solo en el mismo dominio"
+msgstr "推荐：仅允许在相同域名下嵌入 iframe"
+
+#: solutiontech-seguridad-de-acceso.php:2721
+msgid "Recovery Mode y contraseña"
+msgstr "恢复模式与密码"
+
+#: solutiontech-seguridad-de-acceso.php:4539
+msgid "Recuperación"
+msgstr "恢复"
+
+#: solutiontech-seguridad-de-acceso.php:4106
+msgid "Redirecciones"
+msgstr "重定向"
+
+#: solutiontech-seguridad-de-acceso.php:4501
+msgid "Redirigir a URL personalizada"
+msgstr "重定向至自定义 URL"
+
+#: solutiontech-seguridad-de-acceso.php:4501
+msgid "Redirigir al inicio"
+msgstr "重定向至首页"
+
+#: solutiontech-seguridad-de-acceso.php:3835
+msgid "Redirigir desde la URL específica…"
+msgstr "从特定 URL 重定向…"
+
+#: solutiontech-seguridad-de-acceso.php:3860
+msgid "Redirigir desde…"
+msgstr "重定向自…"
+
+#: solutiontech-seguridad-de-acceso.php:4301
+msgid "Reduce ataques automatizados al formulario de acceso."
+msgstr "减少对登录表单的自动化攻击。"
+
+#: solutiontech-seguridad-de-acceso.php:3600
+msgid "Reduce ataques automatizados de fuerza bruta."
+msgstr "减少自动化暴力破解攻击。"
+
+#: solutiontech-seguridad-de-acceso.php:4369
+msgid "Reduce ruido de crawlers, herramientas automáticas y servicios de disponibilidad."
+msgstr "减少来自爬虫、自动化工具和可用性检测服务的干扰请求。"
+
+#: solutiontech-seguridad-de-acceso.php:3624
+msgid "Reduce superficie de acceso si el sitio no lo necesita."
+msgstr "如果网站不需要，可减少受攻击的访问面。"
+
+#: solutiontech-seguridad-de-acceso.php:4535
+msgid "Regenerar URL"
+msgstr "重新生成 URL"
+
+#: solutiontech-seguridad-de-acceso.php:4536
+msgid "Regenerar slug"
+msgstr "重新生成别名（Slug）"
+
+#: solutiontech-seguridad-de-acceso.php:4507
+msgid "Registra cambios de entradas/páginas, plugins, usuarios, tema, sesiones y fallos de inicio de sesión."
+msgstr "记录文章/页面、插件、用户、主题、会话的更改以及登录失败记录。"
+
+#: solutiontech-seguridad-de-acceso.php:4506
+msgid "Registro de actividad y Alertas por Correo"
+msgstr "活动记录与邮件提醒"
+
+#: solutiontech-seguridad-de-acceso.php:4262
+msgid "Registro forense, errores 404 y sesiones."
+msgstr "取证日志、404 错误与会话。"
+
+#: solutiontech-seguridad-de-acceso.php:2629
+msgid "Reincidencia"
+msgstr "再犯"
+
+#: solutiontech-seguridad-de-acceso.php:4374
+msgid "Rendimiento y privacidad:"
+msgstr "性能与隐私："
+
+#: solutiontech-seguridad-de-acceso.php:3827
+msgid "Resolver error 404"
+msgstr "解决 404 错误"
+
+#: solutiontech-seguridad-de-acceso.php:3946
+msgid "Resolver permanentemente"
+msgstr "永久解决"
+
+#: solutiontech-seguridad-de-acceso.php:4545
+msgid "Respalda, restaura o restablece la configuración del plugin."
+msgstr "备份、恢复或重置插件配置。"
+
+#: solutiontech-seguridad-de-acceso.php:4500
+msgid "Respuesta"
+msgstr "响应"
+
+#: solutiontech-seguridad-de-acceso.php:3694
+msgid "Respuesta discreta a rutas bloqueadas"
+msgstr "对被拦截路径的隐蔽响应"
+
+#: solutiontech-seguridad-de-acceso.php:4558 solutiontech-seguridad-de-acceso.php:4560
+msgid "Restablecer"
+msgstr "重置"
+
+#: solutiontech-seguridad-de-acceso.php:5290
+msgid "Restableció la configuración del plugin a sus valores predeterminados."
+msgstr "已将插件配置重置为其默认值。"
+
+#: solutiontech-seguridad-de-acceso.php:3724
+msgid "Restricción Geográfica por Países (GeoIP)"
+msgstr "按国家/地区的地理位置限制（GeoIP）"
+
+#: solutiontech-seguridad-de-acceso.php:4405
+msgid "Restringe /wp/v2/users a visitantes no autenticados."
+msgstr "限制未通过身份验证的访客访问 /wp/v2/users。"
+
+#: solutiontech-seguridad-de-acceso.php:4433
+msgid "Restringe el acceso de navegadores a APIs de hardware como cámara, micrófono o geolocalización."
+msgstr "限制浏览器访问摄像头、麦克风或地理位置等硬件 API。"
+
+#: solutiontech-seguridad-de-acceso.php:3618
+msgid "Restringe la exposición pública de usuarios."
+msgstr "限制用户的公开暴露。"
+
+#: solutiontech-seguridad-de-acceso.php:4101
+msgid "Resumen"
+msgstr "摘要"
+
+#: solutiontech-seguridad-de-acceso.php:4150
+msgid "Resumen de Seguridad Integral"
+msgstr "全面安全概览"
+
+#: solutiontech-seguridad-de-acceso.php:4371
+msgid "Retención"
+msgstr "保留期限"
+
+#: solutiontech-seguridad-de-acceso.php:4509
+msgid "Retención del historial (días)"
+msgstr "历史记录保留期限（天）"
+
+#: solutiontech-seguridad-de-acceso.php:3672
+msgid "Retira RSD, WLWManifest y discovery tags de oEmbed."
+msgstr "移除 RSD、WLWManifest 和 oEmbed 发现标签。"
+
+#: solutiontech-seguridad-de-acceso.php:4412
+msgid "Retira del encabezado enlaces de descubrimiento heredados como RSD (Really Simple Discovery), WLWManifest (Windows Live Writer) y discovery tags de oEmbed."
+msgstr "从标头中移除遗留的发现链接，如 RSD（Really Simple Discovery）、WLWManifest（Windows Live Writer）以及 oEmbed 发现标签。"
+
+#: solutiontech-seguridad-de-acceso.php:4056
+msgid "Revisa cada dispositivo y cierra una sesión concreta o todas las de una cuenta."
+msgstr "检查每个设备，并关闭特定会话或某个账户的所有会话。"
+
+#: solutiontech-seguridad-de-acceso.php:4474
+msgid "Roles permitidos para nuevas cuentas"
+msgstr "允许新账户的角色"
+
+#: solutiontech-seguridad-de-acceso.php:5202
+msgid "Ruta 404"
+msgstr "404 路径"
+
+#: solutiontech-seguridad-de-acceso.php:2703
+msgid "Ruta base detectada: /%s/. El enrutado del login la normaliza automáticamente."
+msgstr "检测到基础路径：/%s/。登录路由会自动进行规范化处理。"
+
+#: solutiontech-seguridad-de-acceso.php:756 solutiontech-seguridad-de-acceso.php:791 solutiontech-seguridad-de-acceso.php:826
+msgid "Ruta solicitada"
+msgstr "请求的路径"
+
+#: solutiontech-seguridad-de-acceso.php:4212
+msgid "Rutas protegidas, 2FA y límites."
+msgstr "受保护路径、2FA 与限制。"
+
+#: solutiontech-seguridad-de-acceso.php:4138
+msgid "Salud"
+msgstr "健康状态"
+
+#: solutiontech-seguridad-de-acceso.php:3815
+msgid "Se alcanzó el máximo de 100 redirecciones."
+msgstr "已达到 100 条重定向的最大上限。"
+
+#: solutiontech-seguridad-de-acceso.php:4592
+msgid "Se detectaron discrepancias o archivos alterados en la instalación."
+msgstr "在安装中检测到不一致或被篡改的文件。"
+
+#: solutiontech-seguridad-de-acceso.php:3221
+msgid "Se detectó un inicio de sesión desde un dispositivo nuevo."
+msgstr "检测到来自新设备的登录。"
+
+#: solutiontech-seguridad-de-acceso.php:2622
+msgid "Se ha bloqueado temporalmente el acceso desde una dirección IP por superar el límite de intentos fallidos permitidos."
+msgstr "由于超过了允许的失败尝试次数上限，已临时封锁来自该 IP 地址的访问。"
+
+#: solutiontech-seguridad-de-acceso.php:1298
+msgid "Se ha enviado un código de seguridad de 6 dígitos a tu correo electrónico. Ingrésalo a continuación para continuar."
+msgstr "已向您的电子邮箱发送了一个 6 位安全代码。请在下方输入以继续。"
+
+#: solutiontech-seguridad-de-acceso.php:4094
+msgid "Secciones"
+msgstr "部分"
+
+#: solutiontech-seguridad-de-acceso.php:1711
+msgid "Seguridad de Acceso por Solutiontech"
+msgstr "Solutiontech 登录安全"
+
+#: solutiontech-seguridad-de-acceso.php:3570
+msgid "Seguridad de acceso"
+msgstr "登录安全"
+
+#: solutiontech-seguridad-de-acceso.php:3569
+msgid "Seguridad de acceso por Solutiontech"
+msgstr "Solutiontech 登录安全"
+
+#: solutiontech-seguridad-de-acceso.php:4435
+msgid "Seguridad de transporte estricta (HSTS)"
+msgstr "严格传输安全（HSTS）"
+
+#: solutiontech-seguridad-de-acceso.php:4326
+msgid "Seguridad reforzada mediante códigos OTP por correo o aplicaciones Authenticator (Google / Microsoft / Authy)."
+msgstr "通过电子邮件 OTP 验证码或身份验证器应用程序（Google / Microsoft / Authy）增强安全性。"
+
+#: solutiontech-seguridad-de-acceso.php:4105
+msgid "Sesiones"
+msgstr "会话"
+
+#: solutiontech-seguridad-de-acceso.php:4056
+msgid "Sesiones abiertas de otros usuarios"
+msgstr "其他用户的开启会话"
+
+#: solutiontech-seguridad-de-acceso.php:4029
+msgid "Sesiones activas registradas por WordPress para tu cuenta."
+msgstr "WordPress 为您的账户记录的活动会话。"
+
+#: solutiontech-seguridad-de-acceso.php:4046
+msgid "Sesión actual"
+msgstr "当前会话"
+
+#: solutiontech-seguridad-de-acceso.php:4472
+msgid "Si WooCommerce está activo, no bloquea su validación de registro de clientes."
+msgstr "如果 WooCommerce 处于激活状态，则不会阻止其客户注册验证。"
+
+#: solutiontech-seguridad-de-acceso.php:4525
+msgid "Si está desactivado, se conservan configuración y logs para una posible reinstalación."
+msgstr "如果处于停用状态，将保留配置和日志以便重新安装。"
+
+#: solutiontech-seguridad-de-acceso.php:4539
+msgid "Si olvidas la URL, desactiva el plugin desde el panel de hosting, FTP o SSH. WordPress volverá a usar wp-login.php."
+msgstr "如果您忘记了该 URL，请通过主机面板、FTP 或 SSH 停用该插件。WordPress 将恢复使用 wp-login.php。"
+
+#: solutiontech-seguridad-de-acceso.php:4565
+msgid "Si pierdes la URL protegida, añade temporalmente en wp-config.php:"
+msgstr "如果您丢失了受保护的 URL，请临时在 wp-config.php 中添加："
+
+#: solutiontech-seguridad-de-acceso.php:2707
+msgid "Sin cabeceras proxy"
+msgstr "无代理标头"
+
+#: solutiontech-seguridad-de-acceso.php:4540
+msgid "Sin cambios al núcleo"
+msgstr "核心未作更改"
+
+#: solutiontech-seguridad-de-acceso.php:4367
+msgid "Sin direcciones IP"
+msgstr "无 IP 地址"
+
+#: solutiontech-seguridad-de-acceso.php:4174
+msgid "Sin verificar / Alerta"
+msgstr "未验证 / 警告"
+
+#: solutiontech-seguridad-de-acceso.php:2198
+msgid "Sistema"
+msgstr "系统"
+
+#: solutiontech-seguridad-de-acceso.php:4293
+msgid "Slug personalizada"
+msgstr "自定义别名（Slug）"
+
+#: solutiontech-seguridad-de-acceso.php:712 solutiontech-seguridad-de-acceso.php:766 solutiontech-seguridad-de-acceso.php:801 solutiontech-seguridad-de-acceso.php:836
+msgid "Solicitud Bloqueada por WAF (403)"
+msgstr "请求已被 WAF 拦截 (403)"
+
+#: solutiontech-seguridad-de-acceso.php:644
+msgid "Solicitud rechazada desde la dirección IP bloqueada “%s”."
+msgstr "来自被封锁 IP 地址“%s”的请求已被拒绝。"
+
+#: solutiontech-seguridad-de-acceso.php:4329
+msgid "Solo App Authenticator (Google / Microsoft Authenticator TOTP)"
+msgstr "仅限身份验证器应用（Google / Microsoft Authenticator TOTP）"
+
+#: solutiontech-seguridad-de-acceso.php:4360
+msgid "Solo administradores"
+msgstr "仅限管理员"
+
+#: solutiontech-seguridad-de-acceso.php:4330
+msgid "Solo administradores (Recomendado)"
+msgstr "仅限管理员（推荐）"
+
+#: solutiontech-seguridad-de-acceso.php:4329
+msgid "Solo correo electrónico (Email OTP)"
+msgstr "仅限电子邮件（Email OTP）"
+
+#: solutiontech-seguridad-de-acceso.php:4567
+msgid "Solo desactiva temporalmente el ocultamiento de wp-login.php. Retira la constante después de recuperar el acceso."
+msgstr "这仅会临时停用对 wp-login.php 的隐藏。恢复访问后请移除该常量。"
+
+#: solutiontech-seguridad-de-acceso.php:4391
+msgid "Solo formulario de acceso y panel de administración (Recomendado)"
+msgstr "仅限登录表单和管理面板（推荐）"
+
+#: solutiontech-seguridad-de-acceso.php:2142
+msgid "Spam bloqueado"
+msgstr "已拦截垃圾内容"
+
+#: solutiontech-seguridad-de-acceso.php:4403
+msgid "Superficie de exposición"
+msgstr "暴露面"
+
+#: solutiontech-seguridad-de-acceso.php:4114
+msgid "Supervisión y Control"
+msgstr "监管与控制"
+
+#: solutiontech-seguridad-de-acceso.php:3843
+msgid "Temporal"
+msgstr "临时"
+
+#: solutiontech-seguridad-de-acceso.php:3843
+msgid "Temporal estricta"
+msgstr "严格临时"
+
+#: solutiontech-seguridad-de-acceso.php:2627
+msgid "Tiempo de bloqueo"
+msgstr "封锁时间"
+
+#: solutiontech-seguridad-de-acceso.php:3860
+msgid "Tipo"
+msgstr "类型"
+
+#: solutiontech-seguridad-de-acceso.php:5140
+msgid "Tipo de Evento"
+msgstr "事件类型"
+
+#: solutiontech-seguridad-de-acceso.php:3843
+msgid "Tipo de redirección"
+msgstr "重定向类型"
+
+#: solutiontech-seguridad-de-acceso.php:3978
+msgid "Todas las sesiones de la cuenta seleccionada fueron cerradas."
+msgstr "所选账户的所有会话已关闭。"
+
+#: solutiontech-seguridad-de-acceso.php:3858
+msgid "Todavía no hay redirecciones. Añade la primera con el formulario superior."
+msgstr "尚无重定向。请使用上方表单添加第一条。"
+
+#: solutiontech-seguridad-de-acceso.php:3926
+msgid "Todavía no se han detectado errores 404. Los nuevos registros aparecerán aquí agrupados por URL."
+msgstr "尚未检测到 404 错误。新记录将在此按 URL 分组显示。"
+
+#: solutiontech-seguridad-de-acceso.php:4391
+msgid "Todo el sitio web (Frontend y Backend)"
+msgstr "整个网站（前端与后端）"
+
+#: solutiontech-seguridad-de-acceso.php:4592
+msgid "Todos los archivos del núcleo están intactos y coinciden con la versión oficial."
+msgstr "所有核心文件均完好无损，并与官方版本一致。"
+
+#: solutiontech-seguridad-de-acceso.php:4330
+msgid "Todos los roles de usuario"
+msgstr "所有用户角色"
+
+#: solutiontech-seguridad-de-acceso.php:4360
+msgid "Todos los usuarios"
+msgstr "所有用户"
+
+#: solutiontech-seguridad-de-acceso.php:4356
+msgid "Tokens nativos"
+msgstr "原生令牌"
+
+#: solutiontech-seguridad-de-acceso.php:5207
+msgid "Total Visitas"
+msgstr "总访问量"
+
+#: solutiontech-seguridad-de-acceso.php:3682
+msgid "Trampa Honeypot anti-spam"
+msgstr "防垃圾邮件蜜罐陷阱"
+
+#: solutiontech-seguridad-de-acceso.php:4181
+msgid "Trazabilidad activa"
+msgstr "追踪已激活"
+
+#: solutiontech-seguridad-de-acceso.php:2141
+msgid "Tu comentario ha sido detectado como posible spam y fue rechazado."
+msgstr "您的评论被检测为疑似垃圾内容，已被拒绝。"
+
+#: solutiontech-seguridad-de-acceso.php:1949
+msgid "Tu contraseña tiene más de %1$d días y ha caducado según la política de seguridad del sitio. Por favor <a href=\"%2$s\">actualiza tu contraseña aquí</a> para mantener tu cuenta protegida."
+msgstr "Tu contraseña tiene más de %1$d días y ha caducado según la política de seguridad del sitio. Por favor <a href=\"
+
+#: solutiontech-seguridad-de-acceso.php:4399
+msgid "Tu país detectado actualmente es %s."
+msgstr "您当前检测到的国家/地区为 %s。"
+
+#: solutiontech-seguridad-de-acceso.php:3274
+msgid "Tu sesión se cerró por inactividad. Vuelve a iniciar sesión."
+msgstr "您的会话因处于非活动状态已关闭。请重新登录。"
+
+#: solutiontech-seguridad-de-acceso.php:711
+msgid "Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Escáner o herramienta automatizada no permitida)."
+msgstr "您的请求已被 Solutiontech 安全防火墙拦截（未经允许的扫描器或自动化工具）。"
+
+#: solutiontech-seguridad-de-acceso.php:835
+msgid "Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro LFI / RCE)."
+msgstr "您的请求已被 Solutiontech 安全防火墙拦截（LFI / RCE 过滤器）。"
+
+#: solutiontech-seguridad-de-acceso.php:800
+msgid "Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro XSS)."
+msgstr "您的请求已被 Solutiontech 安全防火墙拦截（XSS 过滤器）。"
+
+#: solutiontech-seguridad-de-acceso.php:765
+msgid "Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro de Inyección SQL)."
+msgstr "您的请求已被 Solutiontech 安全防火墙拦截（SQL 注入过滤器）。"
+
+#: solutiontech-seguridad-de-acceso.php:4029
+msgid "Tus dispositivos y sesiones"
+msgstr "您的设备与会话"
+
+#: solutiontech-seguridad-de-acceso.php:3856
+msgid "Tus redirecciones"
+msgstr "您的重定向"
+
+#: solutiontech-seguridad-de-acceso.php:3592
+msgid "URL de acceso personalizada"
+msgstr "自定义登录 URL"
+
+#: solutiontech-seguridad-de-acceso.php:3928
+msgid "URL inexistente"
+msgstr "不存在的 URL"
+
+#: solutiontech-seguridad-de-acceso.php:4502
+msgid "URL personalizada"
+msgstr "自定义 URL"
+
+#: solutiontech-seguridad-de-acceso.php:4292
+msgid "URL protegida"
+msgstr "受保护的 URL"
+
+#: solutiontech-seguridad-de-acceso.php:4190
+msgid "URL secreta de acceso al panel"
+msgstr "面板访问秘密 URL"
+
+#: solutiontech-seguridad-de-acceso.php:3904
+msgid "URLs distintas"
+msgstr "不同 URL 数"
+
+#: solutiontech-seguridad-de-acceso.php:4308
+msgid "Una IP por línea. Solo se aceptan IPv4 o IPv6 válidas y confiables."
+msgstr "每行一个 IP。仅接受有效且可信的 IPv4 或 IPv6。"
+
+#: solutiontech-seguridad-de-acceso.php:4296
+msgid "Usa letras minúsculas, números y guiones. Guarda la URL antes de cerrar sesión."
+msgstr "使用小写字母、数字和连字符。请在退出登录前保存 URL。"
+
+#: solutiontech-seguridad-de-acceso.php:3911
+msgid "Usa “Resolver permanentemente” para crear una redirección 301. Borrar solo retira la fila del historial y no corrige la URL."
+msgstr "使用“永久解决”创建 301 重定向。删除仅会从历史记录中移除该行，不会纠正 URL。"
+
+#: solutiontech-seguridad-de-acceso.php:3860
+msgid "Usado"
+msgstr "已使用"
+
+#: solutiontech-seguridad-de-acceso.php:702
+msgid "User-Agent"
+msgstr "User-Agent"
+
+#: solutiontech-seguridad-de-acceso.php:4687
+msgid "Usuario"
+msgstr "用户"
+
+#: solutiontech-seguridad-de-acceso.php:5138
+msgid "Usuario / Actor"
+msgstr "用户 / 操作者"
+
+#: solutiontech-seguridad-de-acceso.php:2195
+msgid "Usuario eliminado"
+msgstr "已删除的用户"
+
+#: solutiontech-seguridad-de-acceso.php:2623
+msgid "Usuario intentado"
+msgstr "尝试登录的用户名"
+
+#: solutiontech-seguridad-de-acceso.php:3616
+msgid "Usuarios en REST API"
+msgstr "REST API 中的用户"
+
+#: solutiontech-seguridad-de-acceso.php:4112
+msgid "Usuarios y comentarios"
+msgstr "用户与评论"
+
+#: solutiontech-seguridad-de-acceso.php:3951
+msgid "Vaciar historial"
+msgstr "清空历史记录"
+
+#: solutiontech-seguridad-de-acceso.php:4683
+msgid "Vaciar registro"
+msgstr "清空日志"
+
+#: solutiontech-seguridad-de-acceso.php:4871
+msgid "Vació el historial del monitor de errores 404."
+msgstr "清空了 404 错误监控器的历史记录。"
+
+#: solutiontech-seguridad-de-acceso.php:1090
+msgid "Verificación de Google reCAPTCHA v3 rechazada."
+msgstr "Google reCAPTCHA v3 验证已被拒绝。"
+
+#: solutiontech-seguridad-de-acceso.php:4119
+msgid "Versión"
+msgstr "版本"
+
+#: solutiontech-seguridad-de-acceso.php:4602
+msgid "Versión WP %1$s (%2$s)"
+msgstr "WP 版本 %1$s (%2$s)"
+
+#: solutiontech-seguridad-de-acceso.php:4336
+msgid "Vincular App Authenticator:"
+msgstr "绑定身份验证器应用："
+
+#: solutiontech-seguridad-de-acceso.php:952 solutiontech-seguridad-de-acceso.php:1049 solutiontech-seguridad-de-acceso.php:1092 solutiontech-seguridad-de-acceso.php:1113
+msgid "Visitante"
+msgstr "访客"
+
+#: solutiontech-seguridad-de-acceso.php:3928
+msgid "Visitas"
+msgstr "访问量"
+
+#: solutiontech-seguridad-de-acceso.php:3905
+msgid "Visitas 404 registradas"
+msgstr "记录的 404 访问量"
+
+#: solutiontech-seguridad-de-acceso.php:4559
+msgid "Vuelve a los valores iniciales y genera una nueva URL protegida."
+msgstr "恢复为初始值并生成新的受保护 URL。"
+
+#: solutiontech-seguridad-de-acceso.php:4378
+msgid "WAF Activo"
+msgstr "WAF 已激活"
+
+#: solutiontech-seguridad-de-acceso.php:4237
+msgid "WAF, Anti-Spam y reducción de superficie."
+msgstr "WAF、防垃圾邮件与缩减受攻击面。"
+
+#: solutiontech-seguridad-de-acceso.php:2716
+msgid "WooCommerce"
+msgstr "WooCommerce"
+
+#: solutiontech-seguridad-de-acceso.php:4452
+msgid "WooCommerce detectado"
+msgstr "已检测到 WooCommerce"
+
+#: solutiontech-seguridad-de-acceso.php:4456
+msgid "WooCommerce marcará los productos como no comprables, por lo que escribir manualmente una URL de añadir al carrito tampoco permitirá comprar. Los enlaces de pedidos ya existentes, como pagar un pedido o ver su confirmación, se mantienen disponibles."
+msgstr "WooCommerce 会将商品标记为不可购买，因此即使手动输入“加入购物车”URL 也无法购买。现有的订单链接（例如支付订单或查看确认信息）仍然有效。"
+
+#: solutiontech-seguridad-de-acceso.php:4452
+msgid "WooCommerce no detectado"
+msgstr "未检测到 WooCommerce"
+
+#: solutiontech-seguridad-de-acceso.php:2695
+msgid "WordPress Multisite"
+msgstr "WordPress 多站点"
+
+#: solutiontech-seguridad-de-acceso.php:2703
+msgid "WordPress está publicado desde la raíz del dominio."
+msgstr "WordPress 发布在域名根目录。"
+
+#: solutiontech-seguridad-de-acceso.php:3622
+msgid "XML-RPC"
+msgstr "XML-RPC"
+
+#: solutiontech-seguridad-de-acceso.php:3813
+msgid "Ya existe una redirección para esa ruta de origen."
+msgstr "该源路径已存在重定向。"
+
+#: solutiontech-seguridad-de-acceso.php:3204
+msgid "[%s] Nuevo dispositivo detectado"
+msgstr "[%s] 检测到新设备"
+
+#: solutiontech-seguridad-de-acceso.php:1349
+msgid "[%s] Tu código de seguridad en dos pasos (2FA)"
+msgstr "[%s] 您的双重身份验证（2FA）安全代码"
+
+#: solutiontech-seguridad-de-acceso.php:4363
+msgid "configura un correo válido en Actividad."
+msgstr "请在“活动”中配置有效的电子邮件。"
+
+#: solutiontech-seguridad-de-acceso.php:2240
+msgid "creó"
+msgstr "创建了"
+
+#: solutiontech-seguridad-de-acceso.php:4333 solutiontech-seguridad-de-acceso.php:4333 solutiontech-seguridad-de-acceso.php:4333 solutiontech-seguridad-de-acceso.php:4371 solutiontech-seguridad-de-acceso.php:4371 solutiontech-seguridad-de-acceso.php:4371 solutiontech-seguridad-de-acceso.php:4371 solutiontech-seguridad-de-acceso.php:4371
+msgid "días"
+msgstr "天"
+
+#: solutiontech-seguridad-de-acceso.php:4333
+msgid "días (Recomendado)"
+msgstr "天（推荐）"
+
+#: solutiontech-seguridad-de-acceso.php:2239
+msgid "entrada"
+msgstr "文章"
+
+#: solutiontech-seguridad-de-acceso.php:4361
+msgid "hora"
+msgstr "小时"
+
+#: solutiontech-seguridad-de-acceso.php:4361 solutiontech-seguridad-de-acceso.php:4361 solutiontech-seguridad-de-acceso.php:4361 solutiontech-seguridad-de-acceso.php:4361
+msgid "horas"
+msgstr "小时"
+
+#: solutiontech-seguridad-de-acceso.php:4361 solutiontech-seguridad-de-acceso.php:4361
+msgid "minutos"
+msgstr "分钟"
+
+#: solutiontech-seguridad-de-acceso.php:2240
+msgid "modificó"
+msgstr "修改了"
+
+#: solutiontech-seguridad-de-acceso.php:2283
+msgid "plugin"
+msgstr "插件"
+
+#: solutiontech-seguridad-de-acceso.php:2239
+msgid "página"
+msgstr "页面"
+
+#: solutiontech-seguridad-de-acceso.php:3337
+msgid "sistema desconocido"
+msgstr "未知系统"
+
+#: solutiontech-seguridad-de-acceso.php:4336
+msgid "su Perfil de Usuario en WordPress"
+msgstr "其 WordPress 用户个人资料"
+
+#: solutiontech-seguridad-de-acceso.php:2283
+msgid "tema"
+msgstr "主题"
+
+#: solutiontech-seguridad-de-acceso.php:4066
+msgid "¿Cerrar esta sesión de %s?"
+msgstr "是否关闭 %s 的此会话？"
+
+#: solutiontech-seguridad-de-acceso.php:4046
+msgid "¿Cerrar esta sesión?"
+msgstr "是否关闭此会话？"
+
+#: solutiontech-seguridad-de-acceso.php:4063
+msgid "¿Cerrar todas las sesiones de %s?"
+msgstr "是否关闭 %s 的所有会话？"
+
+#: solutiontech-seguridad-de-acceso.php:4051
+msgid "¿Cerrar todas tus demás sesiones?"
+msgstr "是否关闭您的所有其他会话？"
+
+#: solutiontech-seguridad-de-acceso.php:3872
+msgid "¿Eliminar esta redirección?"
+msgstr "是否删除此重定向？"
+
+#: solutiontech-seguridad-de-acceso.php:4560
+msgid "¿Restablecer toda la configuración?"
+msgstr "是否重置所有配置？"
+
+#: solutiontech-seguridad-de-acceso.php:3951
+msgid "¿Vaciar todo el historial 404?"
+msgstr "是否清空所有 404 历史记录？"
+
+#: solutiontech-seguridad-de-acceso.php:4680
+msgid "¿Vaciar todo el registro de auditoría?"
+msgstr "是否清空所有审计日志？"
+
+#: solutiontech-seguridad-de-acceso.php:4391
+msgid "Ámbito de restricción"
+msgstr "限制范围"
+
+#: solutiontech-seguridad-de-acceso.php:4593
+msgid "Íntegro"
+msgstr "完好"
+
+#: solutiontech-seguridad-de-acceso.php:5206
+msgid "Última Detección"
+msgstr "最后检测"
+
+#: solutiontech-seguridad-de-acceso.php:3928
+msgid "Última vez"
+msgstr "上次"
+
+#: solutiontech-seguridad-de-acceso.php:4598
+msgid "Último escaneo"
+msgstr "上次扫描"
+
+#: solutiontech-seguridad-de-acceso.php:4406
+msgid "Úsalo solo si tu sitio no depende de XML-RPC."
+msgstr "仅当您的站点不依赖 XML-RPC 时使用。"
+
+#: solutiontech-seguridad-de-acceso.php:3837
+msgid "…a una URL específica:"
+msgstr "…到特定 URL："
+
+#: solutiontech-seguridad-de-acceso.php:3860
+msgid "…hacia"
+msgstr "…指向"
+
+#: solutiontech-seguridad-de-acceso.php:1477
+msgid "✓ Vinculado y Activo"
+msgstr "✓ 已绑定并激活"
+

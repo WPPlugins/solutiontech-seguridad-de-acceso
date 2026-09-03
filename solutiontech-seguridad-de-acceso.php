@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Protects WordPress access with a custom login URL, rate limiting, session controls, redirects, auditing, and optional content protection.
- * Version:           1.23.1
+ * Version:           1.23.2
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -10,6 +10,7 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       solutiontech-seguridad-de-acceso
+ * Domain Path:       /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -26,7 +27,7 @@ require_once __DIR__ . '/includes/class-diagnostics.php';
 require_once __DIR__ . '/includes/class-qr-code.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                = '1.23.1';
+	const VERSION                = '1.23.2';
 	const OPTION_SLUG            = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS        = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS            = 'solutiontech_seguridad_acceso_logs';
@@ -57,6 +58,7 @@ final class Solutiontech_Seguridad_Acceso {
 		add_action( 'plugins_loaded', array( $this, 'inspect_waf_rules' ), 0 );
 		add_action( 'plugins_loaded', array( $this, 'block_direct_wp_login' ), 1 );
 		add_action( 'wp_loaded', array( $this, 'route_requests' ), 0 );
+		add_action( 'init', array( $this, 'load_textdomain' ) );
 
 		// Tareas asíncronas en segundo plano (WP-Cron).
 		add_action( self::CRON_DAILY_CLEANUP, array( $this, 'do_daily_cleanup' ) );
@@ -190,6 +192,14 @@ final class Solutiontech_Seguridad_Acceso {
 			add_action( 'admin_post_solutiontech_seguridad_acceso_check_core_integrity', array( $this, 'handle_check_core_integrity' ) );
 			add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( $this, 'plugin_action_links' ) );
 		}
+	}
+
+	public function load_textdomain() {
+		load_plugin_textdomain(
+			'solutiontech-seguridad-de-acceso',
+			false,
+			dirname( plugin_basename( __FILE__ ) ) . '/languages'
+		);
 	}
 
 	public static function defaults() {
