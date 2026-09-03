@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Protects WordPress access with a custom login URL, rate limiting, session controls, redirects, auditing, and optional content protection.
- * Version:           1.23.0
+ * Version:           1.23.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -26,7 +26,7 @@ require_once __DIR__ . '/includes/class-diagnostics.php';
 require_once __DIR__ . '/includes/class-qr-code.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                = '1.23.0';
+	const VERSION                = '1.23.1';
 	const OPTION_SLUG            = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS        = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS            = 'solutiontech_seguridad_acceso_logs';
@@ -194,7 +194,7 @@ final class Solutiontech_Seguridad_Acceso {
 
 	public static function defaults() {
 		return array(
-			'enable_login_protection' => 1,
+			'enable_login_protection' => 0,
 			'blocked_action'        => '404',
 			'blocked_custom_url'    => '',
 			'limit_attempts'        => 1,

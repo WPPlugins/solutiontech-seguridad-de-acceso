@@ -4,11 +4,15 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
-## Versión 1.23.0
+## Versión 1.23.1
 
-Incluye Códigos de Recuperación de Emergencia para 2FA (Backup Codes), Protección Anti-Bot inteligente con Cloudflare Turnstile, Escáner de Archivos PHP Ejecutables en Subidas (Malware Upload Shield), Filtro y Búsqueda en Vivo en el Audit Log, autenticación de dos factores con aplicaciones móviles Authenticator (TOTP - RFC 6238 con Google/Microsoft Authenticator), Alertas de Seguridad por correo en tiempo real con protección anti-flood, Bloqueo y Restricción Geográfica por Países (GeoIP), Widget de Seguridad en el Escritorio de WordPress, Micro-WAF (Firewall de Aplicación Web Ligero), Listas de Control de Acceso por IP (Whitelist y Blacklist permanente), Verificador de Integridad del Core de WordPress (Core Checksums), 2FA por correo electrónico (Email OTP), políticas de contraseñas complejas, recordatorios de expiración, soporte de internacionalización oficial (.pot), panel de estado con puntuación orientativa, Trampa Honeypot Anti-Spam invisible, Bloqueo de Pingbacks XML-RPC / Anti-DDoS, Hardening del Core, Google reCAPTCHA v3 invisible, Cabeceras de Seguridad HTTP, Bloqueo Progresivo por fuerza bruta, limpieza automática con WP-Cron, exportación a CSV, URL protegida, monitor 404, redirecciones y Audit Log local.
+Incluye la opción de URL de acceso protegida desactivada por defecto para máxima seguridad en la instalación inicial, Códigos de Recuperación de Emergencia para 2FA (Backup Codes), Protección Anti-Bot inteligente con Cloudflare Turnstile, Escáner de Archivos PHP Ejecutables en Subidas (Malware Upload Shield), Filtro y Búsqueda en Vivo en el Audit Log, autenticación de dos factores con aplicaciones móviles Authenticator (TOTP - RFC 6238 con Google/Microsoft Authenticator), Alertas de Seguridad por correo en tiempo real con protección anti-flood, Bloqueo y Restricción Geográfica por Países (GeoIP), Widget de Seguridad en el Escritorio de WordPress, Micro-WAF (Firewall de Aplicación Web Ligero), Listas de Control de Acceso por IP (Whitelist y Blacklist permanente), Verificador de Integridad del Core de WordPress (Core Checksums), 2FA por correo electrónico (Email OTP), políticas de contraseñas complejas, recordatorios de expiración, soporte de internacionalización oficial (.pot), panel de estado con puntuación orientativa, Trampa Honeypot Anti-Spam invisible, Bloqueo de Pingbacks XML-RPC / Anti-DDoS, Hardening del Core, Google reCAPTCHA v3 invisible, Cabeceras de Seguridad HTTP, Bloqueo Progresivo por fuerza bruta, limpieza automática con WP-Cron, exportación a CSV, URL protegida, monitor 404, redirecciones y Audit Log local.
 
 El plugin no modifica archivos del núcleo ni `.htaccess` y no envía telemetría a Solutiontech. Las alertas por correo son opcionales y se entregan mediante la configuración de correo del propio WordPress.
+
+## Novedades 1.23.1
+
+- **URL de acceso protegida desactivada por defecto**: La funcionalidad de ocultar y cambiar la ruta de login ahora viene desactivada por defecto en nuevas instalaciones. El administrador puede activarla explícitamente y configurar su slug personalizada cuando lo desee, eliminando cualquier riesgo de bloqueo accidental tras la activación.
 
 ## Novedades 1.23.0
 
