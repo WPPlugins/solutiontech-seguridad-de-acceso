@@ -1,0 +1,274 @@
+# Seguridad de acceso por Solutiontech
+
+Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
+
+Sitio web: https://solutiontech.cl/
+
+## Versión 1.23.0
+
+Incluye Códigos de Recuperación de Emergencia para 2FA (Backup Codes), Protección Anti-Bot inteligente con Cloudflare Turnstile, Escáner de Archivos PHP Ejecutables en Subidas (Malware Upload Shield), Filtro y Búsqueda en Vivo en el Audit Log, autenticación de dos factores con aplicaciones móviles Authenticator (TOTP - RFC 6238 con Google/Microsoft Authenticator), Alertas de Seguridad por correo en tiempo real con protección anti-flood, Bloqueo y Restricción Geográfica por Países (GeoIP), Widget de Seguridad en el Escritorio de WordPress, Micro-WAF (Firewall de Aplicación Web Ligero), Listas de Control de Acceso por IP (Whitelist y Blacklist permanente), Verificador de Integridad del Core de WordPress (Core Checksums), 2FA por correo electrónico (Email OTP), políticas de contraseñas complejas, recordatorios de expiración, soporte de internacionalización oficial (.pot), panel de estado con puntuación orientativa, Trampa Honeypot Anti-Spam invisible, Bloqueo de Pingbacks XML-RPC / Anti-DDoS, Hardening del Core, Google reCAPTCHA v3 invisible, Cabeceras de Seguridad HTTP, Bloqueo Progresivo por fuerza bruta, limpieza automática con WP-Cron, exportación a CSV, URL protegida, monitor 404, redirecciones y Audit Log local.
+
+El plugin no modifica archivos del núcleo ni `.htaccess` y no envía telemetría a Solutiontech. Las alertas por correo son opcionales y se entregan mediante la configuración de correo del propio WordPress.
+
+## Novedades 1.23.0
+
+- **Códigos de Recuperación de Emergencia para 2FA (Backup Codes)**: Generación segura de lotes de 8 códigos de un solo uso protegidos criptográficamente en el perfil de usuario para contingencias ante pérdida de app o correo.
+- **Protección Anti-Bot con Cloudflare Turnstile**: Integración completa con el desafío inteligente y sin fricción de Cloudflare Turnstile en formularios de acceso, registro y recuperación de contraseña.
+- **Escáner de Scripts en Subidas (Malware Upload Shield)**: Verificación automática de la carpeta `/wp-content/uploads/` desde el panel de diagnósticos para detectar y alertar sobre la presencia indebida de scripts PHP ejecutables.
+- **Filtro y Búsqueda en Vivo en Audit Log**: Interfaz interactiva instantánea con buscador por texto (usuario, IP, detalle) y selector por categoría de evento en el registro de auditoría.
+
+## Novedades 1.22.0
+
+- **2FA con Aplicaciones Authenticator (TOTP - RFC 6238)**: Integración pura en PHP del estándar RFC 6238 para vincular Google Authenticator, Microsoft Authenticator o Authy mediante código QR y clave secreta Base32 desde el perfil de usuario.
+- **Alertas de Seguridad por Correo en Tiempo Real**: Notificaciones instantáneas con plantilla HTML formateada y control anti-saturación de 1 hora por IP/evento para bloqueos de fuerza bruta, ataques detectados por el Micro-WAF y discrepancias en archivos del núcleo de WordPress.
+- **Restricción Geográfica por Países (GeoIP)**: Control perimetral basado en cabeceras de proxy inverso y Cloudflare (`CF-IPCountry`, `X-Country-Code`, etc.) en modos Lista Blanca o Lista Negra para proteger el login/admin o todo el sitio.
+- **Widget de Seguridad en el Escritorio de WordPress**: Monitor de control en el panel de inicio (`wp_dashboard_setup`) con medidor circular de score de seguridad, estado de protecciones clave y conteo de amenazas neutralizadas en las últimas 24 horas.
+
+## Novedades 1.21.0
+
+- **Micro-WAF (Firewall de Aplicación Web Ligero)**: Inspección temprana de peticiones entrantes para detectar y neutralizar inyecciones SQL (SQLi), Cross-Site Scripting (XSS), inclusión de archivos y ejecución remota de comandos (LFI / Path Traversal / RCE) y herramientas/scanners maliciosos (`sqlmap`, `nikto`, `wpscan`, etc.) con registro en el Audit Log (`waf_blocked_request`).
+- **Listas de Control de Acceso por IP**: Gestión de Lista Blanca (Whitelist) de IPs exentas de bloqueos y Lista Negra (Blacklist) permanente para denegar de forma inmediata cualquier acceso al sitio con respuesta HTTP 403 (compatible con IPv4, IPv6 y notación de subredes CIDR).
+- **Verificador de Integridad del Core de WordPress (Core Checksums)**: Comprobación automatizada de los archivos del CMS instalados contra los hashes criptográficos MD5 oficiales provistos por la API de WordPress.org, identificando archivos alterados o faltantes desde la pestaña de Diagnóstico.
+- **Puntuación y Diagnóstico de Salud**: Integración del Micro-WAF, Core Integrity y reglas de IP en la evaluación de seguridad del panel principal.
+
+## Novedades 1.20.0
+
+- **Autenticación en Dos Pasos (2FA por Correo / Email OTP)**: Envío automático de códigos de seguridad numéricos de 6 dígitos con validez de 10 minutos para autorizar inicios de sesión en cuentas administrativas o globales.
+- **Límite de Intentos para Códigos 2FA**: Protección con revocación automática del token tras 3 intentos fallidos y registro en el Audit Log (`2fa_code_sent`, `2fa_login_success`, `2fa_login_failed`).
+- **Políticas de Contraseñas Fuertes**: Validación estricta de complejidad mínima (12 caracteres, mayúsculas, minúsculas, números y símbolos) al crear o modificar contraseñas en perfiles y formularios de restablecimiento.
+- **Caducidad Periódica de Contraseñas**: Opción de aviso de seguridad tras 30, 60, 90 o 180 días del último cambio de contraseña.
+- **Integración con Evaluación de Seguridad**: Nuevos controles incorporados en el cálculo de salud de seguridad del dashboard.
+
+## Novedades 1.19.0
+
+- **Infraestructura Oficial de Internacionalización (i18n)**: Inclusión de la plantilla estándar GNU gettext `languages/solutiontech-seguridad-de-acceso.pot` con más de 500 cadenas traducibles catalogadas con sus líneas de origen y metadatos.
+- **Carga de Textdomain**: Registro de `Domain Path: /languages` en la cabecera y llamada a `load_plugin_textdomain()` en el hook `init` de WordPress.
+- **Soporte de Traducción Universal**: Totalmente compatible con Poedit, Loco Translate, WP-CLI y el sistema GlotPress del repositorio oficial de WordPress.org.
+
+## Novedades 1.18.0
+
+- **Trampa Honeypot Anti-Spam Invisible**: Inyección de campos ocultos señuelo en los formularios de acceso, recuperación de contraseña, registro y comentarios para interceptar y bloquear automáticamente robots de spam sin requerir CAPTCHAs invasivos.
+- **Bloqueo de Pingbacks y Protección Anti-DDoS**: Retira la cabecera `X-Pingback` y desactiva los métodos XML-RPC de pingback (`pingback.ping` y `pingback.extensions.getPingbacks`) para impedir ataques de amplificación de denegación de servicio.
+- **Filtro de Velocidad de Envío (Time-Gate)**: Descarte opcional de envíos de formularios completados en menos de 2 segundos mediante tokens firmados.
+- **Integración de Salud y Puntuación**: Nuevas comprobaciones añadidas al cálculo de seguridad del panel de administración.
+
+## Novedades 1.17.0
+
+- **Hardening del Core y Ocultación de Huellas**: Elimina la metaetiqueta `generator` del `<head>`, la versión de WordPress en feeds RSS/Atom y los parámetros `?ver=` en scripts y estilos públicos del frontend que revelan la versión exacta del CMS.
+- **Limpieza de Enlaces de Descubrimiento**: Retira del encabezado HTML las etiquetas obsoletas o innecesarias: RSD (*Really Simple Discovery*), WLWManifest (*Windows Live Writer*) y los discovery links de oEmbed.
+- **Desactivación del Editor de Archivos Integrado**: Bloquea el editor de código de temas y plugins dentro del panel de administración (`DISALLOW_FILE_EDIT` y filtro de capacidades `edit_themes`, `edit_plugins`, `edit_files`) para evitar la inyección de puertas traseras si una cuenta administrativa es vulnerada.
+- **Diagnósticos y Evaluación de Seguridad**: Integración de los nuevos módulos de hardening en el cálculo de salud de seguridad y comprobación del estado del editor en el panel de diagnósticos.
+
+## Novedades 1.16.0
+
+- **Limpieza programada con WP-Cron**: Tarea asíncrona diaria (`solutiontech_seguridad_acceso_daily_cleanup`) para depuración automática de eventos de auditoría y errores 404 fuera de los días de retención.
+- **Exportación a CSV Segura**: Descarga de historiales de *Audit Log* y *Monitor 404* en formato `.csv` con cabecera BOM UTF-8 (compatibilidad completa con Excel) y protección contra inyección de fórmulas CSV.
+- **Caché en Memoria (*Runtime Caching*)**: Consulta de configuración optimizada con almacenamiento en memoria por ciclo de petición para evitar llamadas redundantes a la base de datos.
+
+## Novedades 1.15.0
+
+- **Google reCAPTCHA v3**: Protección invisible contra bots y ataques automatizados en formularios de login y recuperación de contraseña, con umbral de puntuación configurable (0.1 a 0.9).
+- **Cabeceras de Seguridad HTTP (Security Headers)**: Inyección directa de directivas de respuesta (`X-Frame-Options`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` y `Strict-Transport-Security` / HSTS).
+- **Bloqueo Progresivo por Fuerza Bruta**: Escalamiento exponencial del tiempo de bloqueo ante reincidencias de una misma dirección IP (1.er bloqueo: tiempo base, 2.º bloqueo: 4x, 3.er bloqueo: 24 horas).
+- **Puntuación y Diagnóstico**: Integración de los nuevos módulos en el cálculo de salud de seguridad del dashboard.
+
+## Novedades 1.14.4
+
+- Corrige la advertencia `update_modification_detected` reportada por Plugin Check al retirar el módulo de gestión de actualizaciones automáticas para cumplir estrictamente con las directrices de WordPress.org.
+
+## Novedades 1.14.3
+
+- Aclara que eliminar una fila 404 solo borra el historial y no corrige la URL inexistente.
+- Renombra la acción de redirección como “Resolver permanentemente”.
+- Al resolver desde el monitor, muestra un formulario específico y guarda una redirección 301 permanente por defecto.
+- El registro 404 se retira automáticamente cuando la redirección se guarda correctamente.
+
+## Novedades 1.14.2
+
+- Corrige los hallazgos del nuevo reporte de Plugin Check sobre metadatos, saneamiento de entradas, verificación de nonce y prefijos globales.
+- Incorpora `Tested up to: 7.1` y adapta el `readme.txt` al inglés estándar requerido por WordPress.org.
+- Sustituye el filtro de actualización de plugins por las preferencias nativas de WordPress, sin intervenir en el actualizador durante su ejecución.
+- Refuerza el tratamiento de rutas, REST, parámetros conservados en redirecciones y archivos JSON importados.
+- Documenta las lecturas legítimas sin nonce y amplía las pruebas preventivas del paquete.
+
+## Novedades 1.14.1
+
+- Corrige la cadena traducible del correo de bloqueo para evitar que PHP interprete `$s` como una variable.
+- Mantiene los marcadores `%1$s`, `%2$s` y `%3$s` como texto estático y ordenable por los traductores.
+- Añade una prueba del contenido final del correo y una regresión contra interpolación en cadenas traducibles.
+
+## Novedades 1.14.0
+
+- Añade un modo catálogo de WooCommerce dentro de la sección Contenido.
+- Permite ocultar los botones de compra y redirigir carrito y pago hacia la tienda.
+- Bloquea la compra también a nivel de producto para impedir accesos manuales mediante `?add-to-cart=` o solicitudes de WooCommerce.
+- Puede aplicar las restricciones a administradores o permitirles probar el proceso de compra.
+- Oculta opcionalmente los selectores y datos de variaciones.
+- Conserva disponibles los enlaces de pago y confirmación de pedidos existentes.
+
+## Novedades 1.13.5
+
+- Resuelve los 32 hallazgos de internacionalización informados por Plugin Check.
+- Añade contexto para traductores en todas las cadenas con variables.
+- Numera los marcadores de cadenas con varios valores para que las traducciones puedan reordenarlos con seguridad.
+- Documenta la consulta exacta e indexada de sesiones para evitar el falso positivo genérico de consulta lenta.
+
+## Novedades 1.13.4
+
+- Evita que el cierre por inactividad intercepte las llamadas REST del editor de bloques antes de que WordPress defina `REST_REQUEST`.
+- Detecta REST mediante la constante, el prefijo configurable de la API y el parámetro `rest_route` para instalaciones sin enlaces permanentes.
+- Aplica la misma detección al motor de redirecciones y al monitor 404.
+- Elimina variables sin uso en el enrutado del acceso.
+- Enmascara las IP en la tabla visible del Audit Log, conservando el dato completo únicamente en el almacenamiento local para trazabilidad.
+
+## Novedades 1.13.3
+
+- Restringe las redirecciones para que tanto el origen como el destino pertenezcan al dominio actual.
+- Rechaza dominios externos escritos con protocolo, sin protocolo o como URL relativa (`//dominio/ruta`).
+- Desactiva en la práctica las reglas externas antiguas al descartarlas durante la lectura segura.
+- Actualiza las ayudas y avisos del formulario para explicar la restricción antes de guardar.
+
+## Novedades 1.13.2
+
+- Corrige las redirecciones cuyo origen se pega sin `http://` o `https://`, incluyendo instalaciones en subdirectorios.
+- Repara al leerlas las reglas antiguas que habían guardado el dominio como parte de la ruta, sin exigir crearlas nuevamente.
+- Acepta como equivalentes los accesos HTTP y HTTPS del mismo host cuando utilizan sus puertos estándar.
+- Corrige destinos escritos como URL relativa al protocolo (`//dominio/ruta`).
+- Evita detener la respuesta si otro componente de WordPress cancela la cabecera de redirección.
+
+## Novedades 1.13.1
+
+- El panel administrativo utiliza todo el ancho disponible en pantallas grandes.
+- Elimina el límite anterior de 1380 px sin alterar los puntos de quiebre de tablet y móvil.
+
+## Novedades 1.13.0
+
+- Muestra las sesiones abiertas de otros usuarios, agrupadas por cuenta y dispositivo.
+- Permite cerrar una sesión concreta sin afectar las demás, además de conservar el cierre masivo por cuenta.
+- Protege la sesión actual del administrador contra cierres accidentales.
+- Usa identificadores HMAC en los formularios para no exponer cookies, tokens ni verificadores almacenados.
+- Adapta las tablas de sesiones a tarjetas legibles en pantallas móviles.
+
+## Novedades 1.12.5
+
+- Corrige la normalización de rutas en instalaciones de WordPress dentro de subdirectorios y los puertos HTTP(S) predeterminados.
+- Refuerza la validación de redirecciones, descarta reglas guardadas corruptas, duplicadas o cíclicas y permite respuestas externas válidas para accesos bloqueados.
+- Corrige la anonimización de IPv6, la etiqueta de orígenes 404 y la conservación de valores seguros al importar respaldos antiguos.
+- Valida extensión, tamaño, estado y origen de los archivos JSON importados.
+- Mantiene visible el mensaje de espera del limitador, añade compatibilidad de copia sin Clipboard API y respeta todos los campos editables.
+- Elimina correctamente los datos por sitio en WordPress Multisite y amplía las pruebas automáticas y responsive.
+
+## Novedades 1.12.4
+
+- Rediseña Diagnóstico con filas uniformes de ancho completo y estados alineados.
+- Separa sus estilos de los accesos interactivos del Resumen para evitar proporciones incorrectas.
+- Normaliza tarjetas y cabeceras en pantallas pequeñas para mejorar la consistencia del panel completo.
+
+## Novedades 1.12.3
+
+- Retira la cabecera promocional superior del panel para aprovechar mejor el espacio disponible.
+- El contenido comienza directamente con la navegación y la sección seleccionada.
+
+## Novedades 1.12.2
+
+- Convierte los 12 controles del resumen en accesos directos a su sección de configuración.
+- Añade navegación por teclado, foco visible y desplazamiento adaptado a las preferencias de movimiento del navegador.
+
+## Novedades 1.12.1
+
+- Mejora el contraste del botón «Copiar URL» en sus estados normal, foco, hover y confirmación.
+- Renombra la sección técnica como «Protección del sitio» para utilizar un lenguaje más claro.
+
+## Novedades 1.12.0
+
+- Nuevo monitor de errores 404 agrupado por ruta.
+- Contadores, primera y última detección, origen sin parámetros y dispositivo general.
+- Creación de redirecciones con la URL 404 precargada.
+- Exclusión de bots conocidos, rutas críticas y solicitudes técnicas.
+- Retención configurable entre 7 y 90 días y límite de 100, 250 o 500 URLs.
+- Eliminación individual y vaciado seguro del historial.
+- El monitor no guarda direcciones IP ni parámetros de consulta.
+- Nueva identidad visual basada en azul `#223C6A` y naranja `#EF9618`.
+- Rediseño del gestor de redirecciones para eliminar la antigua paleta verde.
+
+## Novedades 1.11.0
+
+- Nueva sección lateral «Sesiones» con los dispositivos activos de la cuenta actual.
+- Vista administrativa de cuentas con sesiones y revocación segura por usuario.
+- Acción para cerrar las demás sesiones sin expulsar al administrador actual.
+- Política opcional de una sola sesión activa por cuenta.
+- Cierre por inactividad configurable entre 15 minutos y 24 horas.
+- Alertas opcionales por dispositivo nuevo usando IP y navegador de los tokens nativos de WordPress.
+- Alcance configurable para aplicar las políticas solo a administradores o a todos los usuarios.
+- Nuevos eventos de sesiones integrados con Audit Log.
+
+## Novedades 1.10.0
+
+- Gestor de redirecciones desde una ruta específica del sitio hacia una URL específica.
+- Alta, edición, activación, desactivación y eliminación de reglas.
+- Códigos HTTP 301, 302, 307 y 308.
+- Conservación opcional de parámetros de consulta y contador de usos.
+- Protección contra duplicados, bucles y rutas críticas de WordPress.
+- Integración con exportación, importación, restablecimiento y desinstalación.
+
+## Novedades 1.9.0
+
+- Nueva navegación lateral organizada en Resumen, Acceso, Protección, Supervisión y Herramientas.
+- Barra lateral fija en escritorio y menú «Secciones» desplegable en pantallas pequeñas.
+- Sección activa reflejada en la URL y recordada durante la sesión.
+- Estados accesibles mediante `aria-current` y `aria-expanded`.
+- Versión visible al pie del menú.
+- Corrección del guardado de la política de conservación de datos al desinstalar.
+
+## Novedades 1.8.0
+
+- Modo de emergencia con `SOLUTIONTECH_ACCESS_RECOVERY`.
+- Exportar e importar configuración en JSON.
+- Restablecimiento seguro.
+- Exclusiones de IP para rate limiting.
+- Auditoría de cambios de configuración.
+- Conservación opcional de datos al desinstalar.
+- Nueva sección de herramientas y recuperación.
+
+## Novedades 1.7.0
+
+- Acceso directo desde el menú lateral de WordPress.
+- Icono de candado con `dashicons-lock`.
+- Menú visible solo para usuarios con `manage_options`.
+- Redirecciones y enlace de ajustes adaptados al nuevo panel principal.
+
+## Novedades 1.6.0
+
+- Excepciones para el bloqueo de creación de usuarios.
+- Permitir creación manual por administradores.
+- Permitir registro de clientes de WooCommerce.
+- Selección de roles permitidos para nuevas cuentas.
+- Validación de roles contra los roles registrados en WordPress.
+
+## Novedades 1.5.0
+
+- Nueva opción para bloquear la creación de usuarios.
+- Bloquea registro público, creación desde el administrador y REST API.
+- Añade compatibilidad con Multisite.
+- No afecta a los usuarios existentes.
+
+## Novedades 1.4.2
+
+- Tres estados de autoactualización por plugin:
+  - Usar configuración de WordPress.
+  - Forzar autoactualización.
+  - Forzar desactivada.
+- Acciones masivas para aplicar una política a todos.
+- Compatibilidad con la selección de plugins guardada en 1.4.1.
+
+## Novedades 1.4.1
+
+- Selector individual de plugins para autoactualizaciones.
+- Botones “Seleccionar todos” y “Ninguno”.
+- Validación de los plugins seleccionados contra la lista instalada.
+- El selector no altera la configuración nativa de WordPress cuando está desactivado.
+
+## Novedades 1.4.0
+
+- Controles opcionales para actualizaciones automáticas de WordPress y plugins.
+- Diagnóstico de compatibilidad para Multisite, subdirectorios, proxy/CDN, WooCommerce y Recovery Mode.
