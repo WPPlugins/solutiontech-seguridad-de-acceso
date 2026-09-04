@@ -255,6 +255,27 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  document.querySelectorAll('[data-st-copy-key]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var keyText = button.getAttribute('data-st-copy-key');
+      if (!keyText) {
+        return;
+      }
+      var original = button.getAttribute('data-st-copy-label') || button.textContent;
+      button.setAttribute('data-st-copy-label', original);
+      copyText(keyText).then(function (copied) {
+        button.textContent = copied ? '¡Copiada!' : 'Error';
+        button.classList.toggle('st-copied', copied);
+        button.classList.toggle('st-copy-error', !copied);
+        window.setTimeout(function () {
+          button.textContent = original;
+          button.classList.remove('st-copied');
+          button.classList.remove('st-copy-error');
+        }, 2500);
+      });
+    });
+  });
+
   var redirectSearch = document.querySelector('[data-st-redirect-search]');
   if (redirectSearch) {
     redirectSearch.addEventListener('input', function () {

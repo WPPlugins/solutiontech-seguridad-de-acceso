@@ -4,11 +4,19 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
-## Versión 1.40.0
+## Versión 1.50.0
 
-Escáner de vulnerabilidades conocidas (CVE) para WordPress Core, plugins y temas instalados contra bases de datos públicas especializadas (WPVulnerability Intelligence), nuevo panel y acceso en menú lateral "Escáner CVE", alertas proactivas en WP-Cron por Email/Webhooks e integración del 6º chequeo oficial en "Salud del Sitio" de WordPress.
+Modo Agencia y Red Global de Inteligencia de Amenazas (Threat Network) con arquitectura distribuida Hub/Nodo, generador de claves API seguras, sincronización de listas negras y listas blancas de IPs en tiempo real, jerarquía estricta anti-autobloqueo y telemetría de ataques.
 
-El plugin no modifica archivos del núcleo ni `.htaccess` y no envía telemetría a Solutiontech. Las alertas por correo y webhooks son opcionales y se entregan directamente a tus canales.
+El plugin no modifica archivos del núcleo ni `.htaccess`. La red de agencia y telemetría son 100% opt-in (desactivadas por defecto).
+
+## Novedades 1.50.0
+
+- **Red Global de Inteligencia de Amenazas (Threat Network)**: Conexión distribuida y opcional para sincronizar en tiempo real listas negras y listas blancas de IPs de ciberseguridad directamente con el servidor central de Solutiontech.
+- **Soporte de Rol Dual (Modo Nodo vs Modo Hub Central)**: Capacidad para funcionar como un nodo cliente que recibe directivas de protección o como un servidor central Hub para agencias digitales que gestionan y protegen múltiples sitios de clientes.
+- **Generador Criptográfico de Claves API**: Consola integrada en modo Hub para emitir, copiar en un clic, revocar y administrar claves seguras (`st_net_...`) para sitios clientes autorizados.
+- **Jerarquía Estricta Anti-Autobloqueo**: Prioridad absoluta (#1) de la Lista Blanca Local del cliente, la cual invalida cualquier bloqueo global y previene bloqueos no deseados de los administradores.
+- **Stream de Telemetría de Amenazas en Vivo**: Panel en tiempo real en el Hub para visualizar ataques interceptados por los clientes con acción rápida de bloqueo en toda la red con 1 clic.
 
 ## Novedades 1.40.0
 

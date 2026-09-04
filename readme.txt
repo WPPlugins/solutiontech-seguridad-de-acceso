@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.40.0
+Stable tag: 1.50.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,7 @@ Seguridad de acceso por Solutiontech protects WordPress access and reduces unnec
 
 Main features:
 
+* Agency Threat Network & Central Hub Mode: Connect to Solutiontech distributed threat intelligence network or operate as a central agency hub to synchronize IP blacklists and whitelists across client websites.
 * 2FA Emergency Backup Recovery Codes: Generates secure single-use recovery code sets in user profiles to prevent lockouts.
 * Cloudflare Turnstile Anti-Bot Protection: Frictionless, privacy-first bot detection challenge across login, registration, and lost password forms.
 * Malware Upload Shield (PHP File Scanner): Automatically scans /wp-content/uploads/ for suspicious executable PHP scripts and backdoors.
@@ -64,6 +65,30 @@ Main features:
 The plugin does not modify WordPress files. After deactivation, WordPress uses its standard login routes again.
 
 Developer website: https://solutiontech.cl/
+
+== External Service and Privacy ==
+
+This plugin can optionally connect to the following external services:
+
+1. Solutiontech Threat Intelligence Network (https://solutiontech.cl/)
+* Purpose: Synchronizes distributed IP blacklists and whitelists to protect WordPress installations against emerging cyber threats and brute-force campaigns.
+* Data sent: Site URL, WordPress core version, and plugin version upon manual or scheduled sync. If anonymous threat reporting is enabled, the IP address and reason for blocked attacks intercepted by the local Micro-WAF are sent.
+* Service provider: Solutiontech (https://solutiontech.cl)
+* Privacy Policy: https://solutiontech.cl/politica-de-privacidad/
+* Terms of Service: https://solutiontech.cl/terminos-y-condiciones/
+* Note: This service is 100% OPT-IN and completely disabled by default until explicitly enabled by an administrator with a valid API key.
+
+2. WordPress.org Core API (https://api.wordpress.org/)
+* Purpose: Verifies the integrity of WordPress core files by comparing local file hashes against official checksums.
+* Data sent: WordPress version and locale.
+* Service provider: WordPress Foundation
+* Privacy Policy: https://wordpress.org/about/privacy/
+
+3. WPVulnerability API (https://www.wpvulnerability.net/)
+* Purpose: Scans installed plugins, themes, and WordPress core against public vulnerability databases (CVEs).
+* Data sent: Slugs and installed version numbers of plugins/themes (no personal or proprietary data).
+* Service provider: WPVulnerability
+* Privacy Policy: https://www.wpvulnerability.net/privacy/
 
 == Installation ==
 
@@ -153,6 +178,14 @@ The plugin does not send telemetry to Solutiontech. Optional security modules st
 4. Interactive Live Forensic Audit Log with instant search, category filtering, and CSV export.
 
 == Changelog ==
+
+= 1.50.0 =
+* Modo Agencia y Red Global de Inteligencia de Amenazas (Threat Network): Conexión distribuida opcional para sincronizar listas negras y blancas de IPs en tiempo real con el servidor central de Solutiontech.
+* Soporte de Rol Dual (Modo Nodo Cliente vs Modo Servidor Central Hub): Permite operar como sitio cliente receptor de directivas de seguridad o como servidor central Hub para agencias de desarrollo y mantenimiento web.
+* Generador Criptográfico de Claves API de Clientes: Consola de administración en modo Hub para emitir, copiar con 1 clic, revocar y eliminar credenciales API seguras (`st_net_...`) para sitios clientes conectados.
+* Jerarquía Estricta Anti-Autobloqueo: La lista blanca local del cliente mantiene prioridad absoluta (#1) sobre cualquier regla de red global para evitar autobloqueos accidentales, con banner de advertencia prominente en la interfaz.
+* Endpoint REST API Seguro de Threat Feed y Telemetría: Endpoints autenticados vía `X-ST-Agency-Key` para entrega instantánea de feeds de ciberdefensa y stream de telemetría de ataques en vivo.
+* Cumplimiento Total de Directrices WordPress.org: Módulo 100% opt-in desactivado por defecto y sección formal de declaración de servicios externos en readme.txt.
 
 = 1.40.0 =
 * Escáner de Vulnerabilidades Conocidas (CVE): Audita el núcleo de WordPress, plugins y temas instalados contra la base de datos pública global de CVEs (WPVulnerability Intelligence) con soporte para evaluación de versiones afectadas, CVSS y enlaces oficiales.
