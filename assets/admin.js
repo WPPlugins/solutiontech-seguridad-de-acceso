@@ -60,8 +60,58 @@ document.addEventListener('DOMContentLoaded', function () {
     closeMobileNavigation();
   }
 
-  var hashSection = window.location.hash.replace(/^#/, '');
+  function scrollToAndHighlight(targetElement) {
+    if (!targetElement) {
+      return;
+    }
+
+    window.requestAnimationFrame(function () {
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var adminBar = document.getElementById('wpadminbar');
+      var adminBarHeight = adminBar ? adminBar.offsetHeight : 32;
+      var elementRect = targetElement.getBoundingClientRect();
+      var absoluteElementTop = elementRect.top + window.pageYOffset;
+      var scrollToPosition = Math.max(0, absoluteElementTop - adminBarHeight - 16);
+
+      window.scrollTo({
+        top: scrollToPosition,
+        behavior: reduceMotion ? 'auto' : 'smooth'
+      });
+
+      targetElement.classList.remove('st-target-highlight');
+      void targetElement.offsetWidth;
+      targetElement.classList.add('st-target-highlight');
+      window.setTimeout(function () {
+        targetElement.classList.remove('st-target-highlight');
+      }, 2400);
+
+      var heading = targetElement.querySelector('h2, h3') || targetElement;
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        try {
+          heading.focus({ preventScroll: true });
+        } catch (error) {
+          heading.focus();
+        }
+      }
+    });
+  }
+
+  var rawHash = window.location.hash.replace(/^#/, '');
+  var hashSection = rawHash;
+  var initialTarget = null;
   var storedSection = '';
+
+  if (!isValidSection(hashSection) && rawHash) {
+    var elemByHash = document.getElementById(rawHash);
+    if (elemByHash) {
+      var panelParent = elemByHash.closest('[data-st-panel]');
+      if (panelParent && isValidSection(panelParent.getAttribute('data-st-panel'))) {
+        hashSection = panelParent.getAttribute('data-st-panel');
+        initialTarget = elemByHash;
+      }
+    }
+  }
 
   try {
     storedSection = window.sessionStorage.getItem(storageKey) || '';
@@ -70,6 +120,9 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   showSection(isValidSection(hashSection) ? hashSection : storedSection, false);
+  if (initialTarget) {
+    scrollToAndHighlight(initialTarget);
+  }
 
   navButtons.forEach(function (button) {
     button.addEventListener('click', function () {
@@ -80,37 +133,53 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('[data-st-status-link]').forEach(function (button) {
     button.addEventListener('click', function () {
       var section = button.getAttribute('data-st-status-link');
+      var targetSelector = button.getAttribute('data-st-target');
       if (!isValidSection(section)) {
         return;
       }
 
       showSection(section, true);
-      var targetPanel = panels.find(function (panel) {
-        return panel.getAttribute('data-st-panel') === section;
-      });
 
-      if (targetPanel) {
-        window.requestAnimationFrame(function () {
-          var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          targetPanel.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-          var heading = targetPanel.querySelector('h2, h3');
-          if (heading) {
-            heading.setAttribute('tabindex', '-1');
-            try {
-              heading.focus({ preventScroll: true });
-            } catch (error) {
-              heading.focus();
-            }
-          }
+      var targetElement = null;
+      if (targetSelector) {
+        try {
+          targetElement = document.querySelector(targetSelector);
+        } catch (e) {
+          targetElement = null;
+        }
+      }
+
+      if (!targetElement) {
+        targetElement = panels.find(function (panel) {
+          return panel.getAttribute('data-st-panel') === section && !panel.hidden;
         });
       }
+
+      scrollToAndHighlight(targetElement);
     });
   });
 
   window.addEventListener('hashchange', function () {
-    var section = window.location.hash.replace(/^#/, '');
+    var raw = window.location.hash.replace(/^#/, '');
+    var section = raw;
+    var targetElem = null;
+
+    if (!isValidSection(section) && raw) {
+      var el = document.getElementById(raw);
+      if (el) {
+        var p = el.closest('[data-st-panel]');
+        if (p && isValidSection(p.getAttribute('data-st-panel'))) {
+          section = p.getAttribute('data-st-panel');
+          targetElem = el;
+        }
+      }
+    }
+
     if (isValidSection(section)) {
       showSection(section, false);
+      if (targetElem) {
+        scrollToAndHighlight(targetElem);
+      }
     }
   });
 
@@ -268,5 +337,20 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     threatSearchInput.addEventListener('input', filterThreats);
     threatFilterSelect.addEventListener('change', filterThreats);
+  }
+
+  // Dynamic switcher for Webhook platforms (Telegram vs Webhook URL)
+  var webhookPlatform = document.getElementById('st-webhook-platform');
+  var telegramGroup = document.getElementById('st-telegram-fields-group');
+  var webhookUrlGroup = document.getElementById('st-webhook-url-group');
+
+  if (webhookPlatform && telegramGroup && webhookUrlGroup) {
+    function updateWebhookPlatformUI() {
+      var isTelegram = webhookPlatform.value === 'telegram';
+      telegramGroup.style.display = isTelegram ? 'grid' : 'none';
+      webhookUrlGroup.style.display = isTelegram ? 'none' : 'block';
+    }
+    webhookPlatform.addEventListener('change', updateWebhookPlatformUI);
+    updateWebhookPlatformUI();
   }
 });

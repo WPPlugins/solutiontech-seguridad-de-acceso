@@ -757,4 +757,142 @@
   transition: width .4s ease;
 }
 
+@keyframes stCardPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(240, 106, 0, 0.45);
+    border-color: #f06a00;
+  }
+  35% {
+    box-shadow: 0 0 0 8px rgba(240, 106, 0, 0.2);
+    border-color: #f06a00;
+  }
+  70% {
+    box-shadow: 0 0 0 4px rgba(240, 106, 0, 0.1);
+    border-color: #f06a00;
+  }
+  100% {
+    box-shadow: 0 4px 18px rgba(34, 60, 106, 0.04);
+    border-color: #dcdcde;
+  }
+}
+
+.st-target-highlight {
+  animation: stCardPulse 2.2s cubic-bezier(0.25, 1, 0.5, 1);
+  scroll-margin-top: 50px;
+}
+
+/* ==========================================================================
+   Perfiles de Configuración Rápida en 1 Clic (Presets)
+   ========================================================================== */
+
+.st-presets-card {
+  margin-bottom: 24px;
+}
+
+.st-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.st-preset-box {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  position: relative;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.st-preset-box:hover {
+  border-color: #cbd5e1;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(34, 60, 106, 0.08);
+}
+
+.st-preset-box.is-featured {
+  border: 2px solid #ef9618;
+  background: linear-gradient(180deg, #fffcf7 0%, #ffffff 100%);
+  box-shadow: 0 4px 14px rgba(239, 150, 24, 0.12);
+}
+
+.st-preset-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.st-preset-top .dashicons {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+  color: #223c6a;
+}
+
+.st-preset-box.is-featured .st-preset-top .dashicons {
+  color: #ef9618;
+}
+
+.st-preset-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.st-preset-badge.is-recommended {
+  background: #fef3c7;
+  color: #92400e;
+  font-weight: 700;
+}
+
+.st-preset-box h3 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.st-preset-box p {
+  margin: 0 0 18px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #64748b;
+  flex-grow: 1;
+}
+
+.st-preset-box form {
+  margin: 0;
+  margin-top: auto;
+}
+
+.st-preset-apply-btn {
+  width: 100%;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  height: 38px !important;
+}
+
+.st-preset-box.is-featured .st-preset-apply-btn {
+  background: #ef9618 !important;
+  border-color: #d97706 !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+
+.st-preset-box.is-featured .st-preset-apply-btn:hover {
+  background: #d97706 !important;
+}
 

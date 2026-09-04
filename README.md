@@ -4,11 +4,17 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
-## Versión 1.24.0
+## Versión 1.30.0
 
-Centro de Monitoreo e Inteligencia de Amenazas con panel analítico dedicado, métricas KPI en tiempo real, distribución porcentual de vectores de agresión, Top 5 IPs hostiles reincidentes con bloqueo a un clic, registro forense exclusivo con exportación CSV, lista negra automática inmediata ante ataques críticos (SQLi, LFI/RCE, escáneres maliciosos) y gestor centralizado de actualizaciones automáticas de seguridad de WordPress (Core, plugins y temas).
+Perfiles de configuración rápida en 1 clic (Presets para blogs, webs recomendadas, WooCommerce y blindaje total), alertas instantáneas en tiempo real por Webhooks (Discord, Slack, Telegram y JSON genérico con botón de prueba interactivo) e integración nativa y certificada con la herramienta "Salud del Sitio" (WP_Site_Health API) de WordPress con 5 chequeos oficiales.
 
-El plugin no modifica archivos del núcleo ni `.htaccess` y no envía telemetría a Solutiontech. Las alertas por correo son opcionales y se entregan mediante la configuración de correo del propio WordPress.
+El plugin no modifica archivos del núcleo ni `.htaccess` y no envía telemetría a Solutiontech. Las alertas por correo y webhooks son opcionales y se entregan directamente a tus canales.
+
+## Novedades 1.30.0
+
+- **Perfiles de Configuración en 1 Clic (Presets)**: Configuración instantánea en el panel de Resumen con 4 perfiles preoptimizados: *Básico*, *Recomendado (⭐)*, *Tienda / WooCommerce* y *Blindaje Total*. Aplica directivas recomendadas sin sobrescribir secretos, claves API ni emails configurados.
+- **Webhooks de Notificación Instantánea**: Envío de alertas de seguridad críticas en tiempo real a Discord (rich embeds), Slack (bloques con markdown), Telegram (Bot API) y Webhooks Genéricos REST JSON. Despacho asíncrono y no bloqueante con botón de prueba integrado.
+- **Integración con Salud del Sitio (`WP_Site_Health`)**: 5 chequeos oficiales de seguridad en `Herramientas > Salud del sitio` para certificar el Micro-WAF, 2FA en administradores, integridad criptográfica del núcleo CMS, blindaje de la carpeta `/uploads/` y protección de la ruta `wp-login.php`.
 
 ## Novedades 1.24.0
 

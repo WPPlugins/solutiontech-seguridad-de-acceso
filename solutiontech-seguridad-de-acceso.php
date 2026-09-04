@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Protects WordPress access with a custom login URL, rate limiting, session controls, redirects, auditing, and optional content protection.
- * Version:           1.24.0
+ * Version:           1.30.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -27,7 +27,7 @@ require_once __DIR__ . '/includes/class-diagnostics.php';
 require_once __DIR__ . '/includes/class-qr-code.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                = '1.24.0';
+	const VERSION                = '1.30.0';
 	const OPTION_SLUG            = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS        = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS            = 'solutiontech_seguridad_acceso_logs';
@@ -64,6 +64,9 @@ final class Solutiontech_Seguridad_Acceso {
 
 		// Widget de escritorio de WordPress.
 		add_action( 'wp_dashboard_setup', array( $this, 'register_dashboard_widget' ) );
+
+		// Integración nativa con Salud del Sitio de WordPress (Site Health API).
+		add_filter( 'site_status_tests', array( $this, 'register_site_health_tests' ) );
 
 		// Cabeceras de seguridad HTTP.
 		add_action( 'send_headers', array( $this, 'send_security_headers' ) );
@@ -192,6 +195,8 @@ final class Solutiontech_Seguridad_Acceso {
 			add_action( 'admin_post_solutiontech_seguridad_acceso_check_core_integrity', array( $this, 'handle_check_core_integrity' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_quick_blacklist', array( $this, 'handle_quick_blacklist_ip' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_export_threats_csv', array( $this, 'handle_export_threats_csv' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_apply_preset', array( $this, 'handle_apply_preset' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_test_webhook', array( $this, 'handle_test_webhook' ) );
 			add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( $this, 'plugin_action_links' ) );
 		}
 	}
@@ -306,6 +311,11 @@ final class Solutiontech_Seguridad_Acceso {
 			'email_alert_brute_force'   => 1,
 			'email_alert_waf'           => 1,
 			'email_alert_core_compromise' => 1,
+			'webhook_alerts'            => 0,
+			'webhook_platform'          => 'discord',
+			'webhook_url'               => '',
+			'telegram_bot_token'        => '',
+			'telegram_chat_id'          => '',
 			'protect_images'        => 0,
 			'protect_text'          => 0,
 			'block_context_menu'    => 0,
@@ -777,7 +787,7 @@ final class Solutiontech_Seguridad_Acceso {
 						'anonymous'
 					);
 				}
-				if ( ! empty( $settings['email_alerts'] ) && ! empty( $settings['email_alert_waf'] ) ) {
+				if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
 					$this->send_security_alert_email(
 						'waf_blocked',
 						__( 'Alerta de Seguridad: Escáner malicioso bloqueado por el Firewall (WAF)', 'solutiontech-seguridad-de-acceso' ),
@@ -839,7 +849,7 @@ final class Solutiontech_Seguridad_Acceso {
 						'anonymous'
 					);
 				}
-				if ( ! empty( $settings['email_alerts'] ) && ! empty( $settings['email_alert_waf'] ) ) {
+				if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
 					$this->send_security_alert_email(
 						'waf_blocked',
 						__( 'Alerta Crítica: Intento de Inyección SQL (SQLi) bloqueado por el WAF', 'solutiontech-seguridad-de-acceso' ),
@@ -853,7 +863,8 @@ final class Solutiontech_Seguridad_Acceso {
 							esc_html__( 'Fecha / Hora', 'solutiontech-seguridad-de-acceso' ),
 							esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
 						),
-						$ip . '_sqli'
+						$ip . '_sqli',
+						'CRITICA'
 					);
 				}
 				$this->maybe_auto_blacklist_ip( $ip, __( 'Intento de Inyección SQL a la base de datos (SQLi)', 'solutiontech-seguridad-de-acceso' ) );
@@ -875,7 +886,7 @@ final class Solutiontech_Seguridad_Acceso {
 						'anonymous'
 					);
 				}
-				if ( ! empty( $settings['email_alerts'] ) && ! empty( $settings['email_alert_waf'] ) ) {
+				if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
 					$this->send_security_alert_email(
 						'waf_blocked',
 						__( 'Alerta de Seguridad: Intento de Cross-Site Scripting (XSS) bloqueado por el WAF', 'solutiontech-seguridad-de-acceso' ),
@@ -889,7 +900,8 @@ final class Solutiontech_Seguridad_Acceso {
 							esc_html__( 'Fecha / Hora', 'solutiontech-seguridad-de-acceso' ),
 							esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
 						),
-						$ip . '_xss'
+						$ip . '_xss',
+						'ALTA'
 					);
 				}
 				wp_die(
@@ -910,7 +922,7 @@ final class Solutiontech_Seguridad_Acceso {
 						'anonymous'
 					);
 				}
-				if ( ! empty( $settings['email_alerts'] ) && ! empty( $settings['email_alert_waf'] ) ) {
+				if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
 					$this->send_security_alert_email(
 						'waf_blocked',
 						__( 'Alerta Crítica: Intento de LFI / RCE bloqueado por el WAF', 'solutiontech-seguridad-de-acceso' ),
@@ -924,7 +936,8 @@ final class Solutiontech_Seguridad_Acceso {
 							esc_html__( 'Fecha / Hora', 'solutiontech-seguridad-de-acceso' ),
 							esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
 						),
-						$ip . '_lfi'
+						$ip . '_lfi',
+						'CRITICA'
 					);
 				}
 				$this->maybe_auto_blacklist_ip( $ip, __( 'Intento de inclusión de archivos / ejecución remota de comandos (LFI/RCE)', 'solutiontech-seguridad-de-acceso' ) );
@@ -1879,42 +1892,199 @@ final class Solutiontech_Seguridad_Acceso {
 	}
 
 	/* =========================================================================
-	   Alertas de Seguridad por Correo (Email Notifications)
+	   Alertas de Seguridad (Correo y Webhooks Instantáneos)
 	   ========================================================================= */
 
-	public function send_security_alert_email( $alert_type, $subject, $body, $throttle_key = '' ) {
+	public function send_security_alert_email( $alert_type, $subject, $body, $throttle_key = '', $severity = 'ALTA' ) {
 		$settings = $this->get_settings();
-		if ( empty( $settings['email_alerts'] ) ) {
-			return false;
-		}
-		$to = ! empty( $settings['alert_email'] ) ? sanitize_email( $settings['alert_email'] ) : get_option( 'admin_email' );
-		if ( ! is_email( $to ) ) {
+		if ( empty( $settings['email_alerts'] ) && empty( $settings['webhook_alerts'] ) ) {
 			return false;
 		}
 
 		if ( '' !== $throttle_key ) {
 			$transient_key = 'solutiontech_seguridad_acceso_alert_' . md5( $alert_type . '_' . $throttle_key );
 			if ( get_transient( $transient_key ) ) {
-				return false; // Anti-flood active
+				return false; // Anti-flood activo
 			}
 			set_transient( $transient_key, 1, HOUR_IN_SECONDS );
 		}
 
-		$site_name    = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-		$full_subject = sprintf( '[%s] %s', $site_name, $subject );
+		$sent_email   = false;
+		$sent_webhook = false;
 
-		$headers   = array( 'Content-Type: text/html; charset=UTF-8' );
-		$html_body = '<div style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">';
-		$html_body .= '<div style="border-bottom: 2px solid #ef9618; padding-bottom: 14px; margin-bottom: 18px;">';
-		$html_body .= '<h2 style="margin: 0; color: #223c6a; font-size: 20px;">🛡️ ' . esc_html( $subject ) . '</h2>';
-		$html_body .= '<p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">' . esc_html( $site_name ) . ' — ' . esc_html( home_url() ) . '</p>';
-		$html_body .= '</div>';
-		$html_body .= '<div style="color: #334155; font-size: 14px; line-height: 1.6;">' . wp_kses_post( $body ) . '</div>';
-		$html_body .= '<div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid #f1f5f9; color: #94a3b8; font-size: 11px;">';
-		$html_body .= esc_html__( 'Generado automáticamente por el plugin Seguridad de Acceso por Solutiontech.', 'solutiontech-seguridad-de-acceso' );
-		$html_body .= '</div></div>';
+		// 1. Despacho por Webhook (Discord, Slack, Telegram, Genérico)
+		if ( ! empty( $settings['webhook_alerts'] ) ) {
+			$this->send_security_alert_webhook( $alert_type, $subject, $body, $severity, false );
+			$sent_webhook = true;
+		}
 
-		return wp_mail( $to, $full_subject, $html_body, $headers );
+		// 2. Despacho por Correo Electrónico
+		if ( ! empty( $settings['email_alerts'] ) ) {
+			$to = ! empty( $settings['alert_email'] ) ? sanitize_email( $settings['alert_email'] ) : get_option( 'admin_email' );
+			if ( is_email( $to ) ) {
+				$site_name    = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+				$full_subject = sprintf( '[%s] %s', $site_name, $subject );
+
+				$headers   = array( 'Content-Type: text/html; charset=UTF-8' );
+				$html_body = '<div style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">';
+				$html_body .= '<div style="border-bottom: 2px solid #ef9618; padding-bottom: 14px; margin-bottom: 18px;">';
+				$html_body .= '<h2 style="margin: 0; color: #223c6a; font-size: 20px;">🛡️ ' . esc_html( $subject ) . '</h2>';
+				$html_body .= '<p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">' . esc_html( $site_name ) . ' — ' . esc_html( home_url() ) . '</p>';
+				$html_body .= '</div>';
+				$html_body .= '<div style="color: #334155; font-size: 14px; line-height: 1.6;">' . wp_kses_post( $body ) . '</div>';
+				$html_body .= '<div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid #f1f5f9; color: #94a3b8; font-size: 11px;">';
+				$html_body .= esc_html__( 'Generado automáticamente por el plugin Seguridad de Acceso por Solutiontech.', 'solutiontech-seguridad-de-acceso' );
+				$html_body .= '</div></div>';
+
+				$sent_email = wp_mail( $to, $full_subject, $html_body, $headers );
+			}
+		}
+
+		return $sent_email || $sent_webhook;
+	}
+
+	public function send_security_alert_webhook( $alert_type, $subject, $body, $severity = 'ALTA', $blocking = false ) {
+		$settings = $this->get_settings();
+		if ( 'test' !== $alert_type && empty( $settings['webhook_alerts'] ) ) {
+			return false;
+		}
+
+		$platform    = ! empty( $settings['webhook_platform'] ) ? $settings['webhook_platform'] : 'discord';
+		$webhook_url = ! empty( $settings['webhook_url'] ) ? $settings['webhook_url'] : '';
+		$bot_token   = ! empty( $settings['telegram_bot_token'] ) ? $settings['telegram_bot_token'] : '';
+		$chat_id     = ! empty( $settings['telegram_chat_id'] ) ? $settings['telegram_chat_id'] : '';
+
+		if ( 'telegram' === $platform ) {
+			if ( empty( $bot_token ) || empty( $chat_id ) ) {
+				return false;
+			}
+			$endpoint = 'https://api.telegram.org/bot' . rawurlencode( $bot_token ) . '/sendMessage';
+		} else {
+			if ( empty( $webhook_url ) || ! filter_var( $webhook_url, FILTER_VALIDATE_URL ) ) {
+				return false;
+			}
+			$endpoint = $webhook_url;
+		}
+
+		// Convertir el cuerpo HTML en texto plano limpio con formato
+		$clean_body = str_replace( array( '<br>', '<br/>', '<br />', '</li>', '</p>' ), "\n", $body );
+		$clean_body = str_replace( array( '<strong>', '</strong>', '<b>', '</b>' ), '*', $clean_body );
+		$clean_body = wp_strip_all_tags( $clean_body );
+		$clean_body = html_entity_decode( $clean_body, ENT_QUOTES, 'UTF-8' );
+		$clean_body = preg_replace( "/\n{3,}/", "\n\n", trim( $clean_body ) );
+
+		$site_name = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+
+		switch ( $platform ) {
+			case 'discord':
+				$color = 15548997; // Rojo (#ed4245) para alertas críticas
+				if ( 'INFO' === $severity || 'test' === $alert_type ) {
+					$color = 3447003; // Azul (#3498db) para pruebas o informativas
+				} elseif ( 'MEDIA' === $severity ) {
+					$color = 15701528; // Naranja (#ef9618)
+				}
+				$payload = array(
+					'username'   => 'Solutiontech Security',
+					'avatar_url' => 'https://s.w.org/favicon.ico',
+					'embeds'     => array(
+						array(
+							'title'       => '🛡️ ' . $subject,
+							'description' => substr( $clean_body, 0, 2048 ),
+							'color'       => $color,
+							'fields'      => array(
+								array(
+									'name'   => 'Sitio web',
+									'value'  => $site_name . ' (' . home_url() . ')',
+									'inline' => false,
+								),
+								array(
+									'name'   => 'Severidad',
+									'value'  => $severity,
+									'inline' => true,
+								),
+								array(
+									'name'   => 'Evento',
+									'value'  => $alert_type,
+									'inline' => true,
+								),
+							),
+							'footer'      => array(
+								'text' => 'Seguridad de Acceso por Solutiontech',
+							),
+							'timestamp'   => gmdate( 'c' ),
+						),
+					),
+				);
+				break;
+
+			case 'slack':
+				$payload = array(
+					'text'   => sprintf( "🛡️ *%s*\n*Sitio:* <%s|%s> | *Severidad:* `%s`\n\n%s", $subject, esc_url( home_url() ), esc_html( $site_name ), esc_html( $severity ), $clean_body ),
+					'blocks' => array(
+						array(
+							'type' => 'header',
+							'text' => array(
+								'type'  => 'plain_text',
+								'text'  => '🛡️ ' . substr( $subject, 0, 150 ),
+								'emoji' => true,
+							),
+						),
+						array(
+							'type' => 'section',
+							'text' => array(
+								'type' => 'mrkdwn',
+								'text' => sprintf( "*Sitio:* <%s|%s>  •  *Severidad:* `%s`\n\n%s", esc_url( home_url() ), esc_html( $site_name ), esc_html( $severity ), substr( $clean_body, 0, 2900 ) ),
+							),
+						),
+					),
+				);
+				break;
+
+			case 'telegram':
+				$telegram_text = sprintf(
+					"🛡️ *%s*\n🌐 *%s* (`%s`)\n⚠️ Severidad: *%s*\n\n%s",
+					$this->escape_telegram_markdown( $subject ),
+					$this->escape_telegram_markdown( $site_name ),
+					home_url(),
+					$severity,
+					$this->escape_telegram_markdown( substr( $clean_body, 0, 3500 ) )
+				);
+				$payload = array(
+					'chat_id'                  => $chat_id,
+					'text'                     => $telegram_text,
+					'parse_mode'               => 'Markdown',
+					'disable_web_page_preview' => true,
+				);
+				break;
+
+			case 'generic':
+			default:
+				$payload = array(
+					'event'     => $alert_type,
+					'severity'  => $severity,
+					'subject'   => $subject,
+					'message'   => $clean_body,
+					'site_name' => $site_name,
+					'site_url'  => home_url(),
+					'timestamp' => gmdate( 'c' ),
+				);
+				break;
+		}
+
+		$args = array(
+			'body'        => wp_json_encode( $payload ),
+			'headers'     => array( 'Content-Type' => 'application/json' ),
+			'timeout'     => $blocking ? 10 : 5,
+			'blocking'    => $blocking,
+			'sslverify'   => true,
+			'data_format' => 'body',
+		);
+
+		return wp_remote_post( $endpoint, $args );
+	}
+
+	private function escape_telegram_markdown( $text ) {
+		return str_replace( array( '_', '[', ']', '(', ')' ), array( '\_', '\[', '\]', '\(', '\)' ), $text );
 	}
 
 	/* =========================================================================
@@ -2921,7 +3091,7 @@ final class Solutiontech_Seguridad_Acceso {
 	}
 
 	private function send_lockout_email( $username, $settings, $duration_minutes = 0, $tier = 1 ) {
-		if ( empty( $settings['email_alerts'] ) || empty( $settings['email_alert_brute_force'] ) ) {
+		if ( ( empty( $settings['email_alerts'] ) && empty( $settings['webhook_alerts'] ) ) || empty( $settings['email_alert_brute_force'] ) ) {
 			return;
 		}
 		$tier_text = $tier > 1 ? sprintf( /* translators: %d: strike level. */ __( 'Nivel de reincidencia: %d (bloqueo progresivo)', 'solutiontech-seguridad-de-acceso' ), $tier ) : __( 'Nivel de reincidencia: 1 (estándar)', 'solutiontech-seguridad-de-acceso' );
@@ -2946,7 +3116,8 @@ final class Solutiontech_Seguridad_Acceso {
 			'lockout',
 			__( 'Alerta de Seguridad: Bloqueo de IP por Fuerza Bruta', 'solutiontech-seguridad-de-acceso' ),
 			$body,
-			$this->client_ip()
+			$this->client_ip(),
+			'ALTA'
 		);
 	}
 
@@ -3751,7 +3922,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		$value    = is_array( $value ) ? $value : array();
 		$defaults = self::defaults();
 		$clean    = $defaults;
-		$checkboxes = array( 'enable_login_protection', 'limit_attempts', 'progressive_lockout', 'generic_errors', 'recaptcha_v3_enable', 'recaptcha_v3_lostpassword', 'turnstile_enable', 'turnstile_lostpassword', 'two_factor_enabled', 'enforce_strong_passwords', 'waf_enabled', 'waf_block_sqli', 'waf_block_xss', 'waf_block_lfi', 'waf_block_scanners', 'waf_auto_blacklist', 'force_autoupdate_plugins', 'force_autoupdate_themes', 'force_autoupdate_core', 'geoip_enabled', 'security_headers_enabled', 'header_x_content_type_options', 'header_hsts', 'block_enumeration', 'protect_rest_users', 'disable_xmlrpc', 'hide_wp_version', 'remove_discovery_tags', 'disable_file_edit', 'honeypot_protection', 'disable_pingbacks', 'honeypot_time_gate', 'activity_log', 'block_comments_posts', 'block_comments_pages', 'block_new_users', 'allow_admin_user_creation', 'allow_woocommerce_registration', 'email_alerts', 'email_alert_brute_force', 'email_alert_waf', 'email_alert_core_compromise', 'protect_images', 'protect_text', 'block_context_menu', 'block_image_drag', 'block_copy_shortcuts', 'exclude_admins', 'catalog_disable_store', 'catalog_mode_admins', 'catalog_hide_variations', 'delete_data_on_uninstall', 'session_single_login', 'session_new_device_alert', 'monitor_404', 'monitor_404_ignore_bots' );
+		$checkboxes = array( 'enable_login_protection', 'limit_attempts', 'progressive_lockout', 'generic_errors', 'recaptcha_v3_enable', 'recaptcha_v3_lostpassword', 'turnstile_enable', 'turnstile_lostpassword', 'two_factor_enabled', 'enforce_strong_passwords', 'waf_enabled', 'waf_block_sqli', 'waf_block_xss', 'waf_block_lfi', 'waf_block_scanners', 'waf_auto_blacklist', 'force_autoupdate_plugins', 'force_autoupdate_themes', 'force_autoupdate_core', 'geoip_enabled', 'security_headers_enabled', 'header_x_content_type_options', 'header_hsts', 'block_enumeration', 'protect_rest_users', 'disable_xmlrpc', 'hide_wp_version', 'remove_discovery_tags', 'disable_file_edit', 'honeypot_protection', 'disable_pingbacks', 'honeypot_time_gate', 'activity_log', 'block_comments_posts', 'block_comments_pages', 'block_new_users', 'allow_admin_user_creation', 'allow_woocommerce_registration', 'email_alerts', 'webhook_alerts', 'email_alert_brute_force', 'email_alert_waf', 'email_alert_core_compromise', 'protect_images', 'protect_text', 'block_context_menu', 'block_image_drag', 'block_copy_shortcuts', 'exclude_admins', 'catalog_disable_store', 'catalog_mode_admins', 'catalog_hide_variations', 'delete_data_on_uninstall', 'session_single_login', 'session_new_device_alert', 'monitor_404', 'monitor_404_ignore_bots' );
 		foreach ( $checkboxes as $key ) {
 			$clean[ $key ] = empty( $value[ $key ] ) ? 0 : 1;
 		}
@@ -3875,6 +4046,27 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			$clean['session_new_device_alert'] = 0;
 			add_settings_error( self::OPTION_SETTINGS, 'invalid_alert_email', __( 'Las alertas por correo no se activaron porque el correo indicado no es válido.', 'solutiontech-seguridad-de-acceso' ) );
 		}
+
+		// Webhooks de notificación
+		$webhook_platform            = isset( $value['webhook_platform'] ) ? sanitize_key( wp_unslash( $value['webhook_platform'] ) ) : 'discord';
+		$clean['webhook_platform']   = in_array( $webhook_platform, array( 'discord', 'slack', 'telegram', 'generic' ), true ) ? $webhook_platform : 'discord';
+		$clean['webhook_url']        = isset( $value['webhook_url'] ) ? esc_url_raw( trim( wp_unslash( $value['webhook_url'] ) ) ) : '';
+		$clean['telegram_bot_token'] = isset( $value['telegram_bot_token'] ) ? sanitize_text_field( trim( wp_unslash( $value['telegram_bot_token'] ) ) ) : '';
+		$clean['telegram_chat_id']   = isset( $value['telegram_chat_id'] ) ? sanitize_text_field( trim( wp_unslash( $value['telegram_chat_id'] ) ) ) : '';
+
+		if ( $clean['webhook_alerts'] ) {
+			if ( 'telegram' === $clean['webhook_platform'] ) {
+				if ( empty( $clean['telegram_bot_token'] ) || empty( $clean['telegram_chat_id'] ) ) {
+					$clean['webhook_alerts'] = 0;
+					add_settings_error( self::OPTION_SETTINGS, 'missing_telegram_credentials', __( 'Las alertas por Telegram no se activaron porque falta el Bot Token o el Chat ID.', 'solutiontech-seguridad-de-acceso' ) );
+				}
+			} else {
+				if ( empty( $clean['webhook_url'] ) || ! filter_var( $clean['webhook_url'], FILTER_VALIDATE_URL ) ) {
+					$clean['webhook_alerts'] = 0;
+					add_settings_error( self::OPTION_SETTINGS, 'missing_webhook_url', __( 'Las alertas por Webhook no se activaron porque la URL del webhook no es válida.', 'solutiontech-seguridad-de-acceso' ) );
+				}
+			}
+		}
 		$this->cached_settings = $clean;
 		return $clean;
 	}
@@ -3913,150 +4105,175 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				'enabled' => $this->login_protection_enabled(),
 				'note'    => __( 'La ruta estándar de acceso está oculta cuando esta protección está activada.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'access',
+				'target'  => '#st-card-login-url',
 			),
 			array(
 				'label'   => __( 'Límite de intentos', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['limit_attempts'] ),
 				'note'    => __( 'Reduce ataques automatizados de fuerza bruta.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'access',
+				'target'  => '#st-card-limit-attempts',
 			),
 			array(
 				'label'   => __( 'Errores genéricos de acceso', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['generic_errors'] ),
 				'note'    => __( 'Evita revelar si una cuenta existe.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'access',
+				'target'  => '#st-card-limit-attempts',
 			),
 			array(
 				'label'   => __( 'Enumeración de usuarios', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['block_enumeration'] ),
 				'note'    => __( 'Bloquea consultas públicas de autores.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'hardening',
+				'target'  => '#st-card-exposure',
 			),
 			array(
 				'label'   => __( 'Usuarios en REST API', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['protect_rest_users'] ),
 				'note'    => __( 'Restringe la exposición pública de usuarios.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'hardening',
+				'target'  => '#st-card-exposure',
 			),
 			array(
 				'label'   => __( 'XML-RPC', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['disable_xmlrpc'] ),
 				'note'    => __( 'Reduce superficie de acceso si el sitio no lo necesita.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'hardening',
+				'target'  => '#st-card-exposure',
 			),
 			array(
 				'label'   => __( 'Audit Log', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['activity_log'] ),
 				'note'    => __( 'Mantiene trazabilidad local de eventos importantes.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'activity',
+				'target'  => '#st-card-audit-log',
 			),
 			array(
 				'label'   => __( 'Políticas de sesión', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['session_single_login'] ) || ! empty( $settings['session_idle_minutes'] ),
 				'note'    => __( 'Limita sesiones simultáneas o reduce el tiempo de exposición por inactividad.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'sessions',
+				'target'  => '#st-card-sessions-settings',
 			),
 			array(
 				'label'   => __( 'Monitor de errores 404', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['monitor_404'] ),
 				'note'    => __( 'Ayuda a detectar enlaces rotos y rutas antiguas que necesitan redirección.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'monitor404',
+				'target'  => '#st-card-404-settings',
 			),
 			array(
 				'label'   => __( 'Bloqueo progresivo por fuerza bruta', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['limit_attempts'] ) && ! empty( $settings['progressive_lockout'] ),
 				'note'    => __( 'Escala exponencialmente el tiempo de bloqueo ante reincidencias.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'access',
+				'target'  => '#st-card-limit-attempts',
 			),
 			array(
 				'label'   => __( 'Google reCAPTCHA v3', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['recaptcha_v3_enable'] ) && ! empty( $settings['recaptcha_v3_site_key'] ) && ! empty( $settings['recaptcha_v3_secret_key'] ),
 				'note'    => __( 'Protección invisible contra bots basada en puntuación.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'access',
+				'target'  => '#st-card-recaptcha',
 			),
 			array(
 				'label'   => __( 'Cloudflare Turnstile', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['turnstile_enable'] ) && ! empty( $settings['turnstile_site_key'] ) && ! empty( $settings['turnstile_secret_key'] ),
 				'note'    => __( 'Desafío anti-bot inteligente y privado de Cloudflare.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'access',
+				'target'  => '#st-card-turnstile',
 			),
 			array(
 				'label'   => __( 'Cabeceras de seguridad HTTP', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['security_headers_enabled'] ),
 				'note'    => __( 'Protege contra clickjacking, sniffing y fuga de datos.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'hardening',
+				'target'  => '#st-card-headers',
 			),
 			array(
 				'label'   => __( 'Ocultar versión de WordPress', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['hide_wp_version'] ),
 				'note'    => __( 'Elimina la versión en cabeceras, feeds y parámetros de assets.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'hardening',
+				'target'  => '#st-card-core-hardening',
 			),
 			array(
 				'label'   => __( 'Limpieza de enlaces de descubrimiento', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['remove_discovery_tags'] ),
 				'note'    => __( 'Retira RSD, WLWManifest y discovery tags de oEmbed.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'hardening',
+				'target'  => '#st-card-core-hardening',
 			),
 			array(
 				'label'   => __( 'Editor de archivos deshabilitado', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['disable_file_edit'] ) || ( defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT ),
 				'note'    => __( 'Impide la edición de código de plugins y temas desde el panel.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'hardening',
+				'target'  => '#st-card-core-hardening',
 			),
 			array(
 				'label'   => __( 'Trampa Honeypot anti-spam', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['honeypot_protection'] ),
 				'note'    => __( 'Bloquea bots invisibles en login, recuperación, registro y comentarios.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'hardening',
+				'target'  => '#st-card-honeypot',
 			),
 			array(
 				'label'   => __( 'Bloqueo de Pingbacks XML-RPC', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['disable_pingbacks'] ),
 				'note'    => __( 'Protege contra ataques de amplificación DDoS.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'hardening',
+				'target'  => '#st-card-honeypot',
 			),
 			array(
 				'label'   => __( 'Respuesta discreta a rutas bloqueadas', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => isset( $settings['blocked_action'] ) && '404' === $settings['blocked_action'],
 				'note'    => __( 'Devuelve 404 en lugar de confirmar la ruta de acceso.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'access',
+				'target'  => '#st-card-blocked-action',
 			),
 			array(
 				'label'   => __( 'Autenticación en dos pasos (2FA)', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['two_factor_enabled'] ),
 				'note'    => __( 'Envía un código de confirmación por correo para iniciar sesión.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'access',
+				'target'  => '#st-card-2fa',
 			),
 			array(
 				'label'   => __( 'Políticas de contraseñas fuertes', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['enforce_strong_passwords'] ),
 				'note'    => __( 'Exige longitud mínima de 12 caracteres y combinación de caracteres.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'access',
+				'target'  => '#st-card-2fa',
 			),
 			array(
 				'label'   => __( 'Firewall de Aplicación Web (Micro-WAF)', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['waf_enabled'] ),
 				'note'    => __( 'Filtra ataques SQLi, XSS, inclusión de archivos y scanners maliciosos.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'hardening',
+				'target'  => '#st-card-waf',
 			),
 			array(
 				'label'   => __( 'Integridad del Core de WordPress', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => $this->is_core_integrity_healthy( $settings ),
 				'note'    => __( 'Verificación criptográfica de archivos del CMS y actualización continua del núcleo.', 'solutiontech-seguridad-de-acceso' ),
-				'section' => 'hardening',
+				'section' => 'diagnostics',
+				'target'  => '#st-card-core-integrity',
 			),
 			array(
 				'label'   => __( 'Restricción Geográfica por Países (GeoIP)', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['geoip_enabled'] ) && ! empty( $settings['geoip_countries'] ),
 				'note'    => __( 'Filtra el acceso por país detectado mediante cabeceras de proxy inverso.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'hardening',
+				'target'  => '#st-card-geoip',
 			),
 			array(
-				'label'   => __( 'Notificaciones de seguridad por correo', 'solutiontech-seguridad-de-acceso' ),
-				'enabled' => ! empty( $settings['email_alerts'] ) && ! empty( $settings['alert_email'] ),
-				'note'    => __( 'Alerta en tiempo real ante bloqueos de fuerza bruta, WAF y alteraciones de archivos.', 'solutiontech-seguridad-de-acceso' ),
+				'label'   => __( 'Notificaciones de seguridad (Correo / Webhooks)', 'solutiontech-seguridad-de-acceso' ),
+				'enabled' => ( ! empty( $settings['email_alerts'] ) && ! empty( $settings['alert_email'] ) ) || ( ! empty( $settings['webhook_alerts'] ) && ( ! empty( $settings['webhook_url'] ) || ( 'telegram' === $settings['webhook_platform'] && ! empty( $settings['telegram_bot_token'] ) && ! empty( $settings['telegram_chat_id'] ) ) ) ),
+				'note'    => __( 'Alerta en tiempo real por correo o webhook ante bloqueos de fuerza bruta, WAF y alteraciones de archivos.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'activity',
+				'target'  => '#st-card-activity-alerts',
 			),
 		);
 
@@ -4156,7 +4373,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			'not_found'           => array( 'error', __( 'La redirección solicitada ya no existe.', 'solutiontech-seguridad-de-acceso' ) ),
 		);
 		?>
-		<section class="st-redirects-panel" data-st-panel="redirects">
+		<section id="st-panel-redirects" class="st-redirects-panel" data-st-panel="redirects">
 			<?php if ( $notice_key && isset( $notices[ $notice_key ] ) ) : ?>
 				<div class="notice notice-<?php echo esc_attr( $notices[ $notice_key ][0] ); ?> inline"><p><?php echo esc_html( $notices[ $notice_key ][1] ); ?></p></div>
 			<?php endif; ?>
@@ -4235,7 +4452,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			'not_found' => array( 'error', __( 'El registro solicitado ya no existe.', 'solutiontech-seguridad-de-acceso' ) ),
 		);
 		?>
-		<div class="st-404-panel" data-st-panel="monitor404">
+		<div id="st-panel-monitor404" class="st-404-panel" data-st-panel="monitor404">
 			<?php if ( $notice_key && isset( $notices[ $notice_key ] ) ) : ?>
 				<div class="notice notice-<?php echo esc_attr( $notices[ $notice_key ][0] ); ?> inline"><p><?php echo esc_html( $notices[ $notice_key ][1] ); ?></p></div>
 			<?php endif; ?>
@@ -4359,7 +4576,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			$total_other_sessions += count( $sessions );
 		}
 		?>
-		<div class="st-sessions-panel" data-st-panel="sessions">
+		<div id="st-panel-sessions" class="st-sessions-panel" data-st-panel="sessions">
 			<?php if ( $notice_key && isset( $notices[ $notice_key ] ) ) : ?>
 				<div class="notice notice-<?php echo esc_attr( $notices[ $notice_key ][0] ); ?> inline"><p><?php echo esc_html( $notices[ $notice_key ][1] ); ?></p></div>
 			<?php endif; ?>
@@ -5080,6 +5297,30 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				<div class="notice notice-warning inline st-recovery-notice"><p><strong><?php esc_html_e( 'Modo de recuperación activo.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'La URL protegida está temporalmente desactivada por SOLUTIONTECH_ACCESS_RECOVERY en wp-config.php.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
 			<?php endif; ?>
 
+			<?php
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended
+			$st_notice = isset( $_GET['st_notice'] ) ? sanitize_key( wp_unslash( $_GET['st_notice'] ) ) : '';
+			$st_preset = isset( $_GET['st_preset'] ) ? sanitize_text_field( wp_unslash( $_GET['st_preset'] ) ) : '';
+			$st_msg    = isset( $_GET['st_msg'] ) ? sanitize_text_field( wp_unslash( $_GET['st_msg'] ) ) : '';
+			$st_code   = isset( $_GET['st_code'] ) ? absint( $_GET['st_code'] ) : 0;
+			// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+			if ( 'preset_applied' === $st_notice ) : ?>
+				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( '¡Perfil de seguridad aplicado!', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo esc_html( sprintf( __( 'Se han aplicado con éxito las directivas de seguridad para el perfil: %s.', 'solutiontech-seguridad-de-acceso' ), $st_preset ) ); ?></p></div>
+			<?php elseif ( 'preset_invalid' === $st_notice ) : ?>
+				<div class="notice notice-error is-dismissible inline"><p><?php esc_html_e( 'El perfil de configuración seleccionado no es válido.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'webhook_test_success' === $st_notice ) : ?>
+				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( '¡Conexión de Webhook exitosa!', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'La notificación de prueba fue entregada correctamente a la plataforma configurada.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'webhook_test_failed' === $st_notice ) : ?>
+				<div class="notice notice-error is-dismissible inline"><p><strong><?php esc_html_e( 'Error en la prueba de Webhook.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo esc_html( sprintf( __( 'El servidor de destino respondió con código HTTP %1$d. Respuesta: %2$s', 'solutiontech-seguridad-de-acceso' ), $st_code, $st_msg ) ); ?></p></div>
+			<?php elseif ( 'webhook_test_error' === $st_notice ) : ?>
+				<div class="notice notice-error is-dismissible inline"><p><strong><?php esc_html_e( 'Error de conexión en Webhook.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo esc_html( sprintf( __( 'No fue posible conectar con el endpoint del webhook: %s', 'solutiontech-seguridad-de-acceso' ), $st_msg ) ); ?></p></div>
+			<?php elseif ( 'webhook_missing_url' === $st_notice ) : ?>
+				<div class="notice notice-warning is-dismissible inline"><p><?php esc_html_e( 'Ingresa una URL válida de webhook antes de ejecutar la prueba.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'webhook_missing_credentials' === $st_notice ) : ?>
+				<div class="notice notice-warning is-dismissible inline"><p><?php esc_html_e( 'Ingresa el Bot Token y el Chat ID de Telegram antes de ejecutar la prueba.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php endif; ?>
+
 			<div class="st-panel-stack" data-st-panel="overview">
 
 				<!-- Tarjeta Principal de Salud y Métricas -->
@@ -5106,14 +5347,14 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					</div>
 
 					<div class="st-kpi-grid">
-						<button type="button" class="st-kpi-item <?php echo ! empty( $settings['waf_enabled'] ) ? 'is-on' : 'is-off'; ?>" data-st-status-link="hardening">
+						<button type="button" class="st-kpi-item <?php echo ! empty( $settings['waf_enabled'] ) ? 'is-on' : 'is-off'; ?>" data-st-status-link="hardening" data-st-target="#st-card-waf">
 							<span class="dashicons dashicons-shield-alt"></span>
 							<div class="st-kpi-info">
 								<strong><?php esc_html_e( 'Micro-WAF', 'solutiontech-seguridad-de-acceso' ); ?></strong>
 								<small><?php echo ! empty( $settings['waf_enabled'] ) ? esc_html__( 'Activo (SQLi, XSS, RCE)', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Desactivado', 'solutiontech-seguridad-de-acceso' ); ?></small>
 							</div>
 						</button>
-						<button type="button" class="st-kpi-item <?php echo ! empty( $settings['two_factor_enabled'] ) ? 'is-on' : 'is-off'; ?>" data-st-status-link="access">
+						<button type="button" class="st-kpi-item <?php echo ! empty( $settings['two_factor_enabled'] ) ? 'is-on' : 'is-off'; ?>" data-st-status-link="access" data-st-target="#st-card-2fa">
 							<span class="dashicons dashicons-lock"></span>
 							<div class="st-kpi-info">
 								<strong><?php esc_html_e( '2FA Email OTP', 'solutiontech-seguridad-de-acceso' ); ?></strong>
@@ -5121,20 +5362,55 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 							</div>
 						</button>
 						<?php $core_healthy = $this->is_core_integrity_healthy( $settings ); ?>
-						<button type="button" class="st-kpi-item <?php echo $core_healthy ? 'is-on' : 'is-off'; ?>" data-st-status-link="diagnostics">
+						<button type="button" class="st-kpi-item <?php echo $core_healthy ? 'is-on' : 'is-off'; ?>" data-st-status-link="diagnostics" data-st-target="#st-card-core-integrity">
 							<span class="dashicons dashicons-yes-alt"></span>
 							<div class="st-kpi-info">
 								<strong><?php esc_html_e( 'Integridad Core', 'solutiontech-seguridad-de-acceso' ); ?></strong>
 								<small><?php echo ( is_array( $core_info ) && isset( $core_info['status'] ) && 'warning' === $core_info['status'] ) ? esc_html__( 'Alerta: Archivos alterados', 'solutiontech-seguridad-de-acceso' ) : ( ( is_array( $core_info ) && isset( $core_info['status'] ) && 'clean' === $core_info['status'] ) ? esc_html__( '100% Verificado', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Protegido / Activo', 'solutiontech-seguridad-de-acceso' ) ); ?></small>
 							</div>
 						</button>
-						<button type="button" class="st-kpi-item <?php echo ! empty( $settings['activity_log'] ) ? 'is-on' : 'is-off'; ?>" data-st-status-link="activity">
+						<button type="button" class="st-kpi-item <?php echo ! empty( $settings['activity_log'] ) ? 'is-on' : 'is-off'; ?>" data-st-status-link="activity" data-st-target="#st-card-audit-log">
 							<span class="dashicons dashicons-list-view"></span>
 							<div class="st-kpi-info">
 								<strong><?php esc_html_e( 'Audit Log', 'solutiontech-seguridad-de-acceso' ); ?></strong>
 								<small><?php echo ! empty( $settings['activity_log'] ) ? esc_html__( 'Trazabilidad activa', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Desactivado', 'solutiontech-seguridad-de-acceso' ); ?></small>
 							</div>
 						</button>
+					</div>
+				</section>
+
+				<!-- Perfiles de Configuración en 1 Clic (Presets) -->
+				<section class="st-card st-card-wide st-presets-card">
+					<div class="st-card-head">
+						<div>
+							<h2>⚡ <?php esc_html_e( 'Perfiles de Configuración en 1 Clic (Presets)', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+							<p><?php esc_html_e( 'Aplica directivas preoptimizadas según el tipo de sitio web. Tus claves secretas (Turnstile, reCAPTCHA, emails) se conservan intactas.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+						</div>
+						<span class="st-badge st-ok"><?php esc_html_e( 'Rápido y Seguro', 'solutiontech-seguridad-de-acceso' ); ?></span>
+					</div>
+					<div class="st-presets-grid">
+						<?php
+						$presets = $this->get_presets();
+						foreach ( $presets as $preset_key => $preset_data ) :
+						?>
+							<div class="st-preset-box <?php echo 'recommended' === $preset_key ? 'is-featured' : ''; ?>">
+								<div class="st-preset-top">
+									<span class="dashicons <?php echo esc_attr( $preset_data['icon'] ); ?>"></span>
+									<span class="st-preset-badge <?php echo 'recommended' === $preset_key ? 'is-recommended' : ''; ?>"><?php echo esc_html( $preset_data['badge'] ); ?></span>
+								</div>
+								<h3><?php echo esc_html( $preset_data['title'] ); ?></h3>
+								<p><?php echo esc_html( $preset_data['desc'] ); ?></p>
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return window.confirm('<?php echo esc_js( sprintf( __( '¿Deseas aplicar el perfil \"%s\"? Se ajustarán las opciones de seguridad recomendadas para este modo.', 'solutiontech-seguridad-de-acceso' ), $preset_data['title'] ) ); ?>');">
+									<input type="hidden" name="action" value="solutiontech_seguridad_acceso_apply_preset">
+									<input type="hidden" name="preset_id" value="<?php echo esc_attr( $preset_key ); ?>">
+									<?php wp_nonce_field( 'solutiontech_apply_preset_nonce' ); ?>
+									<button type="submit" class="button <?php echo 'recommended' === $preset_key ? 'button-primary' : 'button-secondary'; ?> st-preset-apply-btn">
+										<span class="dashicons dashicons-yes" aria-hidden="true"></span>
+										<?php echo esc_html( sprintf( /* translators: %s: preset title */ __( 'Aplicar %s', 'solutiontech-seguridad-de-acceso' ), $preset_data['title'] ) ); ?>
+									</button>
+								</form>
+							</div>
+						<?php endforeach; ?>
 					</div>
 				</section>
 
@@ -5165,12 +5441,12 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 								<h3><?php esc_html_e( 'Acceso y Autenticación', 'solutiontech-seguridad-de-acceso' ); ?></h3>
 								<p><?php esc_html_e( 'Rutas protegidas, 2FA y límites.', 'solutiontech-seguridad-de-acceso' ); ?></p>
 							</div>
-							<button type="button" class="st-matrix-link" data-st-status-link="access" title="<?php esc_attr_e( 'Ir a configuración de acceso', 'solutiontech-seguridad-de-acceso' ); ?>"><?php esc_html_e( 'Ajustar', 'solutiontech-seguridad-de-acceso' ); ?> &rarr;</button>
+							<button type="button" class="st-matrix-link" data-st-status-link="access" data-st-target="#st-card-login-url" title="<?php esc_attr_e( 'Ir a configuración de acceso', 'solutiontech-seguridad-de-acceso' ); ?>"><?php esc_html_e( 'Ajustar', 'solutiontech-seguridad-de-acceso' ); ?> &rarr;</button>
 						</div>
 						<div class="st-matrix-list">
 							<?php foreach ( $status['checks'] as $check ) :
 								if ( ! in_array( $check['section'], array( 'access', 'sessions' ), true ) ) continue; ?>
-								<button type="button" class="st-matrix-row <?php echo ! empty( $check['enabled'] ) ? 'is-active' : 'is-inactive'; ?>" data-st-status-link="<?php echo esc_attr( $check['section'] ); ?>">
+								<button type="button" class="st-matrix-row <?php echo ! empty( $check['enabled'] ) ? 'is-active' : 'is-inactive'; ?>" data-st-status-link="<?php echo esc_attr( $check['section'] ); ?>" data-st-target="<?php echo esc_attr( isset( $check['target'] ) ? $check['target'] : '' ); ?>">
 									<span class="st-matrix-dot" aria-hidden="true"></span>
 									<div class="st-matrix-text">
 										<strong><?php echo esc_html( $check['label'] ); ?></strong>
@@ -5190,12 +5466,12 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 								<h3><?php esc_html_e( 'Firewall y Hardening', 'solutiontech-seguridad-de-acceso' ); ?></h3>
 								<p><?php esc_html_e( 'WAF, Anti-Spam y reducción de superficie.', 'solutiontech-seguridad-de-acceso' ); ?></p>
 							</div>
-							<button type="button" class="st-matrix-link" data-st-status-link="hardening" title="<?php esc_attr_e( 'Ir a configuración de protección', 'solutiontech-seguridad-de-acceso' ); ?>"><?php esc_html_e( 'Ajustar', 'solutiontech-seguridad-de-acceso' ); ?> &rarr;</button>
+							<button type="button" class="st-matrix-link" data-st-status-link="hardening" data-st-target="#st-card-waf" title="<?php esc_attr_e( 'Ir a configuración de protección', 'solutiontech-seguridad-de-acceso' ); ?>"><?php esc_html_e( 'Ajustar', 'solutiontech-seguridad-de-acceso' ); ?> &rarr;</button>
 						</div>
 						<div class="st-matrix-list">
 							<?php foreach ( $status['checks'] as $check ) :
-								if ( 'hardening' !== $check['section'] ) continue; ?>
-								<button type="button" class="st-matrix-row <?php echo ! empty( $check['enabled'] ) ? 'is-active' : 'is-inactive'; ?>" data-st-status-link="<?php echo esc_attr( $check['section'] ); ?>">
+								if ( ! in_array( $check['section'], array( 'hardening', 'diagnostics' ), true ) ) continue; ?>
+								<button type="button" class="st-matrix-row <?php echo ! empty( $check['enabled'] ) ? 'is-active' : 'is-inactive'; ?>" data-st-status-link="<?php echo esc_attr( $check['section'] ); ?>" data-st-target="<?php echo esc_attr( isset( $check['target'] ) ? $check['target'] : '' ); ?>">
 									<span class="st-matrix-dot" aria-hidden="true"></span>
 									<div class="st-matrix-text">
 										<strong><?php echo esc_html( $check['label'] ); ?></strong>
@@ -5215,12 +5491,12 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 								<h3><?php esc_html_e( 'Auditoría y Supervisión', 'solutiontech-seguridad-de-acceso' ); ?></h3>
 								<p><?php esc_html_e( 'Registro forense, errores 404 y sesiones.', 'solutiontech-seguridad-de-acceso' ); ?></p>
 							</div>
-							<button type="button" class="st-matrix-link" data-st-status-link="activity" title="<?php esc_attr_e( 'Ir a registro de auditoría', 'solutiontech-seguridad-de-acceso' ); ?>"><?php esc_html_e( 'Ajustar', 'solutiontech-seguridad-de-acceso' ); ?> &rarr;</button>
+							<button type="button" class="st-matrix-link" data-st-status-link="activity" data-st-target="#st-card-audit-log" title="<?php esc_attr_e( 'Ir a registro de auditoría', 'solutiontech-seguridad-de-acceso' ); ?>"><?php esc_html_e( 'Ajustar', 'solutiontech-seguridad-de-acceso' ); ?> &rarr;</button>
 						</div>
 						<div class="st-matrix-list">
 							<?php foreach ( $status['checks'] as $check ) :
 								if ( ! in_array( $check['section'], array( 'activity', 'monitor404' ), true ) ) continue; ?>
-								<button type="button" class="st-matrix-row <?php echo ! empty( $check['enabled'] ) ? 'is-active' : 'is-inactive'; ?>" data-st-status-link="<?php echo esc_attr( $check['section'] ); ?>">
+								<button type="button" class="st-matrix-row <?php echo ! empty( $check['enabled'] ) ? 'is-active' : 'is-inactive'; ?>" data-st-status-link="<?php echo esc_attr( $check['section'] ); ?>" data-st-target="<?php echo esc_attr( isset( $check['target'] ) ? $check['target'] : '' ); ?>">
 									<span class="st-matrix-dot" aria-hidden="true"></span>
 									<div class="st-matrix-text">
 										<strong><?php echo esc_html( $check['label'] ); ?></strong>
@@ -5242,7 +5518,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			<form method="post" action="options.php">
 				<?php settings_fields( self::SETTINGS_GROUP ); ?>
 				<div class="st-grid">
-					<section class="st-card st-card-wide" data-st-panel="access" data-st-settings-panel>
+					<section id="st-card-login-url" class="st-card st-card-wide" data-st-panel="access" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'URL protegida', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Define la ruta secreta para el formulario de acceso.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge <?php echo ! empty( $settings['enable_login_protection'] ) ? 'st-ok' : ''; ?>"><?php echo ! empty( $settings['enable_login_protection'] ) ? esc_html__( 'Activo', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Desactivado', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<label class="st-field-label" for="solutiontech-login-slug"><?php esc_html_e( 'Slug personalizada', 'solutiontech-seguridad-de-acceso' ); ?></label>
 						<?php $this->toggle( 'enable_login_protection', __( 'Activar URL de acceso protegida', 'solutiontech-seguridad-de-acceso' ), __( 'Cuando se desactiva, WordPress vuelve a usar wp-login.php y wp-admin con su comportamiento normal.', 'solutiontech-seguridad-de-acceso' ), $settings['enable_login_protection'] ); ?>
@@ -5251,7 +5527,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<div class="st-inline-action"><button type="submit" class="button button-primary"><?php esc_html_e( 'Guardar configuración', 'solutiontech-seguridad-de-acceso' ); ?></button></div>
 					</section>
 
-					<section class="st-card" data-st-panel="access" data-st-settings-panel>
+					<section id="st-card-limit-attempts" class="st-card" data-st-panel="access" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Protección de intentos', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Reduce ataques automatizados al formulario de acceso.', 'solutiontech-seguridad-de-acceso' ); ?></p></div></div>
 						<?php $this->toggle( 'limit_attempts', __( 'Limitar intentos', 'solutiontech-seguridad-de-acceso' ), __( 'Bloquea temporalmente una IP al superar el umbral.', 'solutiontech-seguridad-de-acceso' ), $settings['limit_attempts'] ); ?>
 						<div class="st-two-cols"><label><span><?php esc_html_e( 'Intentos permitidos', 'solutiontech-seguridad-de-acceso' ); ?></span><input type="number" min="2" max="20" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[max_attempts]' ); ?>" value="<?php echo esc_attr( $settings['max_attempts'] ); ?>"></label><label><span><?php esc_html_e( 'Bloqueo (minutos)', 'solutiontech-seguridad-de-acceso' ); ?></span><input type="number" min="1" max="1440" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[lockout_minutes]' ); ?>" value="<?php echo esc_attr( $settings['lockout_minutes'] ); ?>"></label></div>
@@ -5262,7 +5538,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<p class="description"><?php esc_html_e( 'Una IP por línea. Solo se aceptan IPv4 o IPv6 válidas y confiables.', 'solutiontech-seguridad-de-acceso' ); ?></p>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="access" data-st-settings-panel>
+					<section id="st-card-recaptcha" class="st-card st-card-wide" data-st-panel="access" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Google reCAPTCHA v3', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Protección invisible contra bots y ataques automatizados en formularios de autenticación.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge <?php echo ! empty( $settings['recaptcha_v3_enable'] ) && ! empty( $settings['recaptcha_v3_site_key'] ) ? 'st-ok' : ''; ?>"><?php echo ! empty( $settings['recaptcha_v3_enable'] ) && ! empty( $settings['recaptcha_v3_site_key'] ) ? esc_html__( 'Activo', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Desactivado', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'recaptcha_v3_enable', __( 'Activar Google reCAPTCHA v3', 'solutiontech-seguridad-de-acceso' ), __( 'Evalúa las interacciones sin mostrar desafíos visuales y bloquea solicitudes con baja puntuación.', 'solutiontech-seguridad-de-acceso' ), $settings['recaptcha_v3_enable'] ); ?>
 						<div class="st-two-cols">
@@ -5276,7 +5552,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<div class="st-notice-soft"><strong><?php esc_html_e( 'Obtener credenciales:', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Puedes generar tus claves gratuitas en la consola oficial de Google reCAPTCHA seleccionando el tipo v3.', 'solutiontech-seguridad-de-acceso' ); ?></div>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="access" data-st-settings-panel>
+					<section id="st-card-turnstile" class="st-card st-card-wide" data-st-panel="access" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Cloudflare Turnstile', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Protección anti-bot inteligente, moderna y privada de Cloudflare como alternativa a CAPTCHA.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge <?php echo ! empty( $settings['turnstile_enable'] ) && ! empty( $settings['turnstile_site_key'] ) ? 'st-ok' : ''; ?>"><?php echo ! empty( $settings['turnstile_enable'] ) && ! empty( $settings['turnstile_site_key'] ) ? esc_html__( 'Activo', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Desactivado', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'turnstile_enable', __( 'Activar Cloudflare Turnstile', 'solutiontech-seguridad-de-acceso' ), __( 'Valida a los visitantes con un desafío inteligente y sin fricción visual en formularios de acceso.', 'solutiontech-seguridad-de-acceso' ), $settings['turnstile_enable'] ); ?>
 						<div class="st-two-cols">
@@ -5290,7 +5566,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<div class="st-notice-soft"><strong><?php esc_html_e( 'Obtener credenciales gratuitas:', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Puedes generar tus claves en el panel de Cloudflare > Turnstile de forma 100% gratuita.', 'solutiontech-seguridad-de-acceso' ); ?></div>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="access" data-st-settings-panel>
+					<section id="st-card-2fa" class="st-card st-card-wide" data-st-panel="access" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Autenticación de Dos Factores (2FA) y Contraseñas', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Seguridad reforzada mediante códigos OTP por correo o aplicaciones Authenticator (Google / Microsoft / Authy).', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge <?php echo ! empty( $settings['two_factor_enabled'] ) ? 'st-ok' : ''; ?>"><?php echo ! empty( $settings['two_factor_enabled'] ) ? esc_html__( '2FA Activo', 'solutiontech-seguridad-de-acceso' ) : esc_html__( '2FA Desactivado', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'two_factor_enabled', __( 'Activar autenticación en dos pasos (2FA)', 'solutiontech-seguridad-de-acceso' ), __( 'Exige un código de verificación temporal de 6 dígitos para completar el inicio de sesión.', 'solutiontech-seguridad-de-acceso' ), $settings['two_factor_enabled'] ); ?>
 						<div class="st-two-cols">
@@ -5304,7 +5580,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<div class="st-notice-soft"><strong><?php esc_html_e( 'Vincular App Authenticator:', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Cada usuario puede escanear su código QR e ingresar la clave secreta desde', 'solutiontech-seguridad-de-acceso' ); ?> <a href="<?php echo esc_url( admin_url( 'profile.php#st-totp-profile-section' ) ); ?>" style="font-weight: 700; color: #182f57; text-decoration: underline;"><?php esc_html_e( 'su Perfil de Usuario en WordPress', 'solutiontech-seguridad-de-acceso' ); ?> &rarr;</a>.</div>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="access" data-st-settings-panel>
+					<section id="st-card-ip-lists" class="st-card st-card-wide" data-st-panel="access" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Listas de Control de Acceso por IP (Whitelist y Blacklist)', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Permite autorizar IPs de confianza o bloquear permanentemente IPs y rangos maliciosos.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge"><?php esc_html_e( 'Control IP', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<div class="st-two-cols">
 							<div>
@@ -5320,7 +5596,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						</div>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="sessions" data-st-settings-panel>
+					<section id="st-card-sessions-settings" class="st-card st-card-wide" data-st-panel="sessions" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Políticas de sesión', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Define cómo WordPress debe controlar sesiones simultáneas, dispositivos nuevos e inactividad.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge"><?php esc_html_e( 'Tokens nativos', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'session_single_login', __( 'Permitir una sola sesión activa', 'solutiontech-seguridad-de-acceso' ), __( 'Al iniciar sesión, cierra automáticamente las demás sesiones de la misma cuenta.', 'solutiontech-seguridad-de-acceso' ), $settings['session_single_login'] ); ?>
 						<?php $this->toggle( 'session_new_device_alert', __( 'Alertar por dispositivo nuevo', 'solutiontech-seguridad-de-acceso' ), __( 'Envía un correo cuando la combinación de IP y navegador no coincide con sesiones anteriores.', 'solutiontech-seguridad-de-acceso' ), $settings['session_new_device_alert'] ); ?>
@@ -5331,7 +5607,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<div class="st-notice-soft"><strong><?php esc_html_e( 'Correo de alertas:', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo is_email( $settings['alert_email'] ) ? esc_html( $settings['alert_email'] ) : esc_html__( 'configura un correo válido en Actividad.', 'solutiontech-seguridad-de-acceso' ); ?> <?php esc_html_e( 'Activa estas políticas primero en staging si usas SSO, membresías o aplicaciones móviles.', 'solutiontech-seguridad-de-acceso' ); ?></div>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="monitor404" data-st-settings-panel>
+					<section id="st-card-404-settings" class="st-card st-card-wide" data-st-panel="monitor404" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Configuración del monitor 404', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Controla qué se registra y cuánto historial conserva el sitio.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge"><?php esc_html_e( 'Sin direcciones IP', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'monitor_404', __( 'Activar monitor de errores 404', 'solutiontech-seguridad-de-acceso' ), __( 'Agrupa las rutas inexistentes visitadas mediante solicitudes GET o HEAD.', 'solutiontech-seguridad-de-acceso' ), $settings['monitor_404'] ); ?>
 						<?php $this->toggle( 'monitor_404_ignore_bots', __( 'Ignorar bots y monitores conocidos', 'solutiontech-seguridad-de-acceso' ), __( 'Reduce ruido de crawlers, herramientas automáticas y servicios de disponibilidad.', 'solutiontech-seguridad-de-acceso' ), $settings['monitor_404_ignore_bots'] ); ?>
@@ -5342,7 +5618,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<div class="st-notice-soft"><strong><?php esc_html_e( 'Rendimiento y privacidad:', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'El monitor guarda únicamente la ruta, un origen sin parámetros, un nombre general del dispositivo, fechas y contador. Las rutas críticas, REST, AJAX, cron y solicitudes distintas de GET/HEAD se excluyen.', 'solutiontech-seguridad-de-acceso' ); ?></div>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
+					<section id="st-card-waf" class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Firewall de Aplicación Web (Micro-WAF)', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Inspección de peticiones entrantes para interceptar ataques antes de que alcancen WordPress.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge <?php echo ! empty( $settings['waf_enabled'] ) ? 'st-ok' : ''; ?>"><?php echo ! empty( $settings['waf_enabled'] ) ? esc_html__( 'WAF Activo', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Desactivado', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'waf_enabled', __( 'Activar Firewall de Aplicación Web (Micro-WAF)', 'solutiontech-seguridad-de-acceso' ), __( 'Analiza parámetros de URL, cadenas de consulta y cuerpos de peticiones públicas en busca de patrones maliciosos conocidos.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_enabled'] ); ?>
 						<?php $this->toggle( 'waf_block_sqli', __( 'Filtro de Inyección SQL (SQLi)', 'solutiontech-seguridad-de-acceso' ), __( 'Bloquea intentos de manipulación de consultas a la base de datos (ej. UNION SELECT, SLEEP, BENCHMARK).', 'solutiontech-seguridad-de-acceso' ), $settings['waf_block_sqli'] ); ?>
@@ -5352,7 +5628,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<?php $this->toggle( 'waf_auto_blacklist', __( 'Lista Negra automática ante ataques críticos (SQLi / RCE / Scanners)', 'solutiontech-seguridad-de-acceso' ), __( 'Añade automáticamente a la Lista Negra permanente la dirección IP atacante cuando se detecta un intento de Inyección SQL, Path Traversal / RCE o herramientas automatizadas.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_auto_blacklist'] ); ?>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
+					<section id="st-card-geoip" class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Bloqueo y Restricción Geográfica por Países (GeoIP)', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Permite o bloquea el acceso según el país de origen detectado por Cloudflare, proxy inverso o cabeceras del servidor.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge <?php echo ! empty( $settings['geoip_enabled'] ) ? 'st-ok' : ''; ?>"><?php echo ! empty( $settings['geoip_enabled'] ) ? esc_html__( 'GeoIP Activo', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Desactivado', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'geoip_enabled', __( 'Activar filtrado geográfico por países (GeoIP)', 'solutiontech-seguridad-de-acceso' ), __( 'Evalúa las cabeceras HTTP de geolocalización en cada petición y restringe el acceso según la lista configurada.', 'solutiontech-seguridad-de-acceso' ), $settings['geoip_enabled'] ); ?>
 						<div class="st-two-cols">
@@ -5368,28 +5644,28 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<div class="st-notice-soft"><strong><?php esc_html_e( 'Detección actual del servidor:', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo $detected_country ? sprintf( /* translators: %s: country code */ esc_html__( 'Tu país detectado actualmente es %s.', 'solutiontech-seguridad-de-acceso' ), '<code>' . esc_html( $detected_country ) . '</code>' ) : esc_html__( 'No se detecta cabecera GeoIP directa en este entorno local/servidor. En ausencia de cabecera, las peticiones no son bloqueadas por precaución.', 'solutiontech-seguridad-de-acceso' ); ?></div>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
+					<section id="st-card-exposure" class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Superficie de exposición', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Controles opcionales para reducir información pública.', 'solutiontech-seguridad-de-acceso' ); ?></p></div></div>
 						<?php $this->toggle( 'block_enumeration', __( 'Bloquear enumeración de usuarios', 'solutiontech-seguridad-de-acceso' ), __( 'Bloquea consultas públicas tipo ?author=1.', 'solutiontech-seguridad-de-acceso' ), $settings['block_enumeration'] ); ?>
 						<?php $this->toggle( 'protect_rest_users', __( 'Proteger usuarios en REST API', 'solutiontech-seguridad-de-acceso' ), __( 'Restringe /wp/v2/users a visitantes no autenticados.', 'solutiontech-seguridad-de-acceso' ), $settings['protect_rest_users'] ); ?>
 						<?php $this->toggle( 'disable_xmlrpc', __( 'Desactivar XML-RPC', 'solutiontech-seguridad-de-acceso' ), __( 'Úsalo solo si tu sitio no depende de XML-RPC.', 'solutiontech-seguridad-de-acceso' ), $settings['disable_xmlrpc'] ); ?>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
+					<section id="st-card-core-hardening" class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Hardening del Core y huellas del sistema', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Oculta información sensible del motor de WordPress y restringe herramientas de riesgo.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge st-ok"><?php esc_html_e( 'Recomendado', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'hide_wp_version', __( 'Ocultar versión y generador de WordPress', 'solutiontech-seguridad-de-acceso' ), __( 'Elimina la etiqueta meta generator, la versión en feeds RSS y retira los parámetros ?ver= de los assets públicos para dificultar el escaneo de vulnerabilidades específicas.', 'solutiontech-seguridad-de-acceso' ), $settings['hide_wp_version'] ); ?>
 						<?php $this->toggle( 'remove_discovery_tags', __( 'Eliminar enlaces de descubrimiento obsoletos', 'solutiontech-seguridad-de-acceso' ), __( 'Retira del encabezado enlaces de descubrimiento heredados como RSD (Really Simple Discovery), WLWManifest (Windows Live Writer) y discovery tags de oEmbed.', 'solutiontech-seguridad-de-acceso' ), $settings['remove_discovery_tags'] ); ?>
 						<?php $this->toggle( 'disable_file_edit', __( 'Desactivar editor de código de temas y plugins', 'solutiontech-seguridad-de-acceso' ), __( 'Bloquea el editor de archivos PHP dentro del panel de administración para prevenir la inyección de puertas traseras en caso de cuentas comprometidas.', 'solutiontech-seguridad-de-acceso' ), $settings['disable_file_edit'] ); ?>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
+					<section id="st-card-honeypot" class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Protección Anti-Spam y Honeypot Invisible', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Detección y bloqueo automático de robots de spam sin requerir desafíos visuales molestos para los usuarios.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge st-ok"><?php esc_html_e( 'Recomendado', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'honeypot_protection', __( 'Activar trampa Honeypot invisible', 'solutiontech-seguridad-de-acceso' ), __( 'Inyecta un campo oculto señuelo en los formularios de acceso, recuperación de contraseña, registro y comentarios. Los bots que lo completen serán bloqueados de inmediato.', 'solutiontech-seguridad-de-acceso' ), $settings['honeypot_protection'] ); ?>
 						<?php $this->toggle( 'disable_pingbacks', __( 'Bloquear Pingbacks XML-RPC y retirar cabecera X-Pingback', 'solutiontech-seguridad-de-acceso' ), __( 'Previene que atacantes externos utilicen tu sitio web como reflector para amplificar ataques DDoS a otros servidores.', 'solutiontech-seguridad-de-acceso' ), $settings['disable_pingbacks'] ); ?>
 						<?php $this->toggle( 'honeypot_time_gate', __( 'Filtro de velocidad de envío (Time-Gate)', 'solutiontech-seguridad-de-acceso' ), __( 'Descarta envíos realizados en menos de 2 segundos, comportamiento característico de scripts y herramientas automáticas.', 'solutiontech-seguridad-de-acceso' ), $settings['honeypot_time_gate'] ); ?>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
+					<section id="st-card-headers" class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Cabeceras de seguridad HTTP', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Inyecta directivas HTTP estándar para proteger contra Clickjacking, fuga de datos y sniffing de tipos MIME.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge <?php echo ! empty( $settings['security_headers_enabled'] ) ? 'st-ok' : ''; ?>"><?php echo ! empty( $settings['security_headers_enabled'] ) ? esc_html__( 'Activo', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Desactivado', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'security_headers_enabled', __( 'Activar cabeceras de seguridad HTTP', 'solutiontech-seguridad-de-acceso' ), __( 'Envía directivas de seguridad en todas las respuestas del servidor.', 'solutiontech-seguridad-de-acceso' ), $settings['security_headers_enabled'] ); ?>
 						<?php $this->toggle( 'header_x_content_type_options', __( 'Protección de tipo MIME (X-Content-Type-Options: nosniff)', 'solutiontech-seguridad-de-acceso' ), __( 'Impide que los navegadores intenten adivinar tipos MIME distintos al declarado.', 'solutiontech-seguridad-de-acceso' ), $settings['header_x_content_type_options'] ); ?>
@@ -5405,14 +5681,14 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<?php endif; ?>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
+					<section id="st-card-auto-updates" class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Gestor de Actualizaciones Automáticas de Seguridad', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Control centralizado para forzar la aplicación inmediata de parches de seguridad y versiones actualizadas.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge st-ok"><?php esc_html_e( 'Seguridad Activa', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'force_autoupdate_core', __( 'Actualizaciones automáticas del Core de WordPress (Parches de seguridad)', 'solutiontech-seguridad-de-acceso' ), __( 'Garantiza que los parches de seguridad y mantenimiento del núcleo de WordPress se apliquen de forma inmediata en segundo plano.', 'solutiontech-seguridad-de-acceso' ), $settings['force_autoupdate_core'] ); ?>
 						<?php $this->toggle( 'force_autoupdate_plugins', __( 'Forzar actualización automática de todos los plugins', 'solutiontech-seguridad-de-acceso' ), __( 'Aplica la directiva nativa de WordPress para mantener todos los plugins instalados siempre en su última versión segura.', 'solutiontech-seguridad-de-acceso' ), $settings['force_autoupdate_plugins'] ); ?>
 						<?php $this->toggle( 'force_autoupdate_themes', __( 'Forzar actualización automática de temas', 'solutiontech-seguridad-de-acceso' ), __( 'Aplica la directiva nativa de WordPress para que los temas instalados se actualicen automáticamente sin intervención manual.', 'solutiontech-seguridad-de-acceso' ), $settings['force_autoupdate_themes'] ); ?>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="content" data-st-settings-panel>
+					<section id="st-card-content-protection" class="st-card st-card-wide" data-st-panel="content" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Protección de contenido', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Medidas disuasorias opcionales para dificultar la copia casual de textos e imágenes.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge"><?php esc_html_e( 'Opcional', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'protect_images', __( 'Proteger imágenes', 'solutiontech-seguridad-de-acceso' ), __( 'Desactiva la selección y algunas acciones directas sobre imágenes.', 'solutiontech-seguridad-de-acceso' ), $settings['protect_images'] ); ?>
 						<?php $this->toggle( 'block_image_drag', __( 'Impedir arrastrar imágenes', 'solutiontech-seguridad-de-acceso' ), __( 'Evita el arrastre de imágenes hacia el escritorio u otras aplicaciones.', 'solutiontech-seguridad-de-acceso' ), $settings['block_image_drag'] ); ?>
@@ -5423,7 +5699,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<div class="st-notice-soft"><strong><?php esc_html_e( 'Importante:', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Estas medidas dificultan la copia casual, pero no pueden impedir por completo que un visitante obtenga contenido que su navegador ya descargó o capture la pantalla.', 'solutiontech-seguridad-de-acceso' ); ?></div>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="content" data-st-settings-panel>
+					<section id="st-card-woocommerce-catalog" class="st-card st-card-wide" data-st-panel="content" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Modo catálogo de WooCommerce', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Muestra los productos como catálogo sin permitir nuevas compras desde la tienda.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge <?php echo class_exists( 'WooCommerce' ) ? 'st-ok' : ''; ?>"><?php echo class_exists( 'WooCommerce' ) ? esc_html__( 'WooCommerce detectado', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'WooCommerce no detectado', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'catalog_disable_store', __( 'Desactivar la tienda', 'solutiontech-seguridad-de-acceso' ), __( 'Oculta los botones de añadir al carrito y redirige las páginas principales de carrito y pago hacia la tienda.', 'solutiontech-seguridad-de-acceso' ), $settings['catalog_disable_store'] ); ?>
 						<?php $this->toggle( 'catalog_mode_admins', __( 'Modo catálogo para administradores', 'solutiontech-seguridad-de-acceso' ), __( 'Aplica también el modo catálogo a usuarios con permisos de administración. Si se desactiva, los administradores pueden probar el proceso de compra.', 'solutiontech-seguridad-de-acceso' ), $settings['catalog_mode_admins'] ); ?>
@@ -5431,13 +5707,13 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<div class="st-notice-soft"><strong><?php esc_html_e( 'Comportamiento seguro:', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'WooCommerce marcará los productos como no comprables, por lo que escribir manualmente una URL de añadir al carrito tampoco permitirá comprar. Los enlaces de pedidos ya existentes, como pagar un pedido o ver su confirmación, se mantienen disponibles.', 'solutiontech-seguridad-de-acceso' ); ?></div>
 					</section>
 
-					<section class="st-card" data-st-panel="users" data-st-settings-panel>
+					<section id="st-card-comments" class="st-card" data-st-panel="users" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Comentarios', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Bloquea nuevos comentarios y pingbacks por tipo de contenido, sin eliminar los existentes.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge"><?php esc_html_e( 'Opcional', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'block_comments_posts', __( 'Bloquear comentarios en entradas', 'solutiontech-seguridad-de-acceso' ), __( 'Impide nuevos comentarios y pingbacks en las entradas.', 'solutiontech-seguridad-de-acceso' ), $settings['block_comments_posts'] ); ?>
 						<?php $this->toggle( 'block_comments_pages', __( 'Bloquear comentarios en páginas', 'solutiontech-seguridad-de-acceso' ), __( 'Impide nuevos comentarios y pingbacks en las páginas.', 'solutiontech-seguridad-de-acceso' ), $settings['block_comments_pages'] ); ?>
 					</section>
 
-					<section class="st-card" data-st-panel="users" data-st-settings-panel>
+					<section id="st-card-user-registration" class="st-card" data-st-panel="users" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Creación de usuarios', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Controla si WordPress puede crear nuevas cuentas y define excepciones cuando sean necesarias.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge"><?php esc_html_e( 'Opcional', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'block_new_users', __( 'Bloquear creación de nuevos usuarios', 'solutiontech-seguridad-de-acceso' ), __( 'Bloquea el registro público y la creación desde los flujos principales de WordPress. Los usuarios existentes no se eliminan ni se modifican.', 'solutiontech-seguridad-de-acceso' ), $settings['block_new_users'] ); ?>
 
@@ -5470,15 +5746,22 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<div class="st-notice-soft"><strong><?php esc_html_e( 'Importante:', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Los sistemas de membresía, LMS y otros plugins pueden implementar flujos propios de creación de usuarios. Prueba estas excepciones en un entorno de staging antes de activarlas en producción.', 'solutiontech-seguridad-de-acceso' ); ?></div>
 					</section>
 
-					<section class="st-card" data-st-panel="access" data-st-settings-panel>
+					<section id="st-card-blocked-action" class="st-card" data-st-panel="access" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Accesos bloqueados', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Elige qué ocurre al visitar wp-login.php o wp-admin sin sesión.', 'solutiontech-seguridad-de-acceso' ); ?></p></div></div>
 						<label class="st-field-label" for="st-blocked-action"><?php esc_html_e( 'Respuesta', 'solutiontech-seguridad-de-acceso' ); ?></label>
 						<select id="st-blocked-action" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[blocked_action]' ); ?>"><option value="404" <?php selected( $settings['blocked_action'], '404' ); ?>><?php esc_html_e( 'Mostrar 404 (recomendado)', 'solutiontech-seguridad-de-acceso' ); ?></option><option value="home" <?php selected( $settings['blocked_action'], 'home' ); ?>><?php esc_html_e( 'Redirigir al inicio', 'solutiontech-seguridad-de-acceso' ); ?></option><option value="custom" <?php selected( $settings['blocked_action'], 'custom' ); ?>><?php esc_html_e( 'Redirigir a URL personalizada', 'solutiontech-seguridad-de-acceso' ); ?></option></select>
 						<label class="st-field-label" for="st-custom-url"><?php esc_html_e( 'URL personalizada', 'solutiontech-seguridad-de-acceso' ); ?></label><input id="st-custom-url" class="regular-text" type="url" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[blocked_custom_url]' ); ?>" value="<?php echo esc_attr( $settings['blocked_custom_url'] ); ?>" placeholder="https://ejemplo.cl/"><p class="description"><?php esc_html_e( 'Puede ser una URL interna o externa. Para evitar bucles no se permiten wp-login.php, wp-admin ni la URL protegida como destino.', 'solutiontech-seguridad-de-acceso' ); ?></p>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="activity" data-st-settings-panel>
-						<div class="st-card-head"><div><h2><?php esc_html_e( 'Registro de actividad y Alertas por Correo', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Historial local de acciones y notificaciones inmediatas ante incidentes críticos de seguridad.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge <?php echo ! empty( $settings['email_alerts'] ) ? 'st-ok' : ''; ?>"><?php echo ! empty( $settings['email_alerts'] ) ? esc_html__( 'Alertas Activas', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Alertas Inactivas', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
+					<section id="st-card-activity-alerts" class="st-card st-card-wide" data-st-panel="activity" data-st-settings-panel>
+						<div class="st-card-head">
+							<div>
+								<h2><?php esc_html_e( 'Registro de actividad, Alertas por Correo y Webhooks', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+								<p><?php esc_html_e( 'Historial local de acciones y notificaciones inmediatas ante incidentes críticos de seguridad.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+							</div>
+							<?php $alerts_active = ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ); ?>
+							<span class="st-badge <?php echo $alerts_active ? 'st-ok' : ''; ?>"><?php echo $alerts_active ? esc_html__( 'Alertas Activas', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Alertas Inactivas', 'solutiontech-seguridad-de-acceso' ); ?></span>
+						</div>
 						<?php $this->toggle( 'activity_log', __( 'Activar Audit Log', 'solutiontech-seguridad-de-acceso' ), __( 'Registra cambios de entradas/páginas, plugins, usuarios, tema, sesiones y fallos de inicio de sesión.', 'solutiontech-seguridad-de-acceso' ), $settings['activity_log'] ); ?>
 						<div class="st-two-cols">
 							<label><span><?php esc_html_e( 'Retención del historial (días)', 'solutiontech-seguridad-de-acceso' ); ?></span><input id="st-audit-retention" type="number" min="1" max="365" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[audit_retention_days]' ); ?>" value="<?php echo esc_attr( $settings['audit_retention_days'] ); ?>"></label>
@@ -5493,14 +5776,67 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 							<?php $this->toggle( 'email_alert_waf', __( 'Alerta por ataque interceptado por el Firewall (WAF)', 'solutiontech-seguridad-de-acceso' ), __( 'Notifica cuando el WAF neutraliza intentos de inyección SQL, Cross-Site Scripting, LFI o escáneres maliciosos.', 'solutiontech-seguridad-de-acceso' ), $settings['email_alert_waf'] ); ?>
 							<?php $this->toggle( 'email_alert_core_compromise', __( 'Alerta por alteración de archivos del Núcleo (Core Integrity)', 'solutiontech-seguridad-de-acceso' ), __( 'Notifica si se detectan archivos del núcleo de WordPress modificados o faltantes respecto a la versión oficial.', 'solutiontech-seguridad-de-acceso' ), $settings['email_alert_core_compromise'] ); ?>
 						</div>
+
+						<div class="st-subsection" style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #e2e8f0;">
+							<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+								<h3 style="margin: 0;"><?php esc_html_e( 'Notificaciones por Webhook (Discord, Slack, Telegram, Genérico)', 'solutiontech-seguridad-de-acceso' ); ?></h3>
+								<span class="st-badge <?php echo ! empty( $settings['webhook_alerts'] ) ? 'st-ok' : ''; ?>"><?php echo ! empty( $settings['webhook_alerts'] ) ? esc_html__( 'Webhooks Activos', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Webhooks Inactivos', 'solutiontech-seguridad-de-acceso' ); ?></span>
+							</div>
+							<p class="description" style="margin-bottom: 14px;"><?php esc_html_e( 'Envía alertas en tiempo real a tus canales de mensajería ante incidentes de seguridad (SQLi, WAF, fuerza bruta o núcleo alterado) sin ralentizar la navegación de los visitantes.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+							
+							<?php $this->toggle( 'webhook_alerts', __( 'Activar envío de alertas de seguridad por Webhook', 'solutiontech-seguridad-de-acceso' ), __( 'Habilita el despacho asíncrono y no bloqueante de alertas a plataformas de mensajería.', 'solutiontech-seguridad-de-acceso' ), $settings['webhook_alerts'] ); ?>
+
+							<div class="st-two-cols" style="margin-top: 14px;">
+								<label>
+									<span><?php esc_html_e( 'Plataforma de destino', 'solutiontech-seguridad-de-acceso' ); ?></span>
+									<select id="st-webhook-platform" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[webhook_platform]' ); ?>">
+										<option value="discord" <?php selected( $settings['webhook_platform'], 'discord' ); ?>>Discord (Webhook Embeds)</option>
+										<option value="slack" <?php selected( $settings['webhook_platform'], 'slack' ); ?>>Slack (Incoming Webhook Blocks)</option>
+										<option value="telegram" <?php selected( $settings['webhook_platform'], 'telegram' ); ?>>Telegram (Bot API + Chat ID)</option>
+										<option value="generic" <?php selected( $settings['webhook_platform'], 'generic' ); ?>>Webhook Genérico (JSON REST)</option>
+									</select>
+								</label>
+
+								<div id="st-webhook-url-group">
+									<label>
+										<span><?php esc_html_e( 'URL del Webhook (Discord / Slack / Genérico)', 'solutiontech-seguridad-de-acceso' ); ?></span>
+										<input id="st-webhook-url" class="regular-text" type="url" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[webhook_url]' ); ?>" value="<?php echo esc_attr( $settings['webhook_url'] ); ?>" placeholder="https://discord.com/api/webhooks/... o https://hooks.slack.com/...">
+									</label>
+								</div>
+							</div>
+
+							<div id="st-telegram-fields-group" class="st-two-cols" style="margin-top: 14px; <?php echo 'telegram' !== $settings['webhook_platform'] ? 'display:none;' : ''; ?>">
+								<label>
+									<span><?php esc_html_e( 'Telegram Bot Token', 'solutiontech-seguridad-de-acceso' ); ?></span>
+									<input id="st-telegram-token" class="regular-text" type="text" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[telegram_bot_token]' ); ?>" value="<?php echo esc_attr( $settings['telegram_bot_token'] ); ?>" placeholder="123456789:ABCdefGhIJKlmNoPQRstuVWXyz">
+								</label>
+								<label>
+									<span><?php esc_html_e( 'Telegram Chat ID o Canal (@canal o -100xxx)', 'solutiontech-seguridad-de-acceso' ); ?></span>
+									<input id="st-telegram-chat" class="regular-text" type="text" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[telegram_chat_id]' ); ?>" value="<?php echo esc_attr( $settings['telegram_chat_id'] ); ?>" placeholder="-1001234567890 o @micanal">
+								</label>
+							</div>
+
+							<div class="st-webhook-test-row" style="margin-top: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+								<button type="submit" form="st-test-webhook-form" class="button button-secondary" id="st-btn-test-webhook">
+									<span class="dashicons dashicons-external" aria-hidden="true"></span>
+									<?php esc_html_e( 'Enviar notificación de prueba por Webhook', 'solutiontech-seguridad-de-acceso' ); ?>
+								</button>
+								<span class="description"><?php esc_html_e( 'Guarda los cambios primero antes de probar, o verifica los ajustes actuales guardados.', 'solutiontech-seguridad-de-acceso' ); ?></span>
+							</div>
+						</div>
 					</section>
 
-					<section class="st-card st-card-wide" data-st-panel="tools" data-st-settings-panel>
+					<section id="st-card-uninstall" class="st-card st-card-wide" data-st-panel="tools" data-st-settings-panel>
 						<div class="st-card-head"><div><h2><?php esc_html_e( 'Desinstalación', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Decide qué debe ocurrir con la configuración y los registros al eliminar el plugin.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge"><?php esc_html_e( 'Datos', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 						<?php $this->toggle( 'delete_data_on_uninstall', __( 'Eliminar datos al desinstalar', 'solutiontech-seguridad-de-acceso' ), __( 'Si está desactivado, se conservan configuración y logs para una posible reinstalación.', 'solutiontech-seguridad-de-acceso' ), $settings['delete_data_on_uninstall'] ); ?>
 					</section>
 				</div>
 				<div class="st-savebar" data-st-savebar><span><?php esc_html_e( 'Los cambios se aplican inmediatamente al guardar.', 'solutiontech-seguridad-de-acceso' ); ?></span><button type="submit" class="button button-primary button-hero"><?php esc_html_e( 'Guardar todos los cambios', 'solutiontech-seguridad-de-acceso' ); ?></button></div>
+			</form>
+
+			<form id="st-test-webhook-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:none;">
+				<input type="hidden" name="action" value="solutiontech_seguridad_acceso_test_webhook">
+				<?php wp_nonce_field( 'solutiontech_test_webhook_nonce' ); ?>
 			</form>
 
 			<?php $this->render_sessions_panel(); ?>
@@ -5516,7 +5852,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				</section>
 			</div>
 
-			<section class="st-card st-card-wide st-tools-card" data-st-panel="tools">
+			<section id="st-card-tools" class="st-card st-card-wide st-tools-card" data-st-panel="tools">
 				<div class="st-card-head"><div><h2><?php esc_html_e( 'Herramientas y recuperación', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Respalda, restaura o restablece la configuración del plugin.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge"><?php esc_html_e( 'Administración', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 				<div class="st-tools-grid">
 					<div class="st-tool-box">
@@ -5543,7 +5879,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				</div>
 			</section>
 
-			<section class="st-card st-logs-card" data-st-panel="diagnostics">
+			<section id="st-card-core-integrity" class="st-card st-logs-card" data-st-panel="diagnostics">
 				<div class="st-card-head">
 					<div>
 						<h2><?php esc_html_e( 'Integridad de Archivos del Core de WordPress', 'solutiontech-seguridad-de-acceso' ); ?></h2>
@@ -5629,7 +5965,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				<?php endif; ?>
 			</section>
 
-			<section class="st-card st-logs-card" data-st-panel="diagnostics">
+			<section id="st-card-malware-shield" class="st-card st-logs-card" data-st-panel="diagnostics">
 				<div class="st-card-head">
 					<div>
 						<h2><?php esc_html_e( 'Protección de Subidas (Malware Upload Shield)', 'solutiontech-seguridad-de-acceso' ); ?></h2>
@@ -5670,7 +6006,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				<?php endif; ?>
 			</section>
 
-			<section class="st-card st-logs-card" data-st-panel="diagnostics">
+			<section id="st-card-environment" class="st-card st-logs-card" data-st-panel="diagnostics">
 				<div class="st-card-head"><div><h2><?php esc_html_e( 'Compatibilidad y entorno', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Comprobaciones informativas para instalaciones especiales y flujos de acceso.', 'solutiontech-seguridad-de-acceso' ); ?></p></div><span class="st-badge"><?php esc_html_e( 'Diagnóstico', 'solutiontech-seguridad-de-acceso' ); ?></span></div>
 				<div class="st-diagnostics-grid">
 					<?php foreach ( $compat as $item ) : ?>
@@ -5688,7 +6024,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				<?php $this->render_threat_center_panel( $all_logs, $settings ); ?>
 			</div>
 
-			<section class="st-card st-logs-card" data-st-panel="activity">
+			<section id="st-card-audit-log" class="st-card st-logs-card" data-st-panel="activity">
 				<div class="st-card-head"><div><h2><?php esc_html_e( 'Audit Log reciente', 'solutiontech-seguridad-de-acceso' ); ?></h2><p><?php esc_html_e( 'Muestra los 25 eventos más recientes. El historial completo se limita a 500 eventos y a la retención configurada.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
 				<?php if ( $logs ) : ?>
 					<div class="st-actions">
@@ -6076,7 +6412,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		update_option( self::OPTION_CORE_INTEGRITY, $result, false );
 
 		$settings = $this->get_settings();
-		if ( 'warning' === $status && ! empty( $settings['email_alerts'] ) && ! empty( $settings['email_alert_core_compromise'] ) ) {
+		if ( 'warning' === $status && ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_core_compromise'] ) ) {
 			$this->send_security_alert_email(
 				'core_compromise',
 				__( 'Alerta Crítica: Archivos del Núcleo de WordPress Alterados', 'solutiontech-seguridad-de-acceso' ),
@@ -6091,7 +6427,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' ),
 					esc_html__( 'Accede a la sección de Diagnóstico del plugin para ver el desglose de los archivos afectados.', 'solutiontech-seguridad-de-acceso' )
 				),
-				'core_compromise_' . gmdate( 'Y-m-d' )
+				'core_compromise_' . gmdate( 'Y-m-d' ),
+				'CRITICA'
 			);
 		}
 
@@ -6388,6 +6725,578 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		delete_option( self::OPTION_LOGS );
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE ) );
 		exit;
+	}
+
+	/* =========================================================================
+	   Perfiles de Configuración Rápida en 1 Clic (Presets)
+	   ========================================================================= */
+
+	public function get_presets() {
+		return array(
+			'basic'       => array(
+				'title'    => __( 'Básico', 'solutiontech-seguridad-de-acceso' ),
+				'badge'    => __( 'Sitios Personales / Blogs', 'solutiontech-seguridad-de-acceso' ),
+				'icon'     => 'dashicons-shield',
+				'desc'     => __( 'Protección esencial sin fricción. Oculta la ruta de login, limita intentos fallidos a 5, activa el Micro-WAF contra SQLi/XSS/LFI y añade cabeceras HTTP nosniff.', 'solutiontech-seguridad-de-acceso' ),
+				'settings' => array(
+					'enable_login_protection'       => 1,
+					'limit_attempts'                => 1,
+					'max_attempts'                  => 5,
+					'lockout_duration'              => 900,
+					'progressive_lockout'           => 1,
+					'generic_errors'                => 1,
+					'waf_enabled'                   => 1,
+					'waf_block_sqli'                => 1,
+					'waf_block_xss'                 => 1,
+					'waf_block_lfi'                 => 1,
+					'waf_block_scanners'            => 0,
+					'waf_auto_blacklist'            => 0,
+					'honeypot_protection'           => 1,
+					'hide_wp_version'               => 1,
+					'security_headers_enabled'      => 1,
+					'header_x_content_type_options' => 1,
+					'header_x_frame_options'        => 'SAMEORIGIN',
+					'block_enumeration'             => 1,
+					'protect_rest_users'            => 1,
+					'activity_log'                  => 1,
+					'audit_retention_days'          => 15,
+				),
+			),
+			'recommended' => array(
+				'title'    => __( 'Recomendado', 'solutiontech-seguridad-de-acceso' ),
+				'badge'    => __( '⭐ Recomendado', 'solutiontech-seguridad-de-acceso' ),
+				'icon'     => 'dashicons-star-filled',
+				'desc'     => __( 'Equilibrio óptimo para sitios de empresas y producción. Añade bloqueo de escáneres, lista negra automática, 2FA para administradores, contraseñas robustas (12+ caracteres), bloqueo XML-RPC y cabeceras HSTS.', 'solutiontech-seguridad-de-acceso' ),
+				'settings' => array(
+					'enable_login_protection'       => 1,
+					'limit_attempts'                => 1,
+					'max_attempts'                  => 5,
+					'lockout_duration'              => 1800,
+					'progressive_lockout'           => 1,
+					'generic_errors'                => 1,
+					'waf_enabled'                   => 1,
+					'waf_block_sqli'                => 1,
+					'waf_block_xss'                 => 1,
+					'waf_block_lfi'                 => 1,
+					'waf_block_scanners'            => 1,
+					'waf_auto_blacklist'            => 1,
+					'disable_xmlrpc'                => 1,
+					'disable_pingbacks'             => 1,
+					'disable_file_edit'             => 1,
+					'two_factor_enabled'            => 1,
+					'two_factor_method'             => 'email',
+					'two_factor_roles'              => array( 'administrator' ),
+					'enforce_strong_passwords'      => 1,
+					'min_password_length'           => 12,
+					'honeypot_protection'           => 1,
+					'hide_wp_version'               => 1,
+					'security_headers_enabled'      => 1,
+					'header_x_content_type_options' => 1,
+					'header_x_frame_options'        => 'SAMEORIGIN',
+					'header_hsts'                   => 1,
+					'block_enumeration'             => 1,
+					'protect_rest_users'            => 1,
+					'activity_log'                  => 1,
+					'audit_retention_days'          => 30,
+					'force_autoupdate_core'         => 1,
+					'monitor_404'                   => 1,
+					'monitor_404_ignore_bots'       => 1,
+					'email_alert_brute_force'       => 1,
+					'email_alert_waf'               => 1,
+					'email_alert_core_compromise'   => 1,
+				),
+			),
+			'ecommerce'   => array(
+				'title'    => __( 'Tienda / WooCommerce', 'solutiontech-seguridad-de-acceso' ),
+				'badge'    => __( 'E-Commerce / WooCommerce', 'solutiontech-seguridad-de-acceso' ),
+				'icon'     => 'dashicons-cart',
+				'desc'     => __( 'Seguridad avanzada calibrada para no interferir en ventas ni registros de compradores. 2FA estrictamente limitado a administradores, excepciones de WooCommerce activas y sin bloqueos de copia ni arrastre de imágenes.', 'solutiontech-seguridad-de-acceso' ),
+				'settings' => array(
+					'enable_login_protection'        => 1,
+					'limit_attempts'                 => 1,
+					'max_attempts'                   => 5,
+					'lockout_duration'               => 1800,
+					'progressive_lockout'            => 1,
+					'generic_errors'                 => 1,
+					'waf_enabled'                    => 1,
+					'waf_block_sqli'                 => 1,
+					'waf_block_xss'                  => 1,
+					'waf_block_lfi'                  => 1,
+					'waf_block_scanners'             => 1,
+					'waf_auto_blacklist'             => 1,
+					'disable_xmlrpc'                 => 1,
+					'disable_pingbacks'              => 1,
+					'disable_file_edit'              => 1,
+					'two_factor_enabled'             => 1,
+					'two_factor_method'              => 'email',
+					'two_factor_roles'               => array( 'administrator' ),
+					'enforce_strong_passwords'       => 1,
+					'min_password_length'            => 10,
+					'honeypot_protection'            => 1,
+					'hide_wp_version'                => 1,
+					'security_headers_enabled'       => 1,
+					'header_x_content_type_options'  => 1,
+					'header_x_frame_options'         => 'SAMEORIGIN',
+					'header_hsts'                    => 1,
+					'block_enumeration'              => 1,
+					'protect_rest_users'             => 1,
+					'allow_woocommerce_registration' => 1,
+					'block_new_users'                => 0,
+					'protect_images'                 => 0,
+					'protect_text'                   => 0,
+					'block_context_menu'             => 0,
+					'block_image_drag'               => 0,
+					'block_copy_shortcuts'           => 0,
+					'catalog_disable_store'          => 0,
+					'session_single_login'           => 0,
+					'activity_log'                   => 1,
+					'audit_retention_days'           => 45,
+					'force_autoupdate_core'          => 1,
+					'monitor_404'                    => 1,
+					'monitor_404_ignore_bots'        => 1,
+					'email_alert_brute_force'        => 1,
+					'email_alert_waf'                => 1,
+					'email_alert_core_compromise'    => 1,
+				),
+			),
+			'lockdown'    => array(
+				'title'    => __( 'Blindaje Total', 'solutiontech-seguridad-de-acceso' ),
+				'badge'    => __( 'Alta Seguridad', 'solutiontech-seguridad-de-acceso' ),
+				'icon'     => 'dashicons-lock',
+				'desc'     => __( 'Máxima protección para sitios gubernamentales, financieros o bajo ataque activo. Sesión única concurrente con cierre por inactividad (30 min), caducidad de contraseñas cada 90 días, protección de contenido y actualizaciones automáticas completas.', 'solutiontech-seguridad-de-acceso' ),
+				'settings' => array(
+					'enable_login_protection'       => 1,
+					'limit_attempts'                => 1,
+					'max_attempts'                  => 3,
+					'lockout_duration'              => 3600,
+					'progressive_lockout'           => 1,
+					'generic_errors'                => 1,
+					'waf_enabled'                   => 1,
+					'waf_block_sqli'                => 1,
+					'waf_block_xss'                 => 1,
+					'waf_block_lfi'                 => 1,
+					'waf_block_scanners'            => 1,
+					'waf_auto_blacklist'            => 1,
+					'disable_xmlrpc'                => 1,
+					'disable_pingbacks'             => 1,
+					'disable_file_edit'             => 1,
+					'two_factor_enabled'            => 1,
+					'two_factor_method'             => 'email',
+					'two_factor_roles'              => array( 'all' ),
+					'enforce_strong_passwords'      => 1,
+					'min_password_length'           => 14,
+					'password_expiration_days'      => 90,
+					'honeypot_protection'           => 1,
+					'hide_wp_version'               => 1,
+					'security_headers_enabled'      => 1,
+					'header_x_content_type_options' => 1,
+					'header_x_frame_options'        => 'DENY',
+					'header_hsts'                   => 1,
+					'header_x_xss_protection'       => '1; mode=block',
+					'block_enumeration'             => 1,
+					'protect_rest_users'            => 1,
+					'session_single_login'          => 1,
+					'session_idle_minutes'          => 30,
+					'session_new_device_alert'      => 1,
+					'protect_images'                => 1,
+					'protect_text'                  => 1,
+					'block_context_menu'            => 1,
+					'block_image_drag'              => 1,
+					'block_copy_shortcuts'          => 1,
+					'exclude_admins'                => 1,
+					'force_autoupdate_plugins'      => 1,
+					'force_autoupdate_themes'       => 1,
+					'force_autoupdate_core'         => 1,
+					'activity_log'                  => 1,
+					'audit_retention_days'          => 60,
+					'monitor_404'                   => 1,
+					'monitor_404_ignore_bots'       => 1,
+					'email_alert_brute_force'       => 1,
+					'email_alert_waf'               => 1,
+					'email_alert_core_compromise'   => 1,
+				),
+			),
+		);
+	}
+
+	public function handle_apply_preset() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'No tienes permisos para realizar esta acción.', 'solutiontech-seguridad-de-acceso' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'solutiontech_apply_preset_nonce' );
+
+		$preset_id = isset( $_POST['preset_id'] ) ? sanitize_key( wp_unslash( $_POST['preset_id'] ) ) : '';
+		$presets   = $this->get_presets();
+		if ( ! isset( $presets[ $preset_id ] ) ) {
+			wp_safe_redirect( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '&st_notice=preset_invalid' ) );
+			exit;
+		}
+
+		$current_settings = $this->get_settings();
+		$preset_settings  = $presets[ $preset_id ]['settings'];
+		$merged           = array_merge( $current_settings, $preset_settings );
+		$clean            = $this->sanitize_settings( $merged );
+
+		update_option( self::OPTION_SETTINGS, $clean, false );
+		$this->cached_settings = null;
+
+		$this->append_audit_event(
+			'preset_applied',
+			sprintf(
+				/* translators: %s: Preset title */
+				__( 'Se aplicó el perfil de configuración de seguridad: %s', 'solutiontech-seguridad-de-acceso' ),
+				$presets[ $preset_id ]['title']
+			),
+			wp_get_current_user()->user_login
+		);
+
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '&st_notice=preset_applied&st_preset=' . rawurlencode( $presets[ $preset_id ]['title'] ) ) );
+		exit;
+	}
+
+	/* =========================================================================
+	   Acción de Prueba de Webhook (Webhook Testing)
+	   ========================================================================= */
+
+	public function handle_test_webhook() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'No tienes permisos para realizar esta acción.', 'solutiontech-seguridad-de-acceso' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'solutiontech_test_webhook_nonce' );
+
+		$settings = $this->get_settings();
+		$platform = ! empty( $settings['webhook_platform'] ) ? $settings['webhook_platform'] : 'discord';
+
+		if ( 'telegram' === $platform ) {
+			if ( empty( $settings['telegram_bot_token'] ) || empty( $settings['telegram_chat_id'] ) ) {
+				wp_safe_redirect( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '&st_notice=webhook_missing_credentials#activity' ) );
+				exit;
+			}
+		} else {
+			if ( empty( $settings['webhook_url'] ) || ! filter_var( $settings['webhook_url'], FILTER_VALIDATE_URL ) ) {
+				wp_safe_redirect( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '&st_notice=webhook_missing_url#activity' ) );
+				exit;
+			}
+		}
+
+		$test_subject = __( 'Notificación de Prueba de Seguridad', 'solutiontech-seguridad-de-acceso' );
+		$test_body    = sprintf(
+			'<p>%s</p><ul><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li></ul>',
+			esc_html__( 'Esta es una notificación de prueba para certificar la conexión con tu canal de alertas instantáneas.', 'solutiontech-seguridad-de-acceso' ),
+			esc_html__( 'Sitio web', 'solutiontech-seguridad-de-acceso' ),
+			esc_html( home_url() ),
+			esc_html__( 'Plataforma', 'solutiontech-seguridad-de-acceso' ),
+			esc_html( strtoupper( $platform ) ),
+			esc_html__( 'Fecha / Hora', 'solutiontech-seguridad-de-acceso' ),
+			esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
+		);
+
+		$response = $this->send_security_alert_webhook( 'test', $test_subject, $test_body, 'INFO', true );
+
+		if ( is_wp_error( $response ) ) {
+			$error_msg = $response->get_error_message();
+			wp_safe_redirect( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '&st_notice=webhook_test_error&st_msg=' . rawurlencode( $error_msg ) . '#activity' ) );
+			exit;
+		}
+
+		$code = wp_remote_retrieve_response_code( $response );
+		if ( $code >= 200 && $code < 300 ) {
+			wp_safe_redirect( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '&st_notice=webhook_test_success#activity' ) );
+			exit;
+		}
+
+		$body      = wp_remote_retrieve_body( $response );
+		$body_snip = substr( wp_strip_all_tags( $body ), 0, 120 );
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '&st_notice=webhook_test_failed&st_code=' . $code . '&st_msg=' . rawurlencode( $body_snip ) . '#activity' ) );
+		exit;
+	}
+
+	/* =========================================================================
+	   Integración Nativa con Salud del Sitio (WP_Site_Health API)
+	   ========================================================================= */
+
+	public function register_site_health_tests( $tests ) {
+		$tests['direct']['solutiontech_waf'] = array(
+			'label' => __( 'Firewall de Aplicación Web (Micro-WAF)', 'solutiontech-seguridad-de-acceso' ),
+			'test'  => array( $this, 'site_health_test_waf' ),
+		);
+		$tests['direct']['solutiontech_2fa'] = array(
+			'label' => __( 'Autenticación de Dos Factores (2FA)', 'solutiontech-seguridad-de-acceso' ),
+			'test'  => array( $this, 'site_health_test_2fa' ),
+		);
+		$tests['direct']['solutiontech_core_integrity'] = array(
+			'label' => __( 'Integridad Criptográfica del Núcleo de WordPress', 'solutiontech-seguridad-de-acceso' ),
+			'test'  => array( $this, 'site_health_test_core_integrity' ),
+		);
+		$tests['direct']['solutiontech_uploads'] = array(
+			'label' => __( 'Blindaje de Directorio de Subidas (/uploads/)', 'solutiontech-seguridad-de-acceso' ),
+			'test'  => array( $this, 'site_health_test_uploads' ),
+		);
+		$tests['direct']['solutiontech_login_protection'] = array(
+			'label' => __( 'Protección de Ruta de Acceso (wp-login.php)', 'solutiontech-seguridad-de-acceso' ),
+			'test'  => array( $this, 'site_health_test_login_protection' ),
+		);
+		return $tests;
+	}
+
+	public function site_health_test_waf() {
+		$settings = $this->get_settings();
+		$enabled  = ! empty( $settings['waf_enabled'] );
+
+		if ( $enabled ) {
+			return array(
+				'label'       => __( 'El Micro-WAF está activo y protegiendo el sitio contra inyecciones y escáneres', 'solutiontech-seguridad-de-acceso' ),
+				'status'      => 'good',
+				'badge'       => array(
+					'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+					'color' => 'blue',
+				),
+				'description' => sprintf(
+					'<p>%s</p>',
+					__( 'El Firewall de Aplicación Web analiza solicitudes HTTP entrantes y bloquea patrones maliciosos de inyección SQL, Cross-Site Scripting (XSS), inclusión remota de archivos (LFI/RCE) y escáneres automatizados.', 'solutiontech-seguridad-de-acceso' )
+				),
+				'actions'     => sprintf(
+					'<p><a href="%s">%s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#hardening' ) ),
+					__( 'Configurar Firewall', 'solutiontech-seguridad-de-acceso' )
+				),
+				'test'        => 'solutiontech_waf',
+			);
+		}
+
+		return array(
+			'label'       => __( 'El Firewall de Aplicación Web (Micro-WAF) está desactivado', 'solutiontech-seguridad-de-acceso' ),
+			'status'      => 'recommended',
+			'badge'       => array(
+				'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+				'color' => 'orange',
+			),
+			'description' => sprintf(
+				'<p>%s</p>',
+				__( 'Activar el Micro-WAF añade una capa de defensa preventiva frente a vulnerabilidades conocidas y ataques automatizados a WordPress.', 'solutiontech-seguridad-de-acceso' )
+			),
+			'actions'     => sprintf(
+				'<p><a href="%s">%s</a></p>',
+				esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#hardening' ) ),
+				__( 'Activar Micro-WAF', 'solutiontech-seguridad-de-acceso' )
+			),
+			'test'        => 'solutiontech_waf',
+		);
+	}
+
+	public function site_health_test_2fa() {
+		$settings = $this->get_settings();
+		$enabled  = ! empty( $settings['two_factor_enabled'] );
+
+		if ( $enabled ) {
+			$roles = isset( $settings['two_factor_roles'] ) && is_array( $settings['two_factor_roles'] ) ? implode( ', ', $settings['two_factor_roles'] ) : 'administrator';
+			return array(
+				'label'       => __( 'La autenticación de dos factores (2FA) está activa', 'solutiontech-seguridad-de-acceso' ),
+				'status'      => 'good',
+				'badge'       => array(
+					'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+					'color' => 'blue',
+				),
+				'description' => sprintf(
+					'<p>%s</p>',
+					sprintf(
+						/* translators: %s: Protected roles */
+						__( 'La autenticación en dos pasos mediante código seguro por correo está activa y exigida para los roles: %s.', 'solutiontech-seguridad-de-acceso' ),
+						esc_html( $roles )
+					)
+				),
+				'actions'     => sprintf(
+					'<p><a href="%s">%s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#access' ) ),
+					__( 'Gestionar 2FA', 'solutiontech-seguridad-de-acceso' )
+				),
+				'test'        => 'solutiontech_2fa',
+			);
+		}
+
+		return array(
+			'label'       => __( 'La autenticación de dos factores (2FA) no está activada', 'solutiontech-seguridad-de-acceso' ),
+			'status'      => 'recommended',
+			'badge'       => array(
+				'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+				'color' => 'orange',
+			),
+			'description' => sprintf(
+				'<p>%s</p>',
+				__( 'Exigir 2FA a las cuentas con privilegios de administrador previene el secuestro de cuentas por credenciales filtradas o ataques de fuerza bruta.', 'solutiontech-seguridad-de-acceso' )
+			),
+			'actions'     => sprintf(
+				'<p><a href="%s">%s</a></p>',
+				esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#access' ) ),
+				__( 'Activar 2FA para administradores', 'solutiontech-seguridad-de-acceso' )
+			),
+			'test'        => 'solutiontech_2fa',
+		);
+	}
+
+	public function site_health_test_core_integrity() {
+		$core_info = get_option( self::OPTION_CORE_INTEGRITY );
+
+		if ( is_array( $core_info ) && isset( $core_info['status'] ) && 'warning' === $core_info['status'] ) {
+			$modified_count = isset( $core_info['modified'] ) && is_array( $core_info['modified'] ) ? count( $core_info['modified'] ) : 0;
+			$missing_count  = isset( $core_info['missing'] ) && is_array( $core_info['missing'] ) ? count( $core_info['missing'] ) : 0;
+			return array(
+				'label'       => __( '¡Alerta de Seguridad! Se detectaron archivos alterados en el núcleo de WordPress', 'solutiontech-seguridad-de-acceso' ),
+				'status'      => 'critical',
+				'badge'       => array(
+					'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+					'color' => 'red',
+				),
+				'description' => sprintf(
+					'<p>%s</p>',
+					sprintf(
+						/* translators: 1: modified files count, 2: missing files count */
+						__( 'El escáner criptográfico oficial detectó %1$d archivo(s) modificado(s) y %2$d archivo(s) faltante(s) en la instalación base de WordPress. Esto puede ser indicio de una infección por malware o manipulación no autorizada.', 'solutiontech-seguridad-de-acceso' ),
+						$modified_count,
+						$missing_count
+					)
+				),
+				'actions'     => sprintf(
+					'<p><a href="%s">%s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#diagnostics' ) ),
+					__( 'Revisar archivos alterados en Diagnóstico', 'solutiontech-seguridad-de-acceso' )
+				),
+				'test'        => 'solutiontech_core_integrity',
+			);
+		}
+
+		if ( is_array( $core_info ) && isset( $core_info['status'] ) && 'clean' === $core_info['status'] ) {
+			return array(
+				'label'       => __( 'La integridad criptográfica del núcleo de WordPress es 100% auténtica', 'solutiontech-seguridad-de-acceso' ),
+				'status'      => 'good',
+				'badge'       => array(
+					'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+					'color' => 'blue',
+				),
+				'description' => sprintf(
+					'<p>%s</p>',
+					__( 'Todos los archivos oficiales de WordPress coinciden exactamente con los hashes criptográficos MD5 certificados emitidos por WordPress.org.', 'solutiontech-seguridad-de-acceso' )
+				),
+				'actions'     => sprintf(
+					'<p><a href="%s">%s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#diagnostics' ) ),
+					__( 'Ver detalles en Diagnóstico', 'solutiontech-seguridad-de-acceso' )
+				),
+				'test'        => 'solutiontech_core_integrity',
+			);
+		}
+
+		return array(
+			'label'       => __( 'No se ha ejecutado un análisis reciente de integridad del núcleo', 'solutiontech-seguridad-de-acceso' ),
+			'status'      => 'recommended',
+			'badge'       => array(
+				'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+				'color' => 'orange',
+			),
+			'description' => sprintf(
+				'<p>%s</p>',
+				__( 'Puedes verificar si los archivos del núcleo han sido manipulados ejecutando el comprobador criptográfico en la sección Diagnóstico.', 'solutiontech-seguridad-de-acceso' )
+			),
+			'actions'     => sprintf(
+				'<p><a href="%s">%s</a></p>',
+				esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#diagnostics' ) ),
+				__( 'Ejecutar comprobación de integridad', 'solutiontech-seguridad-de-acceso' )
+			),
+			'test'        => 'solutiontech_core_integrity',
+		);
+	}
+
+	public function site_health_test_uploads() {
+		$scan = $this->scan_uploads_for_php_files();
+
+		if ( 'clean' === $scan['status'] ) {
+			return array(
+				'label'       => __( 'La carpeta de subidas (/wp-content/uploads/) está libre de scripts PHP ejecutables', 'solutiontech-seguridad-de-acceso' ),
+				'status'      => 'good',
+				'badge'       => array(
+					'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+					'color' => 'blue',
+				),
+				'description' => sprintf(
+					'<p>%s</p>',
+					__( 'No se encontraron scripts ejecutables (.php, .phtml, etc.) en el directorio de subidas multimedia, previniendo la ejecución de puertas traseras (web shells).', 'solutiontech-seguridad-de-acceso' )
+				),
+				'actions'     => sprintf(
+					'<p><a href="%s">%s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#diagnostics' ) ),
+					__( 'Ver diagnóstico de subidas', 'solutiontech-seguridad-de-acceso' )
+				),
+				'test'        => 'solutiontech_uploads',
+			);
+		}
+
+		return array(
+			'label'       => sprintf(
+				/* translators: %d: count of suspicious files */
+				__( '¡Atención! Se detectaron %d archivo(s) PHP en la carpeta de subidas', 'solutiontech-seguridad-de-acceso' ),
+				$scan['count']
+			),
+			'status'      => 'critical',
+			'badge'       => array(
+				'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+				'color' => 'red',
+			),
+			'description' => sprintf(
+				'<p>%s</p>',
+				__( 'La presencia de scripts PHP en el directorio de medios es altamente anómala y con frecuencia representa una puerta trasera (backdoor) cargada por un atacante.', 'solutiontech-seguridad-de-acceso' )
+			),
+			'actions'     => sprintf(
+				'<p><a href="%s">%s</a></p>',
+				esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#diagnostics' ) ),
+				__( 'Inspeccionar archivos sospechosos', 'solutiontech-seguridad-de-acceso' )
+			),
+			'test'        => 'solutiontech_uploads',
+		);
+	}
+
+	public function site_health_test_login_protection() {
+		$settings = $this->get_settings();
+		$enabled  = $this->login_protection_enabled();
+
+		if ( $enabled ) {
+			return array(
+				'label'       => __( 'La URL estándar de acceso (wp-login.php) está oculta y protegida', 'solutiontech-seguridad-de-acceso' ),
+				'status'      => 'good',
+				'badge'       => array(
+					'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+					'color' => 'blue',
+				),
+				'description' => sprintf(
+					'<p>%s</p>',
+					__( 'El acceso estándar está restringido mediante una URL secreta personalizada, reduciendo el 99% de los ataques de fuerza bruta automatizados dirigidos a wp-login.php.', 'solutiontech-seguridad-de-acceso' )
+				),
+				'actions'     => sprintf(
+					'<p><a href="%s">%s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#access' ) ),
+					__( 'Ver ajustes de acceso', 'solutiontech-seguridad-de-acceso' )
+				),
+				'test'        => 'solutiontech_login_protection',
+			);
+		}
+
+		return array(
+			'label'       => __( 'La URL de acceso no está protegida (wp-login.php expuesto)', 'solutiontech-seguridad-de-acceso' ),
+			'status'      => 'recommended',
+			'badge'       => array(
+				'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+				'color' => 'orange',
+			),
+			'description' => sprintf(
+				'<p>%s</p>',
+				__( 'wp-login.php es el objetivo principal de los bots y ataques de fuerza bruta masivos en WordPress. Se recomienda activar la URL personalizada de acceso.', 'solutiontech-seguridad-de-acceso' )
+			),
+			'actions'     => sprintf(
+				'<p><a href="%s">%s</a></p>',
+				esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#access' ) ),
+				__( 'Activar protección de acceso', 'solutiontech-seguridad-de-acceso' )
+			),
+			'test'        => 'solutiontech_login_protection',
+		);
 	}
 
 	public function plugin_action_links( $links ) {
