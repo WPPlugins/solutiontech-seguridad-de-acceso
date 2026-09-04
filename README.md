@@ -4,11 +4,18 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
-## Versión 1.30.0
+## Versión 1.40.0
 
-Perfiles de configuración rápida en 1 clic (Presets para blogs, webs recomendadas, WooCommerce y blindaje total), alertas instantáneas en tiempo real por Webhooks (Discord, Slack, Telegram y JSON genérico con botón de prueba interactivo) e integración nativa y certificada con la herramienta "Salud del Sitio" (WP_Site_Health API) de WordPress con 5 chequeos oficiales.
+Escáner de vulnerabilidades conocidas (CVE) para WordPress Core, plugins y temas instalados contra bases de datos públicas especializadas (WPVulnerability Intelligence), nuevo panel y acceso en menú lateral "Escáner CVE", alertas proactivas en WP-Cron por Email/Webhooks e integración del 6º chequeo oficial en "Salud del Sitio" de WordPress.
 
 El plugin no modifica archivos del núcleo ni `.htaccess` y no envía telemetría a Solutiontech. Las alertas por correo y webhooks son opcionales y se entregan directamente a tus canales.
+
+## Novedades 1.40.0
+
+- **Escáner de Vulnerabilidades Conocidas (CVE)**: Inspección exhaustiva del núcleo de WordPress, plugins y temas contra registros públicos oficiales de CVEs y vulnerabilidades conocidas, evaluando operadores de versiones afectadas y versiones con parche disponible.
+- **Pestaña y Menú Lateral "Escáner CVE"**: Acceso directo desde la barra de navegación del plugin a una interfaz dedicada con métricas de severidad (Crítica, Alta, Media, Baja), botón de escaneo inmediato, resumen de componentes analizados y tabla con enlace directo a CVE.org / NVD.
+- **Alertas Proactivas Programadas (WP-Cron)**: Tarea periódica desatendida que comprueba si los componentes instalados han reportado nuevas vulnerabilidades críticas y envía alertas de inmediato a tus correos y canales Webhook (Discord, Slack, Telegram o JSON).
+- **Chequeo en Salud del Sitio (`WP_Site_Health`)**: 6º control nativo de seguridad que certifica si la instalación cuenta con plugins o temas vulnerables sin parchar.
 
 ## Novedades 1.30.0
 

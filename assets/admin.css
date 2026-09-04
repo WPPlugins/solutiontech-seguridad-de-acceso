@@ -896,3 +896,117 @@
   background: #d97706 !important;
 }
 
+/* ==========================================================================
+   CVE Vulnerability Scanner Panel & Badges
+   ========================================================================== */
+
+.st-cve-panel-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.st-cve-hero-card {
+  background: #fff;
+  border: 1px solid var(--st-border);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(34,60,106,.05);
+  padding: 24px;
+}
+
+.st-cve-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.st-cve-radar-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-shadow: 0 4px 16px rgba(24,59,107,.12);
+}
+
+.st-cve-radar-icon.is-clean {
+  background: linear-gradient(135deg, #065f46, #047857);
+  color: #34d399;
+}
+
+.st-cve-radar-icon.is-vulnerable {
+  background: linear-gradient(135deg, #991b1b, #dc2626);
+  color: #fecaca;
+}
+
+.st-cve-radar-icon .dashicons {
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+}
+
+.st-cve-hero-text {
+  flex-grow: 1;
+}
+
+.st-cve-hero-text h2 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--st-navy);
+  margin: 4px 0;
+}
+
+.st-cve-hero-text p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.st-cve-hero-action {
+  flex-shrink: 0;
+}
+
+.st-cve-scan-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 10px 20px !important;
+  font-weight: 700 !important;
+  height: auto !important;
+}
+
+.st-cve-clean-card {
+  text-align: center;
+  padding: 48px 24px !important;
+  border-radius: 18px;
+}
+
+.st-cve-clean-banner h3 {
+  font-size: 18px;
+  color: #065f46;
+  margin: 14px 0 6px 0;
+  font-weight: 700;
+}
+
+.st-cve-clean-banner p {
+  color: #475569;
+  font-size: 14px;
+  margin: 4px auto;
+  max-width: 600px;
+}
+
+.st-cve-clean-banner .description {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+@media (max-width: 782px) {
+  .st-cve-hero-main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+

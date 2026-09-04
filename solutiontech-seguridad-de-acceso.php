@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Protects WordPress access with a custom login URL, rate limiting, session controls, redirects, auditing, and optional content protection.
- * Version:           1.30.0
+ * Version:           1.40.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -25,9 +25,10 @@ require_once __DIR__ . '/includes/class-geoip.php';
 require_once __DIR__ . '/includes/class-session-manager.php';
 require_once __DIR__ . '/includes/class-diagnostics.php';
 require_once __DIR__ . '/includes/class-qr-code.php';
+require_once __DIR__ . '/includes/class-cve-scanner.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                = '1.30.0';
+	const VERSION                = '1.40.0';
 	const OPTION_SLUG            = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS        = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS            = 'solutiontech_seguridad_acceso_logs';
@@ -61,6 +62,7 @@ final class Solutiontech_Seguridad_Acceso {
 
 		// Tareas asíncronas en segundo plano (WP-Cron).
 		add_action( self::CRON_DAILY_CLEANUP, array( $this, 'do_daily_cleanup' ) );
+		add_action( 'solutiontech_seguridad_acceso_cve_alert', array( $this, 'dispatch_cve_alert' ) );
 
 		// Widget de escritorio de WordPress.
 		add_action( 'wp_dashboard_setup', array( $this, 'register_dashboard_widget' ) );
@@ -197,6 +199,7 @@ final class Solutiontech_Seguridad_Acceso {
 			add_action( 'admin_post_solutiontech_seguridad_acceso_export_threats_csv', array( $this, 'handle_export_threats_csv' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_apply_preset', array( $this, 'handle_apply_preset' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_test_webhook', array( $this, 'handle_test_webhook' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_run_cve_scan', array( $this, 'handle_run_cve_scan' ) );
 			add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( $this, 'plugin_action_links' ) );
 		}
 	}
@@ -1984,9 +1987,8 @@ final class Solutiontech_Seguridad_Acceso {
 					$color = 15701528; // Naranja (#ef9618)
 				}
 				$payload = array(
-					'username'   => 'Solutiontech Security',
-					'avatar_url' => 'https://s.w.org/favicon.ico',
-					'embeds'     => array(
+					'username' => 'Solutiontech Security',
+					'embeds'   => array(
 						array(
 							'title'       => '🛡️ ' . $subject,
 							'description' => substr( $clean_body, 0, 2048 ),
@@ -5034,6 +5036,40 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				</div>
 			</div>
 
+			<!-- CVE Vulnerability Intelligence Banner in Threat Center -->
+			<?php
+			$cve_threat_data  = Solutiontech_Seguridad_Acceso_CVE_Scanner::instance()->get_scan_results();
+			$cve_threat_clean = empty( $cve_threat_data['total_vulnerabilities'] );
+			?>
+			<section class="st-card" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: <?php echo $cve_threat_clean ? '#f0fdf4' : '#fef2f2'; ?>; border-color: <?php echo $cve_threat_clean ? '#bbf7d0' : '#fecaca'; ?>; flex-wrap: wrap; gap: 14px; margin-top: 18px; margin-bottom: 18px;">
+				<div style="display: flex; align-items: center; gap: 14px;">
+					<span class="dashicons <?php echo $cve_threat_clean ? 'dashicons-shield-alt' : 'dashicons-warning'; ?>" style="font-size: 28px; width: 28px; height: 28px; color: <?php echo $cve_threat_clean ? '#16a34a' : '#dc2626'; ?>;"></span>
+					<div>
+						<strong style="font-size: 14px; color: <?php echo $cve_threat_clean ? '#166534' : '#991b1b'; ?>;">
+							<?php
+							if ( $cve_threat_clean ) {
+								esc_html_e( 'Escáner CVE: 0 Vulnerabilidades detectadas en Core, Plugins y Temas', 'solutiontech-seguridad-de-acceso' );
+							} else {
+								echo esc_html(
+									sprintf(
+										/* translators: %d: Number of detected vulnerabilities. */
+										__( 'Escáner CVE: ¡Se detectaron %d vulnerabilidades conocidas!', 'solutiontech-seguridad-de-acceso' ),
+										(int) $cve_threat_data['total_vulnerabilities']
+									)
+								);
+							}
+							?>
+						</strong>
+						<p style="margin: 2px 0 0 0; font-size: 12px; color: #64748b;">
+							<?php esc_html_e( 'Análisis proactivo contra la base de datos pública global de seguridad de WordPress.', 'solutiontech-seguridad-de-acceso' ); ?>
+						</p>
+					</div>
+				</div>
+				<button type="button" class="button button-small <?php echo $cve_threat_clean ? 'button-secondary' : 'button-primary'; ?>" data-st-status-link="cve" style="font-weight: 600;">
+					<?php esc_html_e( 'Abrir Escáner CVE', 'solutiontech-seguridad-de-acceso' ); ?> →
+				</button>
+			</section>
+
 			<!-- Distribution Chart & Top Attackers Grid -->
 			<div class="st-threat-grid-2">
 				<!-- Threat Vector Distribution -->
@@ -5282,6 +5318,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 						<p class="st-nav-group"><?php esc_html_e( 'Supervisión y Control', 'solutiontech-seguridad-de-acceso' ); ?></p>
 						<button type="button" class="st-nav-item" data-st-nav="threats"><span class="dashicons dashicons-shield" aria-hidden="true"></span><?php esc_html_e( 'Centro de Amenazas', 'solutiontech-seguridad-de-acceso' ); ?></button>
+						<button type="button" class="st-nav-item" data-st-nav="cve"><span class="dashicons dashicons-search" aria-hidden="true"></span><?php esc_html_e( 'Escáner CVE', 'solutiontech-seguridad-de-acceso' ); ?></button>
 						<button type="button" class="st-nav-item" data-st-nav="activity"><span class="dashicons dashicons-list-view" aria-hidden="true"></span><?php esc_html_e( 'Actividad', 'solutiontech-seguridad-de-acceso' ); ?></button>
 						<button type="button" class="st-nav-item" data-st-nav="tools"><span class="dashicons dashicons-admin-tools" aria-hidden="true"></span><?php esc_html_e( 'Herramientas', 'solutiontech-seguridad-de-acceso' ); ?></button>
 						<button type="button" class="st-nav-item" data-st-nav="diagnostics"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span><?php esc_html_e( 'Diagnóstico', 'solutiontech-seguridad-de-acceso' ); ?></button>
@@ -5306,15 +5343,17 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 			if ( 'preset_applied' === $st_notice ) : ?>
-				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( '¡Perfil de seguridad aplicado!', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo esc_html( sprintf( __( 'Se han aplicado con éxito las directivas de seguridad para el perfil: %s.', 'solutiontech-seguridad-de-acceso' ), $st_preset ) ); ?></p></div>
+				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( '¡Perfil de seguridad aplicado!', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo esc_html( sprintf( /* translators: %s: name of the applied security profile. */ __( 'Se han aplicado con éxito las directivas de seguridad para el perfil: %s.', 'solutiontech-seguridad-de-acceso' ), $st_preset ) ); ?></p></div>
 			<?php elseif ( 'preset_invalid' === $st_notice ) : ?>
 				<div class="notice notice-error is-dismissible inline"><p><?php esc_html_e( 'El perfil de configuración seleccionado no es válido.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'cve_scanned' === $st_notice ) : ?>
+				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( '¡Escaneo de vulnerabilidades CVE completado!', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Se ha analizado la integridad del núcleo de WordPress, los plugins y temas instalados contra la base de datos global de vulnerabilidades.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
 			<?php elseif ( 'webhook_test_success' === $st_notice ) : ?>
 				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( '¡Conexión de Webhook exitosa!', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'La notificación de prueba fue entregada correctamente a la plataforma configurada.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
 			<?php elseif ( 'webhook_test_failed' === $st_notice ) : ?>
-				<div class="notice notice-error is-dismissible inline"><p><strong><?php esc_html_e( 'Error en la prueba de Webhook.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo esc_html( sprintf( __( 'El servidor de destino respondió con código HTTP %1$d. Respuesta: %2$s', 'solutiontech-seguridad-de-acceso' ), $st_code, $st_msg ) ); ?></p></div>
+				<div class="notice notice-error is-dismissible inline"><p><strong><?php esc_html_e( 'Error en la prueba de Webhook.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo esc_html( sprintf( /* translators: 1: HTTP response code, 2: response body. */ __( 'El servidor de destino respondió con código HTTP %1$d. Respuesta: %2$s', 'solutiontech-seguridad-de-acceso' ), $st_code, $st_msg ) ); ?></p></div>
 			<?php elseif ( 'webhook_test_error' === $st_notice ) : ?>
-				<div class="notice notice-error is-dismissible inline"><p><strong><?php esc_html_e( 'Error de conexión en Webhook.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo esc_html( sprintf( __( 'No fue posible conectar con el endpoint del webhook: %s', 'solutiontech-seguridad-de-acceso' ), $st_msg ) ); ?></p></div>
+				<div class="notice notice-error is-dismissible inline"><p><strong><?php esc_html_e( 'Error de conexión en Webhook.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo esc_html( sprintf( /* translators: %s: connection error message. */ __( 'No fue posible conectar con el endpoint del webhook: %s', 'solutiontech-seguridad-de-acceso' ), $st_msg ) ); ?></p></div>
 			<?php elseif ( 'webhook_missing_url' === $st_notice ) : ?>
 				<div class="notice notice-warning is-dismissible inline"><p><?php esc_html_e( 'Ingresa una URL válida de webhook antes de ejecutar la prueba.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
 			<?php elseif ( 'webhook_missing_credentials' === $st_notice ) : ?>
@@ -5376,6 +5415,17 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 								<small><?php echo ! empty( $settings['activity_log'] ) ? esc_html__( 'Trazabilidad activa', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Desactivado', 'solutiontech-seguridad-de-acceso' ); ?></small>
 							</div>
 						</button>
+						<?php
+						$cve_data_overview  = Solutiontech_Seguridad_Acceso_CVE_Scanner::instance()->get_scan_results();
+						$cve_clean_overview = empty( $cve_data_overview['total_vulnerabilities'] );
+						?>
+						<button type="button" class="st-kpi-item <?php echo $cve_clean_overview ? 'is-on' : 'is-off'; ?>" data-st-status-link="cve">
+							<span class="dashicons <?php echo $cve_clean_overview ? 'dashicons-search' : 'dashicons-warning'; ?>"></span>
+							<div class="st-kpi-info">
+								<strong><?php esc_html_e( 'Escáner CVE', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+								<small><?php echo $cve_clean_overview ? esc_html__( '0 Vulnerabilidades', 'solutiontech-seguridad-de-acceso' ) : esc_html( sprintf( /* translators: %d: number of detected vulnerabilities. */ __( '%d CVEs Detectadas', 'solutiontech-seguridad-de-acceso' ), (int) $cve_data_overview['total_vulnerabilities'] ) ); ?></small>
+							</div>
+						</button>
 					</div>
 				</section>
 
@@ -5400,14 +5450,13 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 								</div>
 								<h3><?php echo esc_html( $preset_data['title'] ); ?></h3>
 								<p><?php echo esc_html( $preset_data['desc'] ); ?></p>
-								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return window.confirm('<?php echo esc_js( sprintf( __( '¿Deseas aplicar el perfil \"%s\"? Se ajustarán las opciones de seguridad recomendadas para este modo.', 'solutiontech-seguridad-de-acceso' ), $preset_data['title'] ) ); ?>');">
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return window.confirm('<?php echo esc_js( sprintf( /* translators: %s: profile title */ __( '¿Deseas aplicar el perfil «%s»? Se ajustarán las opciones de seguridad recomendadas para este modo.', 'solutiontech-seguridad-de-acceso' ), $preset_data['title'] ) ); ?>');">
 									<input type="hidden" name="action" value="solutiontech_seguridad_acceso_apply_preset">
 									<input type="hidden" name="preset_id" value="<?php echo esc_attr( $preset_key ); ?>">
 									<?php wp_nonce_field( 'solutiontech_apply_preset_nonce' ); ?>
 									<button type="submit" class="button <?php echo 'recommended' === $preset_key ? 'button-primary' : 'button-secondary'; ?> st-preset-apply-btn">
 										<span class="dashicons dashicons-yes" aria-hidden="true"></span>
 										<?php echo esc_html( sprintf( /* translators: %s: preset title */ __( 'Aplicar %s', 'solutiontech-seguridad-de-acceso' ), $preset_data['title'] ) ); ?>
-									</button>
 								</form>
 							</div>
 						<?php endforeach; ?>
@@ -6022,6 +6071,10 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 			<div class="st-panel-stack" data-st-panel="threats">
 				<?php $this->render_threat_center_panel( $all_logs, $settings ); ?>
+			</div>
+
+			<div class="st-panel-stack" data-st-panel="cve">
+				<?php $this->render_cve_scanner_panel(); ?>
 			</div>
 
 			<section id="st-card-audit-log" class="st-card st-logs-card" data-st-panel="activity">
@@ -7036,6 +7089,10 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			'label' => __( 'Protección de Ruta de Acceso (wp-login.php)', 'solutiontech-seguridad-de-acceso' ),
 			'test'  => array( $this, 'site_health_test_login_protection' ),
 		);
+		$tests['direct']['solutiontech_cve_vulnerabilities'] = array(
+			'label' => __( 'Escáner de Vulnerabilidades Conocidas (CVE)', 'solutiontech-seguridad-de-acceso' ),
+			'test'  => array( $this, 'site_health_test_cve_vulnerabilities' ),
+		);
 		return $tests;
 	}
 
@@ -7297,6 +7354,367 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			),
 			'test'        => 'solutiontech_login_protection',
 		);
+	}
+
+	public function site_health_test_cve_vulnerabilities() {
+		$results  = Solutiontech_Seguridad_Acceso_CVE_Scanner::instance()->get_scan_results();
+		$total    = isset( $results['total_vulnerabilities'] ) ? absint( $results['total_vulnerabilities'] ) : 0;
+		$critical = isset( $results['critical_count'] ) ? absint( $results['critical_count'] ) : 0;
+		$high     = isset( $results['high_count'] ) ? absint( $results['high_count'] ) : 0;
+
+		if ( 0 === $total ) {
+			return array(
+				'label'       => __( 'Plugins, temas y núcleo de WordPress libres de vulnerabilidades conocidas (CVE)', 'solutiontech-seguridad-de-acceso' ),
+				'status'      => 'good',
+				'badge'       => array(
+					'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+					'color' => 'blue',
+				),
+				'description' => sprintf(
+					'<p>%s</p>',
+					__( 'El escáner de vulnerabilidades CVE de Solutiontech no encontró fallas de seguridad conocidas en tus componentes instalados.', 'solutiontech-seguridad-de-acceso' )
+				),
+				'actions'     => sprintf(
+					'<p><a href="%s">%s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#cve' ) ),
+					__( 'Ver Escáner CVE', 'solutiontech-seguridad-de-acceso' )
+				),
+				'test'        => 'solutiontech_cve_vulnerabilities',
+			);
+		}
+
+		$status = $critical > 0 ? 'critical' : 'recommended';
+		$color  = $critical > 0 ? 'red' : 'orange';
+
+		return array(
+			'label'       => sprintf(
+				/* translators: %d: number of vulnerabilities */
+				__( '¡Atención! Se detectaron %d vulnerabilidades conocidas en plugins o temas instalados', 'solutiontech-seguridad-de-acceso' ),
+				$total
+			),
+			'status'      => $status,
+			'badge'       => array(
+				'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+				'color' => $color,
+			),
+			'description' => sprintf(
+				'<p>%s</p>',
+				sprintf(
+					/* translators: 1: total vulns, 2: critical vulns, 3: high vulns */
+					__( 'Se identificaron %1$d vulnerabilidades en los componentes de tu sitio (%2$d críticas, %3$d altas). Se recomienda actualizar los plugins y temas afectados a la brevedad.', 'solutiontech-seguridad-de-acceso' ),
+					$total,
+					$critical,
+					$high
+				)
+			),
+			'actions'     => sprintf(
+				'<p><a href="%s">%s</a></p>',
+				esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#cve' ) ),
+				__( 'Inspeccionar y Actualizar en Escáner CVE', 'solutiontech-seguridad-de-acceso' )
+			),
+			'test'        => 'solutiontech_cve_vulnerabilities',
+		);
+	}
+
+	public function handle_run_cve_scan() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_run_cve_scan' );
+		Solutiontech_Seguridad_Acceso_CVE_Scanner::instance()->perform_scan();
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'cve_scanned' ), admin_url( 'admin.php' ) ) . '#cve' );
+		exit;
+	}
+
+	public function dispatch_cve_alert( $cve_data ) {
+		$total    = isset( $cve_data['total_vulnerabilities'] ) ? absint( $cve_data['total_vulnerabilities'] ) : 0;
+		$critical = isset( $cve_data['critical_count'] ) ? absint( $cve_data['critical_count'] ) : 0;
+		$high     = isset( $cve_data['high_count'] ) ? absint( $cve_data['high_count'] ) : 0;
+
+		$subject = sprintf(
+			/* translators: %d: number of vulnerabilities */
+			__( 'Alerta de Seguridad: %d vulnerabilidades conocidas detectadas en tu sitio', 'solutiontech-seguridad-de-acceso' ),
+			$total
+		);
+
+		$body = sprintf(
+			/* translators: 1: site name, 2: total vulns, 3: critical count, 4: high count */
+			__( 'El Escáner CVE de Solutiontech ha detectado %2$d vulnerabilidades en %1$s (%3$d críticas, %4$d altas).', 'solutiontech-seguridad-de-acceso' ),
+			get_bloginfo( 'name' ),
+			$total,
+			$critical,
+			$high
+		) . "\n\n" . __( 'Por favor ingresa a tu panel de WordPress > Seguridad de Acceso > Escáner CVE para actualizar los componentes afectados de inmediato.', 'solutiontech-seguridad-de-acceso' );
+
+		$this->send_security_alert_email( 'cve_vulnerabilities', $subject, $body );
+		$severity = $critical > 0 ? 'CRÍTICA' : 'ALTA';
+		$this->send_security_alert_webhook( 'cve_vulnerabilities', $subject, $body, $severity );
+	}
+
+	public function render_cve_scanner_panel() {
+		$scanner       = Solutiontech_Seguridad_Acceso_CVE_Scanner::instance();
+		$results       = $scanner->get_scan_results();
+		$timestamp     = isset( $results['timestamp'] ) ? absint( $results['timestamp'] ) : 0;
+		$is_scanned    = $timestamp > 0;
+		$is_clean      = $is_scanned && empty( $results['total_vulnerabilities'] );
+		$total         = isset( $results['total_vulnerabilities'] ) ? absint( $results['total_vulnerabilities'] ) : 0;
+		$critical      = isset( $results['critical_count'] ) ? absint( $results['critical_count'] ) : 0;
+		$high          = isset( $results['high_count'] ) ? absint( $results['high_count'] ) : 0;
+		$medium        = isset( $results['medium_count'] ) ? absint( $results['medium_count'] ) : 0;
+		$low           = isset( $results['low_count'] ) ? absint( $results['low_count'] ) : 0;
+		$plugins_cnt   = isset( $results['plugins_scanned'] ) ? absint( $results['plugins_scanned'] ) : 0;
+		$themes_cnt    = isset( $results['themes_scanned'] ) ? absint( $results['themes_scanned'] ) : 0;
+		$items         = isset( $results['vulnerable_items'] ) && is_array( $results['vulnerable_items'] ) ? $results['vulnerable_items'] : array();
+		$audited_items = isset( $results['audited_items'] ) && is_array( $results['audited_items'] ) ? $results['audited_items'] : array();
+		?>
+		<div class="st-cve-panel-wrap">
+			<!-- Hero Card -->
+			<section class="st-card st-cve-hero-card">
+				<div class="st-cve-hero-main">
+					<div class="st-cve-radar-icon <?php echo ! $is_scanned ? '' : ( $is_clean ? 'is-clean' : 'is-vulnerable' ); ?>">
+						<span class="dashicons <?php echo ! $is_scanned ? 'dashicons-search' : ( $is_clean ? 'dashicons-yes-alt' : 'dashicons-warning' ); ?>"></span>
+					</div>
+					<div class="st-cve-hero-text">
+						<div class="st-pill-row">
+							<?php if ( ! $is_scanned ) : ?>
+								<span class="st-pill st-pill-score st-pill-mid">
+									<?php esc_html_e( 'Estado: Pendiente de análisis', 'solutiontech-seguridad-de-acceso' ); ?>
+								</span>
+								<span class="st-pill st-pill-muted">
+									<?php esc_html_e( 'Sin análisis previo', 'solutiontech-seguridad-de-acceso' ); ?>
+								</span>
+							<?php else : ?>
+								<span class="st-pill st-pill-score <?php echo $is_clean ? 'st-pill-high' : 'st-pill-low'; ?>">
+									<?php
+									if ( $is_clean ) {
+										esc_html_e( 'Estado: Seguro (0 CVEs)', 'solutiontech-seguridad-de-acceso' );
+									} else {
+										echo esc_html(
+											sprintf(
+												/* translators: %d: number of detected vulnerabilities */
+												__( 'Riesgo Detectado: %d Vulnerabilidades', 'solutiontech-seguridad-de-acceso' ),
+												$total
+											)
+										);
+									}
+									?>
+								</span>
+								<span class="st-pill st-pill-muted">
+									<?php
+									echo esc_html(
+										sprintf(
+											/* translators: %s: formatted scan date and time */
+											__( 'Último escaneo: %s', 'solutiontech-seguridad-de-acceso' ),
+											wp_date( 'Y-m-d H:i:s', $timestamp )
+										)
+									);
+									?>
+								</span>
+								<span class="st-pill st-pill-muted">
+									<?php
+									echo esc_html(
+										sprintf(
+											/* translators: 1: number of scanned plugins, 2: number of scanned themes */
+											__( 'Auditados: %1$d plugins, %2$d temas y Core', 'solutiontech-seguridad-de-acceso' ),
+											$plugins_cnt,
+											$themes_cnt
+										)
+									);
+									?>
+								</span>
+							<?php endif; ?>
+						</div>
+						<h2><?php esc_html_e( 'Escáner de Vulnerabilidades Conocidas (CVE)', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+						<p><?php esc_html_e( 'Inspección criptográfica y heurística del núcleo de WordPress, plugins y temas contra la base de datos pública global de CVEs (WPVulnerability Intelligence).', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					</div>
+					<div class="st-cve-hero-action">
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="solutiontech_seguridad_acceso_run_cve_scan">
+							<?php wp_nonce_field( 'solutiontech_seguridad_acceso_run_cve_scan' ); ?>
+							<button type="submit" class="button button-primary button-hero st-cve-scan-btn">
+								<span class="dashicons dashicons-update" aria-hidden="true"></span>
+								<?php esc_html_e( 'Escanear ahora', 'solutiontech-seguridad-de-acceso' ); ?>
+							</button>
+						</form>
+					</div>
+				</div>
+			</section>
+
+			<!-- 4 Severity KPIs -->
+			<div class="st-threat-kpis st-cve-kpis">
+				<div class="st-threat-kpi-card">
+					<div class="st-threat-kpi-num" style="color: #ef4444;"><?php echo esc_html( $critical ); ?></div>
+					<div class="st-threat-kpi-label"><?php esc_html_e( 'Vulnerabilidades Críticas', 'solutiontech-seguridad-de-acceso' ); ?></div>
+					<div class="st-threat-kpi-sub"><?php esc_html_e( 'RCE, SQLi y evasión de privilegios', 'solutiontech-seguridad-de-acceso' ); ?></div>
+				</div>
+				<div class="st-threat-kpi-card">
+					<div class="st-threat-kpi-num" style="color: #f59e0b;"><?php echo esc_html( $high ); ?></div>
+					<div class="st-threat-kpi-label"><?php esc_html_e( 'Vulnerabilidades Altas', 'solutiontech-seguridad-de-acceso' ); ?></div>
+					<div class="st-threat-kpi-sub"><?php esc_html_e( 'Acceso no autorizado y escalada', 'solutiontech-seguridad-de-acceso' ); ?></div>
+				</div>
+				<div class="st-threat-kpi-card">
+					<div class="st-threat-kpi-num" style="color: #eab308;"><?php echo esc_html( $medium ); ?></div>
+					<div class="st-threat-kpi-label"><?php esc_html_e( 'Vulnerabilidades Medias', 'solutiontech-seguridad-de-acceso' ); ?></div>
+					<div class="st-threat-kpi-sub"><?php esc_html_e( 'XSS, CSRF y exposición de datos', 'solutiontech-seguridad-de-acceso' ); ?></div>
+				</div>
+				<div class="st-threat-kpi-card">
+					<div class="st-threat-kpi-num" style="color: #0284c7;"><?php echo esc_html( $low ); ?></div>
+					<div class="st-threat-kpi-label"><?php esc_html_e( 'Vulnerabilidades Bajas / Info', 'solutiontech-seguridad-de-acceso' ); ?></div>
+					<div class="st-threat-kpi-sub"><?php esc_html_e( 'Bajo impacto o vectores restringidos', 'solutiontech-seguridad-de-acceso' ); ?></div>
+				</div>
+			</div>
+
+			<!-- Main Status Section -->
+			<?php if ( ! $is_scanned ) : ?>
+				<section class="st-card st-cve-clean-card">
+					<div class="st-cve-clean-banner">
+						<span class="dashicons dashicons-search" style="font-size: 48px; width: 48px; height: 48px; color: #0284c7;"></span>
+						<h3><?php esc_html_e( 'Aún no se ha realizado el primer escaneo de vulnerabilidades', 'solutiontech-seguridad-de-acceso' ); ?></h3>
+						<p><?php esc_html_e( 'Haz clic en el botón «Escanear ahora» para contrastar la versión de tu núcleo de WordPress, plugins y temas con la base de datos pública global de seguridad.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					</div>
+				</section>
+			<?php elseif ( $is_clean ) : ?>
+				<section class="st-card st-cve-clean-card">
+					<div class="st-cve-clean-banner">
+						<span class="dashicons dashicons-shield-alt" style="font-size: 48px; width: 48px; height: 48px; color: #10b981;"></span>
+						<h3><?php esc_html_e( '¡Excelente! No se detectaron vulnerabilidades conocidas.', 'solutiontech-seguridad-de-acceso' ); ?></h3>
+						<p><?php esc_html_e( 'Todos los plugins y temas instalados, así como el núcleo de WordPress, están libres de reportes CVE públicos conocidos en la versión actual.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+						<p class="description"><?php esc_html_e( 'El escáner continuará ejecutándose automáticamente en segundo plano todos los días para advertirte de inmediato si surge un nuevo vector de ataque.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					</div>
+				</section>
+			<?php else : ?>
+				<section class="st-card st-logs-card">
+					<div class="st-card-head">
+						<div>
+							<h2><?php esc_html_e( 'Detalle de Vulnerabilidades Detectadas', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+							<p><?php esc_html_e( 'Se recomienda actualizar o mitigar de inmediato los componentes listados a continuación.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+						</div>
+					</div>
+					<div class="st-table-wrap">
+						<table class="widefat striped st-cve-table">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'Componente', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Vulnerabilidad / CVE', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Severidad', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Descripción y Vector', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Parche / Solución', 'solutiontech-seguridad-de-acceso' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $items as $vuln ) :
+									$v_type   = isset( $vuln['type'] ) ? $vuln['type'] : 'plugin';
+									$v_name   = isset( $vuln['name'] ) ? $vuln['name'] : '—';
+									$v_ver    = isset( $vuln['installed_version'] ) ? $vuln['installed_version'] : '';
+									$v_cve    = isset( $vuln['cve_id'] ) ? $vuln['cve_id'] : 'CVE';
+									$v_link   = isset( $vuln['cve_link'] ) ? $vuln['cve_link'] : '';
+									$v_sev    = isset( $vuln['severity'] ) ? $vuln['severity'] : 'MEDIA';
+									$v_cvss   = isset( $vuln['cvss_score'] ) ? $vuln['cvss_score'] : '—';
+									$v_desc   = isset( $vuln['description'] ) ? $vuln['description'] : '';
+									$v_fixed  = isset( $vuln['fixed_in'] ) ? $vuln['fixed_in'] : '';
+									$sev_bg   = 'CRÍTICA' === $v_sev ? '#fee2e2' : ( 'ALTA' === $v_sev ? '#fef3c7' : ( 'MEDIA' === $v_sev ? '#fef9c3' : '#e0f2fe' ) );
+									$sev_col  = 'CRÍTICA' === $v_sev ? '#991b1b' : ( 'ALTA' === $v_sev ? '#92400e' : ( 'MEDIA' === $v_sev ? '#854d0e' : '#0369a1' ) );
+								?>
+								<tr>
+									<td style="min-width: 140px;">
+										<strong><?php echo esc_html( $v_name ); ?></strong>
+										<br>
+										<span class="st-badge" style="background: #f1f5f9; color: #475569; font-size: 11px; margin-top: 4px;">
+											<?php echo esc_html( strtoupper( $v_type ) ); ?> · v<?php echo esc_html( $v_ver ); ?>
+										</span>
+									</td>
+									<td style="min-width: 130px;">
+										<?php if ( $v_link ) : ?>
+											<a href="<?php echo esc_url( $v_link ); ?>" target="_blank" rel="noopener noreferrer" style="font-weight: 700; color: #f26522; text-decoration: underline;">
+												<?php echo esc_html( $v_cve ); ?>
+												<span class="dashicons dashicons-external" style="font-size: 13px; width: 13px; height: 13px; vertical-align: middle;"></span>
+											</a>
+										<?php else : ?>
+											<strong><?php echo esc_html( $v_cve ); ?></strong>
+										<?php endif; ?>
+									</td>
+									<td>
+										<span class="st-badge" style="background: <?php echo esc_attr( $sev_bg ); ?>; color: <?php echo esc_attr( $sev_col ); ?>; font-weight: 700; font-size: 11px;">
+											<?php echo esc_html( $v_sev ); ?> (CVSS <?php echo esc_html( $v_cvss ); ?>)
+										</span>
+									</td>
+									<td style="max-width: 320px; font-size: 12px; line-height: 1.4; color: #334155;">
+										<?php echo esc_html( $v_desc ); ?>
+									</td>
+									<td style="min-width: 150px;">
+										<?php if ( $v_fixed && ! empty( $v_fixed ) && false === strpos( $v_fixed, 'No especificado' ) ) : ?>
+											<span style="display: block; font-size: 12px; color: #166534; font-weight: 600; margin-bottom: 6px;">
+												✓ <?php echo esc_html( sprintf( /* translators: %s: fixed version number */ __( 'Parche en v%s', 'solutiontech-seguridad-de-acceso' ), $v_fixed ) ); ?>
+											</span>
+											<a href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>" class="button button-small button-primary">
+												<?php esc_html_e( 'Ir a Plugins', 'solutiontech-seguridad-de-acceso' ); ?>
+											</a>
+										<?php else : ?>
+											<span style="color: #dc2626; font-size: 11px; font-weight: 600;">
+												⚠️ <?php esc_html_e( 'Sin parche público aún', 'solutiontech-seguridad-de-acceso' ); ?>
+											</span>
+										<?php endif; ?>
+									</td>
+								</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+				</section>
+			<?php endif; ?>
+
+			<!-- Audited Components Summary (Core, Plugins & Themes) -->
+			<?php if ( $is_scanned && ! empty( $audited_items ) ) : ?>
+				<section class="st-card st-logs-card" style="margin-top: 18px;">
+					<div class="st-card-head">
+						<div>
+							<h2><?php esc_html_e( 'Componentes Auditados en esta Instalación', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+							<p><?php esc_html_e( 'Estado individual de cada elemento verificado contra la base de datos pública global de seguridad.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+						</div>
+					</div>
+					<div class="st-table-wrap">
+						<table class="widefat striped">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'Componente', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Tipo', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Versión Instalada', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Estado CVE', 'solutiontech-seguridad-de-acceso' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $audited_items as $audited ) :
+									$a_name   = isset( $audited['name'] ) ? $audited['name'] : '—';
+									$a_type   = isset( $audited['type'] ) ? $audited['type'] : 'plugin';
+									$a_ver    = isset( $audited['version'] ) ? $audited['version'] : '—';
+									$a_vulns  = isset( $audited['vulnerabilities'] ) ? (int) $audited['vulnerabilities'] : 0;
+									$a_status = isset( $audited['status'] ) ? $audited['status'] : 'clean';
+								?>
+								<tr>
+									<td><strong><?php echo esc_html( $a_name ); ?></strong></td>
+									<td>
+										<span class="st-badge" style="background: #f1f5f9; color: #475569; font-size: 11px;">
+											<?php echo esc_html( strtoupper( $a_type ) ); ?>
+										</span>
+									</td>
+									<td><code>v<?php echo esc_html( $a_ver ); ?></code></td>
+									<td>
+										<?php if ( 'clean' === $a_status || 0 === $a_vulns ) : ?>
+											<span class="st-badge st-ok">
+												✓ <?php esc_html_e( 'Seguro (Sin reportes conocidos)', 'solutiontech-seguridad-de-acceso' ); ?>
+											</span>
+										<?php else : ?>
+											<span class="st-badge" style="background: #fee2e2; color: #991b1b; font-weight: 700;">
+												⚠️ <?php echo esc_html( sprintf( /* translators: %d: number of vulnerabilities */ __( '%d Vulnerabilidad(es) detectada(s)', 'solutiontech-seguridad-de-acceso' ), $a_vulns ) ); ?>
+											</span>
+										<?php endif; ?>
+									</td>
+								</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+				</section>
+			<?php endif; ?>
+		</div>
+		<?php
 	}
 
 	public function plugin_action_links( $links ) {
