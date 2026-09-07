@@ -32,7 +32,12 @@ final class Solutiontech_Seguridad_Acceso_Two_Factor {
 		$alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 		$secret   = '';
 		for ( $i = 0; $i < $length; $i++ ) {
-			$secret .= $alphabet[ wp_rand( 0, 31 ) ];
+			try {
+				$idx = random_int( 0, 31 );
+			} catch ( Exception $e ) {
+				$idx = wp_rand( 0, 31 );
+			}
+			$secret .= $alphabet[ $idx ];
 		}
 		return $secret;
 	}
@@ -93,22 +98,38 @@ final class Solutiontech_Seguridad_Acceso_Two_Factor {
 	}
 
 	/**
-	 * Valida un código TOTP considerando tolerancia de deriva de reloj.
+	 * Valida un código TOTP considerando tolerancia de deriva de reloj y protección anti-replay.
 	 *
 	 * @param string $secret      Clave secreta Base32.
 	 * @param string $code        Código de 6 dígitos introducido.
 	 * @param int    $discrepancy Ventana de discrepancia.
+	 * @param int    $user_id     ID de usuario opcional para validar anti-replay.
 	 * @return bool
 	 */
-	public function verify_totp_code( $secret, $code, $discrepancy = 1 ) {
+	public function verify_totp_code( $secret, $code, $discrepancy = 1, $user_id = 0 ) {
 		$code = trim( (string) $code );
 		if ( 6 !== strlen( $code ) || '' === $secret ) {
 			return false;
 		}
-		$current_slice = floor( time() / 30 );
+		$current_slice = (int) floor( time() / 30 );
+		$last_slice    = 0;
+		if ( $user_id > 0 ) {
+			$last_slice = (int) get_user_meta( $user_id, 'solutiontech_seguridad_acceso_totp_last_slice', true );
+			if ( ! $last_slice ) {
+				$last_slice = (int) get_user_meta( $user_id, 'st_totp_last_slice', true );
+			}
+		}
+
 		for ( $i = -$discrepancy; $i <= $discrepancy; $i++ ) {
-			$calculated = $this->get_totp_code( $secret, $current_slice + $i );
+			$slice = $current_slice + $i;
+			if ( $user_id > 0 && $slice <= $last_slice ) {
+				continue; // Prevenir reutilización del mismo token o ventana anterior (Anti-replay RFC 6238)
+			}
+			$calculated = $this->get_totp_code( $secret, $slice );
 			if ( hash_equals( $calculated, $code ) ) {
+				if ( $user_id > 0 ) {
+					update_user_meta( $user_id, 'solutiontech_seguridad_acceso_totp_last_slice', $slice );
+				}
 				return true;
 			}
 		}
@@ -116,7 +137,7 @@ final class Solutiontech_Seguridad_Acceso_Two_Factor {
 	}
 
 	/**
-	 * Genera un conjunto de códigos de recuperación de respaldo alfanuméricos.
+	 * Genera un conjunto de códigos de recuperación de respaldo alfanuméricos de alta entropía.
 	 *
 	 * @param int $count Cantidad de códigos a generar.
 	 * @return array
@@ -124,8 +145,13 @@ final class Solutiontech_Seguridad_Acceso_Two_Factor {
 	public function generate_backup_codes( $count = 8 ) {
 		$codes = array();
 		for ( $i = 0; $i < $count; $i++ ) {
-			$part1 = wp_rand( 1000, 9999 );
-			$part2 = wp_rand( 1000, 9999 );
+			try {
+				$hex = bin2hex( random_bytes( 5 ) );
+			} catch ( Exception $e ) {
+				$hex = strtolower( wp_generate_password( 10, false, false ) );
+			}
+			$part1   = strtoupper( substr( $hex, 0, 5 ) );
+			$part2   = strtoupper( substr( $hex, 5, 5 ) );
 			$codes[] = $part1 . '-' . $part2;
 		}
 		return $codes;

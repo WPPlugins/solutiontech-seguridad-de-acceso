@@ -186,7 +186,7 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 		}
 
 		$provided_key = sanitize_text_field( trim( (string) $provided_key ) );
-		if ( empty( $provided_key ) ) {
+		if ( '' === $provided_key ) {
 			return new WP_Error(
 				'st_agency_unauthorized',
 				__( 'Se requiere una clave de agencia válida (X-ST-Agency-Key) para acceder a este servicio.', 'solutiontech-seguridad-de-acceso' ),
@@ -198,7 +198,7 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 		$keys     = isset( $hub_data['keys'] ) && is_array( $hub_data['keys'] ) ? $hub_data['keys'] : array();
 
 		foreach ( $keys as $k_item ) {
-			if ( hash_equals( $k_item['key'], $provided_key ) && 'active' === $k_item['status'] ) {
+			if ( isset( $k_item['key'] ) && is_string( $k_item['key'] ) && hash_equals( $k_item['key'], $provided_key ) && isset( $k_item['status'] ) && 'active' === $k_item['status'] ) {
 				return true;
 			}
 		}
@@ -232,7 +232,8 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 		}
 
 		$provided_key = sanitize_text_field( trim( (string) $provided_key ) );
-		if ( empty( $provided_key ) || ! hash_equals( $node_data['agency_key'], $provided_key ) ) {
+		$stored_key   = is_string( $node_data['agency_key'] ) ? trim( $node_data['agency_key'] ) : '';
+		if ( '' === $provided_key || '' === $stored_key || ! hash_equals( $stored_key, $provided_key ) ) {
 			return new WP_Error(
 				'st_node_forbidden',
 				__( 'Clave de agencia incorrecta.', 'solutiontech-seguridad-de-acceso' ),
@@ -323,13 +324,13 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 			$params = $request->get_params();
 		}
 
-		$ip            = isset( $params['ip'] ) ? sanitize_text_field( $params['ip'] ) : '';
+		$ip            = isset( $params['ip'] ) ? trim( sanitize_text_field( $params['ip'] ) ) : '';
 		$threat_type   = isset( $params['threat_type'] ) ? sanitize_key( $params['threat_type'] ) : 'attack';
 		$threat_reason = isset( $params['threat_reason'] ) ? sanitize_text_field( $params['threat_reason'] ) : '';
 		$site_url      = isset( $params['site_url'] ) ? esc_url_raw( $params['site_url'] ) : '';
 
-		if ( empty( $ip ) ) {
-			return new WP_REST_Response( array( 'success' => false, 'message' => 'IP missing' ), 400 );
+		if ( empty( $ip ) || ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return new WP_REST_Response( array( 'success' => false, 'message' => 'Valid IP address required' ), 400 );
 		}
 
 		$hub_data = $this->get_hub_data();
@@ -430,7 +431,10 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 			);
 		}
 
-		$hub_url    = ! empty( $node_data['hub_url'] ) ? untrailingslashit( trim( $node_data['hub_url'] ) ) : self::DEFAULT_HUB_URL;
+		$hub_url = ! empty( $node_data['hub_url'] ) ? untrailingslashit( trim( $node_data['hub_url'] ) ) : self::DEFAULT_HUB_URL;
+		if ( 0 !== strpos( $hub_url, 'https://' ) ) {
+			$hub_url = preg_replace( '#^http://#i', 'https://', $hub_url );
+		}
 		$agency_key = ! empty( $node_data['agency_key'] ) ? trim( $node_data['agency_key'] ) : '';
 
 		if ( empty( $agency_key ) ) {
@@ -453,7 +457,7 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 			$endpoint
 		);
 
-		$response = wp_remote_get(
+		$response = wp_safe_remote_get(
 			$url,
 			array(
 				'timeout'    => 12,
@@ -564,15 +568,48 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 	 * @param string $threat_reason
 	 */
 	public function report_threat_to_hub( $ip, $threat_type = 'attack', $threat_reason = '' ) {
+		$ip = trim( (string) $ip );
+		if ( empty( $ip ) || ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return;
+		}
+
 		$node_data = $this->get_node_data();
+
+		// Si este sitio es el Hub Central, registrar directamente la telemetría local
+		if ( 'hub' === $node_data['role'] && $this->is_hub_allowed() ) {
+			$hub_data = $this->get_hub_data();
+			$threats  = isset( $hub_data['recent_threats'] ) && is_array( $hub_data['recent_threats'] ) ? $hub_data['recent_threats'] : array();
+
+			array_unshift(
+				$threats,
+				array(
+					'id'            => wp_generate_uuid4(),
+					'ip'            => sanitize_text_field( $ip ),
+					'threat_type'   => sanitize_key( $threat_type ),
+					'threat_reason' => sanitize_text_field( $threat_reason ),
+					'site_url'      => home_url(),
+					'timestamp'     => time(),
+				)
+			);
+
+			$hub_data['recent_threats']       = array_slice( $threats, 0, 200 );
+			$hub_data['total_blocked_pings'] = ( isset( $hub_data['total_blocked_pings'] ) ? (int) $hub_data['total_blocked_pings'] : 0 ) + 1;
+			$this->update_hub_data( $hub_data );
+			return;
+		}
+
+		// Si es nodo cliente, verificar que la red y el reporte estén habilitados
 		if ( empty( $node_data['enabled'] ) || empty( $node_data['report_threats'] ) || empty( $node_data['agency_key'] ) ) {
 			return;
 		}
 
-		$hub_url  = ! empty( $node_data['hub_url'] ) ? untrailingslashit( trim( $node_data['hub_url'] ) ) : self::DEFAULT_HUB_URL;
+		$hub_url = ! empty( $node_data['hub_url'] ) ? untrailingslashit( trim( $node_data['hub_url'] ) ) : self::DEFAULT_HUB_URL;
+		if ( 0 !== strpos( $hub_url, 'https://' ) ) {
+			$hub_url = preg_replace( '#^http://#i', 'https://', $hub_url );
+		}
 		$endpoint = $hub_url . '/wp-json/' . self::REST_NAMESPACE . '/hub/report-threat';
 
-		wp_remote_post(
+		wp_safe_remote_post(
 			$endpoint,
 			array(
 				'timeout'    => 5,
@@ -580,10 +617,11 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 				'user-agent' => 'WordPress/' . get_bloginfo( 'version' ) . '; Solutiontech-Security-Node',
 				'headers'    => array(
 					'Content-Type'    => 'application/json',
-					'X-ST-Agency-Key' => trim( $node_data['agency_key'] ),
+					'X-ST-Agency-Key' => trim( (string) $node_data['agency_key'] ),
 				),
 				'body'       => wp_json_encode(
 					array(
+						'agency_key'    => trim( (string) $node_data['agency_key'] ),
 						'ip'            => sanitize_text_field( $ip ),
 						'threat_type'   => sanitize_key( $threat_type ),
 						'threat_reason' => sanitize_text_field( $threat_reason ),
