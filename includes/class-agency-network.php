@@ -176,12 +176,64 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 	}
 
 	/**
+	 * Obtiene la dirección IP del cliente para controles de tasa y rate-limiting en la API REST.
+	 *
+	 * @return string
+	 */
+	private function get_client_ip() {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Direct read of REMOTE_ADDR without proxy spoofing.
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) ? trim( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '0.0.0.0';
+	}
+
+	/**
+	 * Comprueba si una dirección IP ha superado el umbral de intentos fallidos de autenticación REST.
+	 *
+	 * @param string $ip Dirección IP.
+	 * @return bool
+	 */
+	private function is_rate_limited( $ip ) {
+		$key = 'st_agency_probe_' . md5( $ip );
+		return (int) get_transient( $key ) >= 10;
+	}
+
+	/**
+	 * Registra un intento fallido de autenticación REST para la IP cliente.
+	 *
+	 * @param string $ip Dirección IP.
+	 */
+	private function record_failed_attempt( $ip ) {
+		$key   = 'st_agency_probe_' . md5( $ip );
+		$fails = (int) get_transient( $key );
+		set_transient( $key, $fails + 1, 15 * MINUTE_IN_SECONDS );
+	}
+
+	/**
+	 * Restablece el contador de intentos fallidos tras una autenticación exitosa.
+	 *
+	 * @param string $ip Dirección IP.
+	 */
+	private function clear_failed_attempts( $ip ) {
+		$key = 'st_agency_probe_' . md5( $ip );
+		delete_transient( $key );
+	}
+
+	/**
 	 * Valida que la petición REST al Hub contenga una API Key válida y activa.
 	 *
 	 * @param WP_REST_Request $request
 	 * @return bool|WP_Error
 	 */
 	public function rest_verify_hub_api_key( $request ) {
+		$ip = $this->get_client_ip();
+		if ( $this->is_rate_limited( $ip ) ) {
+			return new WP_Error(
+				'st_agency_rate_limited',
+				__( 'Demasiados intentos fallidos de autenticación en la red de agencia. Tu dirección IP ha sido suspendida temporalmente por 15 minutos.', 'solutiontech-seguridad-de-acceso' ),
+				array( 'status' => 429 )
+			);
+		}
+
 		$provided_key = $request->get_header( 'X-ST-Agency-Key' );
 		if ( empty( $provided_key ) ) {
 			$provided_key = $request->get_param( 'agency_key' );
@@ -189,6 +241,7 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 
 		$provided_key = sanitize_text_field( trim( (string) $provided_key ) );
 		if ( '' === $provided_key ) {
+			$this->record_failed_attempt( $ip );
 			return new WP_Error(
 				'st_agency_unauthorized',
 				__( 'Se requiere una clave de agencia válida (X-ST-Agency-Key) para acceder a este servicio.', 'solutiontech-seguridad-de-acceso' ),
@@ -201,10 +254,12 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 
 		foreach ( $keys as $k_item ) {
 			if ( isset( $k_item['key'] ) && is_string( $k_item['key'] ) && hash_equals( $k_item['key'], $provided_key ) && isset( $k_item['status'] ) && 'active' === $k_item['status'] ) {
+				$this->clear_failed_attempts( $ip );
 				return true;
 			}
 		}
 
+		$this->record_failed_attempt( $ip );
 		return new WP_Error(
 			'st_agency_forbidden',
 			__( 'La clave de agencia proporcionada es inválida o ha sido revocada.', 'solutiontech-seguridad-de-acceso' ),
@@ -219,6 +274,15 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 	 * @return bool|WP_Error
 	 */
 	public function rest_verify_node_agency_key( $request ) {
+		$ip = $this->get_client_ip();
+		if ( $this->is_rate_limited( $ip ) ) {
+			return new WP_Error(
+				'st_agency_rate_limited',
+				__( 'Demasiados intentos fallidos de autenticación en la red de agencia. Tu dirección IP ha sido suspendida temporalmente por 15 minutos.', 'solutiontech-seguridad-de-acceso' ),
+				array( 'status' => 429 )
+			);
+		}
+
 		$node_data = $this->get_node_data();
 		if ( empty( $node_data['enabled'] ) || empty( $node_data['agency_key'] ) ) {
 			return new WP_Error(
@@ -236,6 +300,7 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 		$provided_key = sanitize_text_field( trim( (string) $provided_key ) );
 		$stored_key   = is_string( $node_data['agency_key'] ) ? trim( $node_data['agency_key'] ) : '';
 		if ( '' === $provided_key || '' === $stored_key || ! hash_equals( $stored_key, $provided_key ) ) {
+			$this->record_failed_attempt( $ip );
 			return new WP_Error(
 				'st_node_forbidden',
 				__( 'Clave de agencia incorrecta.', 'solutiontech-seguridad-de-acceso' ),
@@ -243,6 +308,7 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 			);
 		}
 
+		$this->clear_failed_attempts( $ip );
 		return true;
 	}
 

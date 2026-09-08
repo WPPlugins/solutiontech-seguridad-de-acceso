@@ -4,11 +4,19 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
-## Versión 1.50.0
+## Versión 2.0.0
 
-Modo Agencia y Red Global de Inteligencia de Amenazas (Threat Network) con arquitectura distribuida Hub/Nodo, generador de claves API seguras, sincronización de listas negras y listas blancas de IPs en tiempo real, jerarquía estricta anti-autobloqueo y telemetría de ataques.
+Auditoría integral de ciberseguridad, blindaje defensivo de arquitectura, mitigación SSRF en webhooks corporativos, rate-limiting estricto por IP en endpoints REST de la Red de Amenazas, Micro-WAF con inspección profunda de cuerpos JSON y decodificación multinivel, y purga total en desinstalación.
 
 El plugin no modifica archivos del núcleo ni `.htaccess`. La red de agencia y telemetría son 100% opt-in (desactivadas por defecto).
+
+## Novedades 2.0.0
+
+- **Blindaje contra SSRF en Webhooks**: Despacho de notificaciones mediante transporte nativo protegido `wp_safe_remote_post()`, bloqueando peticiones maliciosas dirigidas a subredes privadas o servicios cloud.
+- **Control de Tasa (Rate-Limiting) en Endpoints REST**: Suspensión temporal automática (HTTP 429) por 15 minutos ante más de 10 intentos fallidos de API Key en los endpoints de inteligencia de amenazas.
+- **Micro-WAF para Cargas JSON**: Inspección de cuerpos `application/json` en `php://input` para proteger APIs REST y llamadas asíncronas contra inyecciones SQL, XSS y LFI/RCE sin capturar contraseñas.
+- **Resistencia a Evasión por Doble Codificación**: Decodificación profunda multinivel (Multi-Pass URL Decoding) en el WAF para frustrar técnicas de evasión de rutas.
+- **Purga Total en Desinstalación (`uninstall.php`)**: Rutina exhaustiva de limpieza que elimina datos de la Red de Agencia, CVE Scanner, transitorios y ganchos cron en desinstalaciones individuales y redes Multisite.
 
 ## Novedades 1.50.0
 

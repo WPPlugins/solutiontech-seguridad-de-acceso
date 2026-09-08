@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.50.2
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,31 +92,61 @@ This plugin can optionally connect to the following external services:
 
 == Installation ==
 
-1. Upload the `solutiontech-seguridad-de-acceso` folder to `/wp-content/plugins/`, or install the ZIP from Plugins > Add Plugin.
-2. Activate the plugin.
-3. Open Seguridad de acceso from the main WordPress administration menu.
-4. Save or copy the new login URL before signing out.
-5. Enable only the modules required by the site.
+1. Upload the plugin files to the `/wp-content/plugins/solutiontech-seguridad-de-acceso` directory, or install the plugin through the WordPress plugins screen directly.
+2. Activate the plugin through the 'Plugins' screen in WordPress.
+3. Use the 'Seguridad Solutiontech' screen to configure the plugin settings.
 
 == Frequently Asked Questions ==
 
 = What happens if I forget the custom login URL? =
 
-Temporarily rename the plugin folder using your hosting control panel, FTP, or SSH. WordPress will use wp-login.php again while the plugin is disabled.
+Use the emergency recovery URL shown on the plugin settings page. Keep a secure copy of this address. If you also lose that address, you can access your hosting panel or FTP client and temporarily rename the plugin folder in `/wp-content/plugins/` to disable it and sign in through `/wp-login.php`.
 
-= Does the plugin modify .htaccess or WordPress core files? =
+= Does the plugin modify .htaccess or web server configuration files? =
 
-No.
+No. All protections, including login redirection, rate limiting, and session handling, are executed dynamically inside WordPress.
 
-= What does the audit log record? =
+= Does rate limiting affect all users? =
 
-When enabled, it stores the date and time, related user, available IP address, event type, and a short description of selected security and administration events. The data remains in the site's own database.
+Rate limiting applies to any IP address attempting to sign in. The default allows 5 attempts, followed by a temporary lockout. Legitimate users can wait for the lockout period to expire or request an administrator to clear their IP address from the lockout pool.
 
-= Is the audit log enabled by default? =
+= Can I use Two-Factor Authentication with Authenticator Apps? =
 
-No. It is optional and disabled by default.
+Yes. Version 1.22.0 introduces Authenticator App 2FA (TOTP RFC 6238) supporting Google Authenticator, Microsoft Authenticator, Authy, and 1Password with pure PHP offline SVG QR code pairing.
 
-= What happens when comments are blocked? =
+= How does Country Geolocation (GeoIP) work? =
+
+GeoIP lets you restrict access based on visitor country code. It works out of the box with Cloudflare (CF-IPCountry) and reverse proxies (X-Country-Code). You can set it to allowlist or blocklist mode.
+
+= What does the Micro-WAF protect against? =
+
+The built-in Web Application Firewall inspects incoming HTTP requests to block SQL Injection (SQLi), Cross-Site Scripting (XSS), Local File Inclusion / Remote Code Execution (LFI/RCE), and malicious penetration testing scanners (such as sqlmap, nikto, wpscan).
+
+= What is the difference between IP Whitelist and Permanent Blacklist? =
+
+The IP Whitelist excludes trusted IPs and CIDR ranges from rate limiting and WAF blocking. The Permanent Blacklist immediately rejects all traffic from designated IPs and subnets with a 403 Forbidden response.
+
+= How does the WordPress Core Integrity Checker work? =
+
+It fetches the official cryptographic MD5 checksums for your current WordPress version from WordPress.org and compares every local file in wp-admin, wp-includes, and the root directory to detect unauthorized modifications, malware injections, or missing files.
+
+= Does disabling XML-RPC affect Jetpack or the WordPress Mobile App? =
+
+Disabling XML-RPC prevents automated brute force and pingback DDoS attacks. If you use Jetpack or the mobile app, you can keep XML-RPC enabled or use the dedicated toggle in the Sites Protection tab.
+
+= What does content protection do? =
+
+It adds optional client-side controls that discourage casual visitors from right-clicking images, dragging images to their desktop, selecting and copying text, or using common copy shortcuts.
+
+= Can I disable new user registration while keeping the site open? =
+
+Yes. You can disable registration entirely or restrict new registrations to specific roles such as Subscriber or Customer.
+
+= Can I disable comments on all posts or pages at once? =
+
+Yes. The plugin includes toggles to disable comments across all published posts, all pages, or both.
+
+= Does disabling comments delete existing comments? =
 
 New comments and pingbacks are prevented for the selected content type. Existing comments are not deleted.
 
@@ -178,6 +208,14 @@ The plugin does not send telemetry to Solutiontech. Optional security modules st
 4. Interactive Live Forensic Audit Log with instant search, category filtering, and CSV export.
 
 == Changelog ==
+
+= 2.0.0 =
+* Hardening Defensivo de Ciberseguridad: Auditoría integral de arquitectura con mitigación proactiva contra vectores OWASP y CWE.
+* Blindaje contra SSRF en Webhooks: Migración al transporte seguro wp_safe_remote_post() para las alertas de seguridad instantáneas (Discord, Slack, Telegram y JSON), previniendo pivotes hacia subredes privadas o metadatos de computación en la nube.
+* Rate-Limiting por IP en Endpoints REST: Control estricto de tasa en la Red de Amenazas (/hub/threat-feed, /hub/report-threat y /agency/push-rule) con bloqueo temporal (HTTP 429) tras 10 intentos fallidos continuos de API Key.
+* Micro-WAF con Inspección de Cuerpos JSON: El Firewall analiza cargas útiles transmitidas en application/json (php://input) en llamadas dinámicas y APIs REST, filtrando SQLi, XSS y LFI/RCE sin exponer contraseñas.
+* Resistencia a Evasión por Doble Codificación: Motor de decodificación profunda multinivel (Multi-Pass URL Decoding) en el WAF para desarticular vectores con secuencias anidadas (%252e%252e%252f).
+* Purga Total en Desinstalación: Ciclo de vida robusto en uninstall.php que limpia exhaustivamente datos de la Red de Agencia, CVE Scanner, transitorios y tareas programadas en WP-Cron tanto en sitios individuales como en redes Multisite.
 
 = 1.50.2 =
 * Telemetría de Amenazas - Retención de 120 Días: Historial de telemetría de ataques conservado por al menos 120 días con poda automática diaria mediante WP-Cron.

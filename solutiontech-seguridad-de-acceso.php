@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Protects WordPress access with a custom login URL, rate limiting, session controls, redirects, auditing, and optional content protection.
- * Version:           1.50.2
+ * Version:           2.0.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -29,7 +29,7 @@ require_once __DIR__ . '/includes/class-cve-scanner.php';
 require_once __DIR__ . '/includes/class-agency-network.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                = '1.50.2';
+	const VERSION                = '2.0.0';
 	const OPTION_SLUG            = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS        = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS            = 'solutiontech_seguridad_acceso_logs';
@@ -837,6 +837,28 @@ final class Solutiontech_Seguridad_Acceso {
 		}
 	}
 
+	/**
+	 * Decodifica una cadena URL de forma profunda para neutralizar evasiones por doble codificación (%252e%252e%252f).
+	 *
+	 * @param string $string Cadena a decodificar.
+	 * @param int    $max_depth Número máximo de iteraciones de decodificación.
+	 * @return string Cadena decodificada.
+	 */
+	private function deep_rawurldecode( $string, $max_depth = 2 ) {
+		$decoded = (string) $string;
+		for ( $i = 0; $i < $max_depth; $i++ ) {
+			if ( false === strpos( $decoded, '%' ) ) {
+				break;
+			}
+			$next = rawurldecode( $decoded );
+			if ( $next === $decoded ) {
+				break;
+			}
+			$decoded = $next;
+		}
+		return $decoded;
+	}
+
 	public function inspect_waf_rules() {
 		if ( $this->emergency_recovery_enabled() ) {
 			return;
@@ -908,10 +930,21 @@ final class Solutiontech_Seguridad_Acceso {
 
 		// Collect request targets (raw inspection before processing).
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Micro-WAF must inspect raw incoming request payloads early in execution before normal WordPress request sanitization or nonce verification occurs.
-		$uri   = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ? rawurldecode( (string) wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		$query = isset( $_SERVER['QUERY_STRING'] ) && is_string( $_SERVER['QUERY_STRING'] ) ? rawurldecode( (string) wp_unslash( $_SERVER['QUERY_STRING'] ) ) : '';
+		$raw_uri   = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$raw_query = isset( $_SERVER['QUERY_STRING'] ) && is_string( $_SERVER['QUERY_STRING'] ) ? (string) wp_unslash( $_SERVER['QUERY_STRING'] ) : '';
+
+		$uri        = rawurldecode( $raw_uri );
+		$query      = rawurldecode( $raw_query );
+		$deep_uri   = $this->deep_rawurldecode( $raw_uri );
+		$deep_query = $this->deep_rawurldecode( $raw_query );
 
 		$targets = array( $uri, $query );
+		if ( $deep_uri !== $uri ) {
+			$targets[] = $deep_uri;
+		}
+		if ( $deep_query !== $query ) {
+			$targets[] = $deep_query;
+		}
 
 		if ( ! empty( $_GET ) && is_array( $_GET ) ) {
 			$targets[] = wp_json_encode( wp_unslash( $_GET ) );
@@ -920,6 +953,22 @@ final class Solutiontech_Seguridad_Acceso {
 			$post_copy = wp_unslash( $_POST );
 			unset( $post_copy['pwd'], $post_copy['pass1'], $post_copy['pass2'], $post_copy['password'] );
 			$targets[] = wp_json_encode( $post_copy );
+		}
+
+		// Inspección de payloads crudos en formato JSON (Content-Type: application/json)
+		$content_type = isset( $_SERVER['CONTENT_TYPE'] ) && is_string( $_SERVER['CONTENT_TYPE'] ) ? strtolower( (string) wp_unslash( $_SERVER['CONTENT_TYPE'] ) ) : '';
+		if ( false !== strpos( $content_type, 'application/json' ) && ! $this->is_custom_login_request() && ! $this->is_direct_wp_login_request() ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Safe bounded read of raw php://input stream for Micro-WAF JSON payload inspection.
+			$raw_input = file_get_contents( 'php://input', false, null, 0, 16384 );
+			if ( is_string( $raw_input ) && '' !== $raw_input ) {
+				$json_data = json_decode( $raw_input, true );
+				if ( is_array( $json_data ) ) {
+					unset( $json_data['pwd'], $json_data['pass1'], $json_data['pass2'], $json_data['password'] );
+					$targets[] = wp_json_encode( $json_data );
+				} else {
+					$targets[] = $raw_input;
+				}
+			}
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
@@ -2188,7 +2237,7 @@ final class Solutiontech_Seguridad_Acceso {
 			'data_format' => 'body',
 		);
 
-		return wp_remote_post( $endpoint, $args );
+		return wp_safe_remote_post( $endpoint, $args );
 	}
 
 	private function escape_telegram_markdown( $text ) {
