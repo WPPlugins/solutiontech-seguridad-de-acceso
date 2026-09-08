@@ -119,6 +119,15 @@ document.addEventListener('DOMContentLoaded', function () {
     storedSection = '';
   }
 
+  // Activar pestaña agency si existen parámetros de paginación o filtro de telemetría en la URL
+  if (!isValidSection(hashSection) && window.location.search) {
+    if (window.location.search.indexOf('threat_paged') !== -1 ||
+        window.location.search.indexOf('threat_date_from') !== -1 ||
+        window.location.search.indexOf('threat_date_to') !== -1) {
+      hashSection = 'agency';
+    }
+  }
+
   showSection(isValidSection(hashSection) ? hashSection : storedSection, false);
   if (initialTarget) {
     scrollToAndHighlight(initialTarget);

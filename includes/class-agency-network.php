@@ -16,11 +16,13 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 
 	private static $instance = null;
 
-	const REST_NAMESPACE     = 'solutiontech-seguridad/v1';
-	const OPTION_NODE_DATA   = 'solutiontech_seguridad_acceso_agency_data';
-	const OPTION_HUB_DATA    = 'solutiontech_seguridad_acceso_agency_hub_data';
-	const CRON_HOOK_SYNC     = 'solutiontech_seguridad_acceso_agency_sync';
-	const DEFAULT_HUB_URL    = 'https://solutiontech.cl';
+	const REST_NAMESPACE        = 'solutiontech-seguridad/v1';
+	const OPTION_NODE_DATA      = 'solutiontech_seguridad_acceso_agency_data';
+	const OPTION_HUB_DATA       = 'solutiontech_seguridad_acceso_agency_hub_data';
+	const CRON_HOOK_SYNC        = 'solutiontech_seguridad_acceso_agency_sync';
+	const DEFAULT_HUB_URL       = 'https://solutiontech.cl';
+	const THREAT_RETENTION_DAYS = 120;
+	const MAX_THREAT_EVENTS     = 5000;
 
 	public static function instance() {
 		if ( null === self::$instance ) {
@@ -349,8 +351,8 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 			)
 		);
 
-		// Mantener máximo 200 eventos en el stream del Hub.
-		$hub_data['recent_threats']       = array_slice( $threats, 0, 200 );
+		// Mantener eventos según la política de retención de al menos 120 días.
+		$hub_data['recent_threats']       = $this->prune_recent_threats( $threats );
 		$hub_data['total_blocked_pings'] = ( isset( $hub_data['total_blocked_pings'] ) ? (int) $hub_data['total_blocked_pings'] : 0 ) + 1;
 		$this->update_hub_data( $hub_data );
 
@@ -592,7 +594,8 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 				)
 			);
 
-			$hub_data['recent_threats']       = array_slice( $threats, 0, 200 );
+			// Mantener eventos según la política de retención de al menos 120 días.
+			$hub_data['recent_threats']       = $this->prune_recent_threats( $threats );
 			$hub_data['total_blocked_pings'] = ( isset( $hub_data['total_blocked_pings'] ) ? (int) $hub_data['total_blocked_pings'] : 0 ) + 1;
 			$this->update_hub_data( $hub_data );
 			return;
@@ -835,5 +838,38 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 		);
 
 		return $this->update_hub_data( $hub_data );
+	}
+
+	/**
+	 * Depura la telemetría de amenazas conservando eventos de al menos 120 días.
+	 * Incluye un límite máximo de seguridad (5000 eventos) para proteger el almacenamiento.
+	 *
+	 * @param array $threats Lista de eventos de amenazas.
+	 * @return array Lista depurada.
+	 */
+	public function prune_recent_threats( $threats ) {
+		if ( ! is_array( $threats ) || empty( $threats ) ) {
+			return array();
+		}
+
+		$cutoff = time() - ( self::THREAT_RETENTION_DAYS * DAY_IN_SECONDS );
+		$pruned = array();
+
+		foreach ( $threats as $threat ) {
+			if ( ! is_array( $threat ) ) {
+				continue;
+			}
+			$ts = isset( $threat['timestamp'] ) ? (int) $threat['timestamp'] : ( isset( $threat['time'] ) ? (int) $threat['time'] : 0 );
+			// Si no tiene timestamp o se produjo dentro de los últimos 120 días, conservarlo.
+			if ( ! $ts || $ts >= $cutoff ) {
+				$pruned[] = $threat;
+			}
+		}
+
+		if ( count( $pruned ) > self::MAX_THREAT_EVENTS ) {
+			$pruned = array_slice( $pruned, 0, self::MAX_THREAT_EVENTS );
+		}
+
+		return $pruned;
 	}
 }
