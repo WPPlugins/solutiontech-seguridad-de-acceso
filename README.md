@@ -4,6 +4,18 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
+## Versión 2.1.0
+
+Defensa activa y endurecimiento de autenticación: validación de contraseñas filtradas en brechas públicas mediante el modelo privado k-Anonymity (HaveIBeenPwned API), bloqueo instantáneo de IPs atacantes en el primer intento con nombres de usuario prohibidos de diccionario, y Botón de Pánico / Kill-Switch global para revocación masiva de sesiones en emergencias de seguridad.
+
+El plugin no modifica archivos del núcleo ni `.htaccess`. La red de agencia y telemetría son 100% opt-in (desactivadas por defecto).
+
+## Novedades 2.1.0
+
+- **Protección contra Contraseñas Filtradas (HaveIBeenPwned k-Anonymity API)**: Inspección en tiempo real de contraseñas de usuarios contra bases de datos públicas de brechas de seguridad. Implementa el modelo matemático k-Anonymity estricto: solo los primeros 5 caracteres del hash SHA-1 viajan a la API con encabezado `Add-Padding`, garantizando que la contraseña en texto plano y el hash completo jamás salgan de tu servidor.
+- **Bloqueo Instantáneo por Nombres de Usuario Prohibidos**: Neutralización inmediata de bots y atacantes en el 1er intento cuando intentan autenticarse con nombres genéricos de diccionario (`admin`, `administrator`, `root`, `test`, `guest`, `user`, etc.), bloqueando la IP sin conceder margen de reintentos ni fuerza bruta.
+- **Botón de Pánico / Global Session Kill-Switch**: Panel de emergencia en la sección de Dispositivos y Sesiones que permite revocar de inmediato todos los tokens de sesión activos de WordPress en todo el sitio con un solo clic, permitiendo mantener la sesión del administrador actual o invalidar absolutamente todas las sesiones.
+
 ## Versión 2.0.0
 
 Auditoría integral de ciberseguridad, blindaje defensivo de arquitectura, mitigación SSRF en webhooks corporativos, rate-limiting estricto por IP en endpoints REST de la Red de Amenazas, Micro-WAF con inspección profunda de cuerpos JSON y decodificación multinivel, y purga total en desinstalación.

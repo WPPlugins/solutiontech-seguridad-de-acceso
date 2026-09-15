@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Protects WordPress access with a custom login URL, rate limiting, session controls, redirects, auditing, and optional content protection.
- * Version:           2.0.0
+ * Version:           2.1.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -29,7 +29,7 @@ require_once __DIR__ . '/includes/class-cve-scanner.php';
 require_once __DIR__ . '/includes/class-agency-network.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                = '2.0.0';
+	const VERSION                = '2.1.0';
 	const OPTION_SLUG            = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS        = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS            = 'solutiontech_seguridad_acceso_logs';
@@ -82,7 +82,8 @@ final class Solutiontech_Seguridad_Acceso {
 		add_filter( 'register_url', array( $this, 'filter_register_url' ) );
 		add_filter( 'logout_url', array( $this, 'filter_logout_url' ), 10, 2 );
 
-		// Intentos, fuerza bruta, reCAPTCHA, Turnstile y 2FA.
+		// Intentos, fuerza bruta, usuarios prohibidos, reCAPTCHA, Turnstile y 2FA.
+		add_filter( 'authenticate', array( $this, 'enforce_forbidden_usernames' ), 4, 3 );
 		add_filter( 'authenticate', array( $this, 'enforce_rate_limit' ), 5, 3 );
 		add_filter( 'authenticate', array( $this, 'check_login_recaptcha' ), 20, 3 );
 		add_filter( 'authenticate', array( $this, 'check_login_turnstile' ), 21, 3 );
@@ -193,6 +194,7 @@ final class Solutiontech_Seguridad_Acceso {
 			add_action( 'admin_post_solutiontech_seguridad_acceso_delete_404', array( $this, 'handle_delete_404' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_clear_404', array( $this, 'handle_clear_404' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_destroy_sessions', array( $this, 'handle_destroy_sessions' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_global_kill_switch', array( $this, 'handle_global_kill_switch_sessions' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_check_core_integrity', array( $this, 'handle_check_core_integrity' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_quick_blacklist', array( $this, 'handle_quick_blacklist_ip' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_export_threats_csv', array( $this, 'handle_export_threats_csv' ) );
@@ -309,6 +311,8 @@ final class Solutiontech_Seguridad_Acceso {
 			'lockout_minutes'       => 15,
 			'progressive_lockout'   => 1,
 			'generic_errors'        => 1,
+			'instant_lockout_forbidden_usernames' => 1,
+			'forbidden_usernames_list' => "admin\nadministrator\nroot\ntest\nguest\nuser\ndemo\nmaster\nsupport\nsystem",
 			'recaptcha_v3_enable'       => 0,
 			'recaptcha_v3_site_key'     => '',
 			'recaptcha_v3_secret_key'   => '',
@@ -323,6 +327,7 @@ final class Solutiontech_Seguridad_Acceso {
 			'two_factor_method'         => 'email',
 			'two_factor_roles'          => array( 'administrator' ),
 			'enforce_strong_passwords'  => 1,
+			'block_pwned_passwords'     => 1,
 			'password_expiration_days'  => 0,
 			'security_headers_enabled'      => 0,
 			'header_x_frame_options'        => 'SAMEORIGIN',
@@ -1109,6 +1114,98 @@ final class Solutiontech_Seguridad_Acceso {
 			return '';
 		}
 		return 'solutiontech_seguridad_acceso_tier_' . substr( hash_hmac( 'sha256', $ip . '_tier', wp_salt( 'auth' ) ), 0, 24 );
+	}
+
+	public function enforce_forbidden_usernames( $user = null, $username = '', $password = '' ) {
+		$settings = $this->get_settings();
+		if ( empty( $settings['instant_lockout_forbidden_usernames'] ) ) {
+			return $user;
+		}
+
+		if ( ! is_string( $username ) || '' === trim( $username ) ) {
+			return $user;
+		}
+
+		if ( $this->rate_limit_ip_is_allowed( $this->client_ip(), $settings ) ) {
+			return $user;
+		}
+
+		$raw_list = isset( $settings['forbidden_usernames_list'] ) ? (string) $settings['forbidden_usernames_list'] : '';
+		$forbidden_usernames = array_filter( array_map( 'trim', explode( "\n", strtolower( $raw_list ) ) ) );
+		if ( empty( $forbidden_usernames ) ) {
+			return $user;
+		}
+
+		$attempted_user = strtolower( trim( (string) $username ) );
+		if ( in_array( $attempted_user, $forbidden_usernames, true ) ) {
+			// Comprobar si existe un usuario legítimo con este nombre
+			$existing_user = get_user_by( 'login', $attempted_user );
+			if ( $existing_user instanceof WP_User && is_string( $password ) && '' !== $password ) {
+				// Si la contraseña es válida, no bloquear (evita auto-bloqueo del administrador legítimo)
+				if ( wp_check_password( $password, $existing_user->user_pass, $existing_user->ID ) ) {
+					return $user;
+				}
+			}
+
+			// Bloqueo instantáneo de IP en el intento 1
+			$key              = $this->rate_key();
+			$lockout_minutes  = max( 1, min( 1440, isset( $settings['lockout_minutes'] ) ? absint( $settings['lockout_minutes'] ) : 15 ) );
+			$duration_minutes = max( $lockout_minutes, 60 ); // Mínimo 60 minutos para intentos con usuarios de diccionario
+
+			$data = array(
+				'count'        => max( 2, min( 20, isset( $settings['max_attempts'] ) ? absint( $settings['max_attempts'] ) : 5 ) ),
+				'locked_until' => time() + ( $duration_minutes * MINUTE_IN_SECONDS ),
+			);
+
+			if ( $key ) {
+				set_transient( $key, $data, $duration_minutes * MINUTE_IN_SECONDS );
+			}
+
+			$this->rate_limit_blocked = true;
+
+			// Registrar evento en auditoría
+			if ( ! empty( $settings['activity_log'] ) ) {
+				$this->append_audit_event(
+					'forbidden_username_lockout',
+					sprintf(
+						/* translators: 1: username attempted, 2: duration in minutes */
+						__( 'Bloqueo instantáneo por intento con usuario prohibido de diccionario: “%1$s” (%2$d min).', 'solutiontech-seguridad-de-acceso' ),
+						sanitize_text_field( $attempted_user ),
+						$duration_minutes
+					),
+					'',
+					sanitize_text_field( $attempted_user )
+				);
+			}
+
+			// Enviar alerta si está habilitada
+			if ( ! empty( $settings['email_alerts'] ) && ! empty( $settings['email_alert_brute_force'] ) ) {
+				$this->send_lockout_email( $attempted_user, $settings, $duration_minutes, 1 );
+			}
+
+			// Auto-blacklist WAF si está activado
+			if ( ! empty( $settings['waf_auto_blacklist'] ) ) {
+				$this->maybe_auto_blacklist_ip(
+					$this->client_ip(),
+					sprintf(
+						/* translators: %s: forbidden username attempted */
+						__( 'Intento de intrusión con usuario prohibido de diccionario: %s', 'solutiontech-seguridad-de-acceso' ),
+						$attempted_user
+					)
+				);
+			}
+
+			return new WP_Error(
+				'solutiontech_forbidden_username_blocked',
+				sprintf(
+					/* translators: %s: forbidden username attempted */
+					esc_html__( 'Acceso denegado: el nombre de usuario “%s” está prohibido en este servidor por políticas de seguridad estrictas. Tu dirección IP ha sido bloqueada.', 'solutiontech-seguridad-de-acceso' ),
+					esc_html( $attempted_user )
+				)
+			);
+		}
+
+		return $user;
 	}
 
 	public function enforce_rate_limit( $user = null, $username = '', $password = '' ) {
@@ -2471,6 +2568,57 @@ final class Solutiontech_Seguridad_Acceso {
 		<?php
 	}
 
+	public function is_password_pwned( $password ) {
+		if ( ! is_string( $password ) || '' === $password ) {
+			return 0;
+		}
+
+		$hash   = strtoupper( sha1( $password ) );
+		$prefix = substr( $hash, 0, 5 );
+		$suffix = substr( $hash, 5 );
+
+		$cache_key = 'st_hibp_' . $prefix;
+		$cached    = get_transient( $cache_key );
+		if ( false !== $cached && is_string( $cached ) ) {
+			$body = $cached;
+		} else {
+			$url      = 'https://api.pwnedpasswords.com/range/' . rawurlencode( $prefix );
+			$response = wp_safe_remote_get(
+				$url,
+				array(
+					'timeout'    => 4,
+					'user-agent' => 'WordPress/' . get_bloginfo( 'version' ) . '; Solutiontech-Security/' . self::VERSION,
+					'headers'    => array(
+						'Add-Padding' => 'true',
+					),
+				)
+			);
+
+			// En caso de fallo o timeout de red, fail-open para no impedir el cambio de contraseña
+			if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+				return 0;
+			}
+
+			$body = (string) wp_remote_retrieve_body( $response );
+			// Cachear rango por 12 horas (k-Anonymity: el prefijo representa ~500 hashes, preservando la privacidad)
+			set_transient( $cache_key, $body, 12 * HOUR_IN_SECONDS );
+		}
+
+		$lines = explode( "\n", $body );
+		foreach ( $lines as $line ) {
+			$line = trim( $line );
+			if ( '' === $line ) {
+				continue;
+			}
+			$parts = explode( ':', $line );
+			if ( 2 === count( $parts ) && strtoupper( trim( $parts[0] ) ) === $suffix ) {
+				return absint( $parts[1] );
+			}
+		}
+
+		return 0;
+	}
+
 	private function validate_password_strength( $password, $username = '' ) {
 		if ( ! is_string( $password ) || strlen( $password ) < 12 ) {
 			return new WP_Error( 'st_password_too_short', __( 'Por políticas de seguridad, la contraseña debe tener al menos 12 caracteres.', 'solutiontech-seguridad-de-acceso' ) );
@@ -2490,6 +2638,21 @@ final class Solutiontech_Seguridad_Acceso {
 
 		if ( '' !== $username && false !== stripos( $password, $username ) ) {
 			return new WP_Error( 'st_password_contains_user', __( 'La contraseña no puede contener tu nombre de usuario.', 'solutiontech-seguridad-de-acceso' ) );
+		}
+
+		$settings = $this->get_settings();
+		if ( ! empty( $settings['block_pwned_passwords'] ) ) {
+			$pwned_count = $this->is_password_pwned( $password );
+			if ( $pwned_count > 0 ) {
+				return new WP_Error(
+					'st_password_pwned',
+					sprintf(
+						/* translators: %s: number of times breached */
+						__( 'Esta contraseña ha sido expuesta públicamente %s veces en filtraciones masivas de datos conocidas (HaveIBeenPwned). Por seguridad, elige una contraseña diferente que no haya sido comprometida.', 'solutiontech-seguridad-de-acceso' ),
+						number_format_i18n( $pwned_count )
+					)
+				);
+			}
 		}
 
 		return true;
@@ -3936,10 +4099,14 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 	public function session_expired_login_message( $message ) {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status added by this plugin after an inactivity redirect.
 		$status = isset( $_GET['solutiontech_session'] ) && is_string( $_GET['solutiontech_session'] ) ? sanitize_key( wp_unslash( $_GET['solutiontech_session'] ) ) : '';
-		if ( 'expired' !== $status ) {
-			return $message;
+		if ( 'expired' === $status ) {
+			return '<div class="message"><p>' . esc_html__( 'Tu sesión se cerró por inactividad. Vuelve a iniciar sesión.', 'solutiontech-seguridad-de-acceso' ) . '</p></div>' . $message;
 		}
-		return '<div class="message"><p>' . esc_html__( 'Tu sesión se cerró por inactividad. Vuelve a iniciar sesión.', 'solutiontech-seguridad-de-acceso' ) . '</p></div>' . $message;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Emergency panic notice.
+		if ( isset( $_GET['solutiontech_panic_all'] ) && '1' === $_GET['solutiontech_panic_all'] ) {
+			return '<div class="message"><p>' . esc_html__( 'Se ha ejecutado el Botón de Pánico Global. Todas las sesiones activas en el sitio web han sido revocadas por seguridad. Por favor, vuelve a iniciar sesión.', 'solutiontech-seguridad-de-acceso' ) . '</p></div>' . $message;
+		}
+		return $message;
 	}
 
 	private function session_action_id( $user_id, $verifier ) {
@@ -4109,7 +4276,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		$value    = is_array( $value ) ? $value : array();
 		$defaults = self::defaults();
 		$clean    = $defaults;
-		$checkboxes = array( 'enable_login_protection', 'limit_attempts', 'progressive_lockout', 'generic_errors', 'recaptcha_v3_enable', 'recaptcha_v3_lostpassword', 'turnstile_enable', 'turnstile_lostpassword', 'two_factor_enabled', 'enforce_strong_passwords', 'waf_enabled', 'waf_block_sqli', 'waf_block_xss', 'waf_block_lfi', 'waf_block_scanners', 'waf_auto_blacklist', 'force_autoupdate_plugins', 'force_autoupdate_themes', 'force_autoupdate_core', 'geoip_enabled', 'security_headers_enabled', 'header_x_content_type_options', 'header_hsts', 'block_enumeration', 'protect_rest_users', 'disable_xmlrpc', 'hide_wp_version', 'remove_discovery_tags', 'disable_file_edit', 'honeypot_protection', 'disable_pingbacks', 'honeypot_time_gate', 'activity_log', 'block_comments_posts', 'block_comments_pages', 'block_new_users', 'allow_admin_user_creation', 'allow_woocommerce_registration', 'email_alerts', 'webhook_alerts', 'email_alert_brute_force', 'email_alert_waf', 'email_alert_core_compromise', 'protect_images', 'protect_text', 'block_context_menu', 'block_image_drag', 'block_copy_shortcuts', 'exclude_admins', 'catalog_disable_store', 'catalog_mode_admins', 'catalog_hide_variations', 'delete_data_on_uninstall', 'session_single_login', 'session_new_device_alert', 'monitor_404', 'monitor_404_ignore_bots' );
+		$checkboxes = array( 'enable_login_protection', 'limit_attempts', 'progressive_lockout', 'generic_errors', 'instant_lockout_forbidden_usernames', 'recaptcha_v3_enable', 'recaptcha_v3_lostpassword', 'turnstile_enable', 'turnstile_lostpassword', 'two_factor_enabled', 'enforce_strong_passwords', 'block_pwned_passwords', 'waf_enabled', 'waf_block_sqli', 'waf_block_xss', 'waf_block_lfi', 'waf_block_scanners', 'waf_auto_blacklist', 'force_autoupdate_plugins', 'force_autoupdate_themes', 'force_autoupdate_core', 'geoip_enabled', 'security_headers_enabled', 'header_x_content_type_options', 'header_hsts', 'block_enumeration', 'protect_rest_users', 'disable_xmlrpc', 'hide_wp_version', 'remove_discovery_tags', 'disable_file_edit', 'honeypot_protection', 'disable_pingbacks', 'honeypot_time_gate', 'activity_log', 'block_comments_posts', 'block_comments_pages', 'block_new_users', 'allow_admin_user_creation', 'allow_woocommerce_registration', 'email_alerts', 'webhook_alerts', 'email_alert_brute_force', 'email_alert_waf', 'email_alert_core_compromise', 'protect_images', 'protect_text', 'block_context_menu', 'block_image_drag', 'block_copy_shortcuts', 'exclude_admins', 'catalog_disable_store', 'catalog_mode_admins', 'catalog_hide_variations', 'delete_data_on_uninstall', 'session_single_login', 'session_new_device_alert', 'monitor_404', 'monitor_404_ignore_bots' );
 		foreach ( $checkboxes as $key ) {
 			$clean[ $key ] = empty( $value[ $key ] ) ? 0 : 1;
 		}
@@ -4197,6 +4364,20 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		$clean['rate_limit_allowlist'] = $this->sanitize_ip_list( isset( $value['rate_limit_allowlist'] ) ? $value['rate_limit_allowlist'] : array() );
 		$clean['ip_whitelist']         = $this->sanitize_ip_list( isset( $value['ip_whitelist'] ) ? $value['ip_whitelist'] : array() );
 		$clean['ip_blacklist']         = $this->sanitize_ip_list( isset( $value['ip_blacklist'] ) ? $value['ip_blacklist'] : array() );
+
+		if ( isset( $value['forbidden_usernames_list'] ) ) {
+			$raw_list = is_array( $value['forbidden_usernames_list'] ) ? $value['forbidden_usernames_list'] : explode( "\n", (string) $value['forbidden_usernames_list'] );
+			$clean_usernames = array();
+			foreach ( $raw_list as $uname ) {
+				$uname = sanitize_user( trim( (string) $uname ), true );
+				if ( '' !== $uname ) {
+					$clean_usernames[] = strtolower( $uname );
+				}
+			}
+			$clean['forbidden_usernames_list'] = implode( "\n", array_values( array_unique( $clean_usernames ) ) );
+		} else {
+			$clean['forbidden_usernames_list'] = $defaults['forbidden_usernames_list'];
+		}
 
 		// Google reCAPTCHA v3
 		$clean['recaptcha_v3_site_key']   = isset( $value['recaptcha_v3_site_key'] ) ? sanitize_text_field( trim( wp_unslash( $value['recaptcha_v3_site_key'] ) ) ) : '';
@@ -4431,6 +4612,20 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				'label'   => __( 'Políticas de contraseñas fuertes', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['enforce_strong_passwords'] ),
 				'note'    => __( 'Exige longitud mínima de 12 caracteres y combinación de caracteres.', 'solutiontech-seguridad-de-acceso' ),
+				'section' => 'access',
+				'target'  => '#st-card-2fa',
+			),
+			array(
+				'label'   => __( 'Bloqueo instantáneo por usuarios prohibidos', 'solutiontech-seguridad-de-acceso' ),
+				'enabled' => ! empty( $settings['instant_lockout_forbidden_usernames'] ),
+				'note'    => __( 'Bloquea de inmediato en el primer intento IPs que intentan acceder con usuarios de diccionario.', 'solutiontech-seguridad-de-acceso' ),
+				'section' => 'access',
+				'target'  => '#st-card-limit-attempts',
+			),
+			array(
+				'label'   => __( 'Contraseñas seguras sin filtraciones (k-Anonymity)', 'solutiontech-seguridad-de-acceso' ),
+				'enabled' => ! empty( $settings['block_pwned_passwords'] ),
+				'note'    => __( 'Valida de forma privada con HaveIBeenPwned que las contraseñas no hayan sido expuestas en brechas públicas.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'access',
 				'target'  => '#st-card-2fa',
 			),
@@ -4722,6 +4917,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			'all_closed'    => array( 'success', __( 'Todas las sesiones de la cuenta seleccionada fueron cerradas.', 'solutiontech-seguridad-de-acceso' ) ),
 			'single_closed' => array( 'success', __( 'La sesión seleccionada fue cerrada.', 'solutiontech-seguridad-de-acceso' ) ),
 			'current_protected' => array( 'warning', __( 'La sesión que estás utilizando está protegida. Para cerrarla, usa Cerrar sesión en WordPress.', 'solutiontech-seguridad-de-acceso' ) ),
+			'panic_success'     => array( 'success', __( 'Botón de Pánico ejecutado con éxito: todas las demás sesiones de todos los usuarios han sido revocadas.', 'solutiontech-seguridad-de-acceso' ) ),
 			'not_found'     => array( 'error', __( 'La cuenta o sesión seleccionada ya no existe o no es accesible.', 'solutiontech-seguridad-de-acceso' ) ),
 			'invalid'       => array( 'error', __( 'No fue posible completar la acción solicitada.', 'solutiontech-seguridad-de-acceso' ) ),
 		);
@@ -4767,6 +4963,38 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			<?php if ( $notice_key && isset( $notices[ $notice_key ] ) ) : ?>
 				<div class="notice notice-<?php echo esc_attr( $notices[ $notice_key ][0] ); ?> inline"><p><?php echo esc_html( $notices[ $notice_key ][1] ); ?></p></div>
 			<?php endif; ?>
+
+			<section class="st-card st-card-wide st-panic-card" style="border-left: 4px solid #dc3232; margin-bottom: 20px;">
+				<div class="st-card-head">
+					<div>
+						<h2 style="color: #d63638; display: flex; align-items: center; gap: 8px;">
+							<span class="dashicons dashicons-shield" style="font-size: 24px; width: 24px; height: 24px;"></span>
+							<?php esc_html_e( 'Botón de Pánico / Kill-Switch Global de Sesiones', 'solutiontech-seguridad-de-acceso' ); ?>
+						</h2>
+						<p><?php esc_html_e( 'En caso de sospecha de compromiso, intrusión masiva o incidente de seguridad crítico, utiliza este interruptor de emergencia para revocar instantáneamente las sesiones activas en todo el sitio web.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					</div>
+				</div>
+				<div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 15px; padding: 15px; background: #fff5f5; border: 1px solid #fed7d7; border-radius: 6px;">
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin: 0;">
+						<input type="hidden" name="action" value="solutiontech_seguridad_acceso_global_kill_switch">
+						<input type="hidden" name="kill_mode" value="others">
+						<?php wp_nonce_field( 'solutiontech_seguridad_acceso_global_kill_switch' ); ?>
+						<button type="submit" class="button button-primary" style="background: #e53e3e; border-color: #c53030; font-weight: 600;" onclick="return window.confirm('<?php echo esc_js( __( '¿Estás seguro de revocar las sesiones de todos los usuarios excepto tu sesión actual? Todos los demás usuarios serán desconectados inmediatamente.', 'solutiontech-seguridad-de-acceso' ) ); ?>');">
+							<span class="dashicons dashicons-dismiss" style="vertical-align: middle; margin-right: 4px;"></span>
+							<?php esc_html_e( 'Cerrar Todas las Sesiones (Excepto la Mía)', 'solutiontech-seguridad-de-acceso' ); ?>
+						</button>
+					</form>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin: 0;">
+						<input type="hidden" name="action" value="solutiontech_seguridad_acceso_global_kill_switch">
+						<input type="hidden" name="kill_mode" value="all">
+						<?php wp_nonce_field( 'solutiontech_seguridad_acceso_global_kill_switch' ); ?>
+						<button type="submit" class="button button-secondary st-danger-action" style="color: #9b2c2c; border-color: #feb2b2; background: #fff;" onclick="return window.confirm('<?php echo esc_js( __( '¡ATENCIÓN! Esto cerrará las sesiones de ABSOLUTAMENTE TODOS los usuarios, INCLUYENDO LA TUYA. Deberás volver a iniciar sesión inmediatamente. ¿Proceder?', 'solutiontech-seguridad-de-acceso' ) ); ?>');">
+							<span class="dashicons dashicons-warning" style="vertical-align: middle; margin-right: 4px;"></span>
+							<?php esc_html_e( 'Cerrar Absolutamente Todas las Sesiones (Todo el Sitio)', 'solutiontech-seguridad-de-acceso' ); ?>
+						</button>
+					</form>
+				</div>
+			</section>
 
 			<section class="st-card st-card-wide st-current-sessions">
 				<div class="st-card-head">
@@ -5798,6 +6026,12 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<div class="st-two-cols"><label><span><?php esc_html_e( 'Intentos permitidos', 'solutiontech-seguridad-de-acceso' ); ?></span><input type="number" min="2" max="20" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[max_attempts]' ); ?>" value="<?php echo esc_attr( $settings['max_attempts'] ); ?>"></label><label><span><?php esc_html_e( 'Bloqueo (minutos)', 'solutiontech-seguridad-de-acceso' ); ?></span><input type="number" min="1" max="1440" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[lockout_minutes]' ); ?>" value="<?php echo esc_attr( $settings['lockout_minutes'] ); ?>"></label></div>
 						<?php $this->toggle( 'progressive_lockout', __( 'Bloqueo progresivo por reincidencia', 'solutiontech-seguridad-de-acceso' ), __( 'Incrementa automáticamente el tiempo de bloqueo en caso de ataques reiterados desde la misma IP (1x base → 4x → 24 horas).', 'solutiontech-seguridad-de-acceso' ), $settings['progressive_lockout'] ); ?>
 						<?php $this->toggle( 'generic_errors', __( 'Errores de acceso genéricos', 'solutiontech-seguridad-de-acceso' ), __( 'Evita revelar si un usuario existe.', 'solutiontech-seguridad-de-acceso' ), $settings['generic_errors'] ); ?>
+						<?php $this->toggle( 'instant_lockout_forbidden_usernames', __( 'Bloqueo instantáneo por usuarios prohibidos de diccionario', 'solutiontech-seguridad-de-acceso' ), __( 'Bloquea inmediatamente en el 1er intento a cualquier bot o atacante que use nombres genéricos (admin, root, test, etc.) sin conceder reintentos.', 'solutiontech-seguridad-de-acceso' ), ! empty( $settings['instant_lockout_forbidden_usernames'] ) ); ?>
+						<div style="margin-top: 10px; margin-bottom: 15px;">
+							<label class="st-field-label" for="st-forbidden-usernames-list"><?php esc_html_e( 'Nombres de usuario prohibidos (uno por línea)', 'solutiontech-seguridad-de-acceso' ); ?></label>
+							<textarea id="st-forbidden-usernames-list" class="large-text code" rows="3" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[forbidden_usernames_list]' ); ?>" placeholder="admin&#10;root&#10;test"><?php echo esc_textarea( isset( $settings['forbidden_usernames_list'] ) ? $settings['forbidden_usernames_list'] : "admin\nadministrator\nroot\ntest\nguest\nuser\ndemo\nmaster\nsupport\nsystem" ); ?></textarea>
+							<p class="description"><?php esc_html_e( 'Cualquier intento fallido con estos nombres bloqueará la IP de inmediato por al menos 60 minutos.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+						</div>
 						<label class="st-field-label" for="st-rate-allowlist"><?php esc_html_e( 'IPs excluidas del límite de intentos', 'solutiontech-seguridad-de-acceso' ); ?></label>
 						<textarea id="st-rate-allowlist" class="large-text code" rows="3" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[rate_limit_allowlist]' ); ?>" placeholder="203.0.113.10&#10;2001:db8::10"><?php echo esc_textarea( implode( "\n", isset( $settings['rate_limit_allowlist'] ) && is_array( $settings['rate_limit_allowlist'] ) ? $settings['rate_limit_allowlist'] : array() ) ); ?></textarea>
 						<p class="description"><?php esc_html_e( 'Una IP por línea. Solo se aceptan IPv4 o IPv6 válidas y confiables.', 'solutiontech-seguridad-de-acceso' ); ?></p>
@@ -5845,6 +6079,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 							<label><span><?php esc_html_e( 'Caducidad periódica de contraseñas', 'solutiontech-seguridad-de-acceso' ); ?></span><select name="<?php echo esc_attr( self::OPTION_SETTINGS . '[password_expiration_days]' ); ?>"><option value="0" <?php selected( $settings['password_expiration_days'], 0 ); ?>><?php esc_html_e( 'Nunca caducan', 'solutiontech-seguridad-de-acceso' ); ?></option><option value="30" <?php selected( $settings['password_expiration_days'], 30 ); ?>>30 <?php esc_html_e( 'días', 'solutiontech-seguridad-de-acceso' ); ?></option><option value="60" <?php selected( $settings['password_expiration_days'], 60 ); ?>>60 <?php esc_html_e( 'días', 'solutiontech-seguridad-de-acceso' ); ?></option><option value="90" <?php selected( $settings['password_expiration_days'], 90 ); ?>>90 <?php esc_html_e( 'días (Recomendado)', 'solutiontech-seguridad-de-acceso' ); ?></option><option value="180" <?php selected( $settings['password_expiration_days'], 180 ); ?>>180 <?php esc_html_e( 'días', 'solutiontech-seguridad-de-acceso' ); ?></option></select></label>
 						</div>
 						<?php $this->toggle( 'enforce_strong_passwords', __( 'Exigir contraseñas seguras y complejas', 'solutiontech-seguridad-de-acceso' ), __( 'Impide contraseñas débiles al exigir un mínimo de 12 caracteres combinando mayúsculas, minúsculas, números y símbolos.', 'solutiontech-seguridad-de-acceso' ), $settings['enforce_strong_passwords'] ); ?>
+						<?php $this->toggle( 'block_pwned_passwords', __( 'Protección contra contraseñas filtradas (HaveIBeenPwned k-Anonymity)', 'solutiontech-seguridad-de-acceso' ), __( 'Valida de forma 100% privada (k-Anonymity) si una contraseña ha sido expuesta públicamente en filtraciones masivas de datos y prohíbe su uso en el sitio.', 'solutiontech-seguridad-de-acceso' ), ! empty( $settings['block_pwned_passwords'] ) ); ?>
 						<div class="st-notice-soft"><strong><?php esc_html_e( 'Vincular App Authenticator:', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Cada usuario puede escanear su código QR e ingresar la clave secreta desde', 'solutiontech-seguridad-de-acceso' ); ?> <a href="<?php echo esc_url( admin_url( 'profile.php#st-totp-profile-section' ) ); ?>" style="font-weight: 700; color: #182f57; text-decoration: underline;"><?php esc_html_e( 'su Perfil de Usuario en WordPress', 'solutiontech-seguridad-de-acceso' ); ?> &rarr;</a>.</div>
 					</section>
 
@@ -6598,6 +6833,73 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		exit;
 	}
 
+	public function handle_global_kill_switch_sessions() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_global_kill_switch' );
+
+		// phpcs:disable WordPress.Security.NonceVerification.Missing
+		$mode = isset( $_POST['kill_mode'] ) && is_string( $_POST['kill_mode'] ) ? sanitize_key( wp_unslash( $_POST['kill_mode'] ) ) : 'others';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		if ( ! class_exists( 'WP_Session_Tokens' ) ) {
+			wp_safe_redirect( $this->sessions_admin_url( 'invalid' ) );
+			exit;
+		}
+
+		$current_user_id = get_current_user_id();
+		$current_token   = wp_get_session_token();
+
+		$users_with_sessions = get_users(
+			array(
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Exact indexed lookup limits the candidate set to users with native WordPress sessions.
+				'meta_key'     => 'session_tokens',
+				'meta_compare' => 'EXISTS',
+				'fields'       => 'ID',
+			)
+		);
+
+		$total_closed_users = 0;
+
+		foreach ( $users_with_sessions as $user_id ) {
+			$user_id = absint( $user_id );
+			if ( $user_id <= 0 ) {
+				continue;
+			}
+			$manager = WP_Session_Tokens::get_instance( $user_id );
+
+			if ( $user_id === $current_user_id ) {
+				if ( 'all' === $mode ) {
+					$manager->destroy_all();
+					$total_closed_users++;
+				} elseif ( ! empty( $current_token ) ) {
+					$manager->destroy_others( $current_token );
+					$total_closed_users++;
+				}
+			} else {
+				$manager->destroy_all();
+				$total_closed_users++;
+			}
+		}
+
+		$this->append_audit_event(
+			'global_kill_switch',
+			sprintf(
+				/* translators: 1: mode (all/others), 2: total user accounts affected */
+				__( 'Botón de Pánico ejecutado (%1$s): se revocaron las sesiones de %2$d cuenta(s) de usuario.', 'solutiontech-seguridad-de-acceso' ),
+				'all' === $mode ? __( 'todo el sitio', 'solutiontech-seguridad-de-acceso' ) : __( 'todos excepto sesión actual', 'solutiontech-seguridad-de-acceso' ),
+				$total_closed_users
+			),
+			'user:' . $current_user_id
+		);
+
+		if ( 'all' === $mode ) {
+			wp_safe_redirect( wp_login_url() . '?solutiontech_panic_all=1' );
+			exit;
+		}
+
+		wp_safe_redirect( $this->sessions_admin_url( 'panic_success' ) );
+		exit;
+	}
+
 	public function handle_check_core_integrity() {
 		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_check_core_integrity' );
 		$this->run_core_checksums_check();
@@ -7023,6 +7325,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'lockout_duration'              => 900,
 					'progressive_lockout'           => 1,
 					'generic_errors'                => 1,
+					'instant_lockout_forbidden_usernames' => 1,
+					'block_pwned_passwords'         => 1,
 					'waf_enabled'                   => 1,
 					'waf_block_sqli'                => 1,
 					'waf_block_xss'                 => 1,
@@ -7052,6 +7356,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'lockout_duration'              => 1800,
 					'progressive_lockout'           => 1,
 					'generic_errors'                => 1,
+					'instant_lockout_forbidden_usernames' => 1,
+					'block_pwned_passwords'         => 1,
 					'waf_enabled'                   => 1,
 					'waf_block_sqli'                => 1,
 					'waf_block_xss'                 => 1,
@@ -7096,6 +7402,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'lockout_duration'               => 1800,
 					'progressive_lockout'            => 1,
 					'generic_errors'                 => 1,
+					'instant_lockout_forbidden_usernames' => 1,
+					'block_pwned_passwords'          => 1,
 					'waf_enabled'                    => 1,
 					'waf_block_sqli'                 => 1,
 					'waf_block_xss'                  => 1,
@@ -7149,6 +7457,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'lockout_duration'              => 3600,
 					'progressive_lockout'           => 1,
 					'generic_errors'                => 1,
+					'instant_lockout_forbidden_usernames' => 1,
+					'block_pwned_passwords'         => 1,
 					'waf_enabled'                   => 1,
 					'waf_block_sqli'                => 1,
 					'waf_block_xss'                 => 1,
