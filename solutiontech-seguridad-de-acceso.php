@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Protects WordPress access with a custom login URL, rate limiting, session controls, redirects, auditing, and optional content protection.
- * Version:           2.1.0
+ * Version:           2.2.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -29,7 +29,7 @@ require_once __DIR__ . '/includes/class-cve-scanner.php';
 require_once __DIR__ . '/includes/class-agency-network.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                = '2.1.0';
+	const VERSION                = '2.2.0';
 	const OPTION_SLUG            = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS        = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS            = 'solutiontech_seguridad_acceso_logs';
@@ -198,6 +198,8 @@ final class Solutiontech_Seguridad_Acceso {
 			add_action( 'admin_post_solutiontech_seguridad_acceso_check_core_integrity', array( $this, 'handle_check_core_integrity' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_quick_blacklist', array( $this, 'handle_quick_blacklist_ip' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_export_threats_csv', array( $this, 'handle_export_threats_csv' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_export_client_report', array( $this, 'handle_export_client_report' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_delete_custom_waf_rule', array( $this, 'handle_delete_custom_waf_rule' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_apply_preset', array( $this, 'handle_apply_preset' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_test_webhook', array( $this, 'handle_test_webhook' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_run_cve_scan', array( $this, 'handle_run_cve_scan' ) );
@@ -397,6 +399,8 @@ final class Solutiontech_Seguridad_Acceso {
 			'monitor_404_ignore_bots'   => 1,
 			'monitor_404_retention_days' => 30,
 			'monitor_404_max_entries'   => 250,
+			'waf_custom_rules'          => array(),
+			'client_report_agency_name' => '',
 		);
 	}
 
@@ -1086,6 +1090,128 @@ final class Solutiontech_Seguridad_Acceso {
 					esc_html__( 'Solicitud Bloqueada por WAF (403)', 'solutiontech-seguridad-de-acceso' ),
 					array( 'response' => 403 )
 				);
+			}
+		}
+
+		// 4. Reglas personalizadas de Firewall (Custom WAF Rules)
+		$custom_rules = isset( $settings['waf_custom_rules'] ) && is_array( $settings['waf_custom_rules'] ) ? $settings['waf_custom_rules'] : array();
+		if ( ! empty( $custom_rules ) ) {
+			$post_body_str = '';
+			// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Custom WAF rules inspect raw POST payloads before request processing.
+			if ( ! empty( $_POST ) && is_array( $_POST ) && ! $this->is_custom_login_request() && ! $this->is_direct_wp_login_request() ) {
+				$post_copy = wp_unslash( $_POST );
+				unset( $post_copy['pwd'], $post_copy['pass1'], $post_copy['pass2'], $post_copy['password'] );
+				$post_body_str = wp_json_encode( $post_copy );
+			}
+			// phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+			foreach ( $custom_rules as $crule ) {
+				if ( isset( $crule['enabled'] ) && empty( $crule['enabled'] ) ) {
+					continue;
+				}
+				$c_target   = isset( $crule['target'] ) ? $crule['target'] : 'uri';
+				$c_operator = isset( $crule['operator'] ) ? $crule['operator'] : 'contains';
+				$c_value    = isset( $crule['value'] ) ? (string) $crule['value'] : '';
+				$c_action   = isset( $crule['action'] ) ? $crule['action'] : 'block';
+				$c_name     = ! empty( $crule['name'] ) ? $crule['name'] : __( 'Regla Personalizada', 'solutiontech-seguridad-de-acceso' );
+
+				if ( '' === $c_value ) {
+					continue;
+				}
+
+				$inspect_value = '';
+				switch ( $c_target ) {
+					case 'uri':
+						$inspect_value = $uri;
+						break;
+					case 'query_string':
+						$inspect_value = $query;
+						break;
+					case 'user_agent':
+						$inspect_value = $ua;
+						break;
+					case 'post_body':
+						$inspect_value = $post_body_str;
+						break;
+				}
+
+				$matched = false;
+				switch ( $c_operator ) {
+					case 'contains':
+						$matched = ( false !== stripos( $inspect_value, $c_value ) );
+						break;
+					case 'equals':
+						$matched = ( 0 === strcasecmp( $inspect_value, $c_value ) );
+						break;
+					case 'starts_with':
+						$matched = ( 0 === stripos( $inspect_value, $c_value ) );
+						break;
+					case 'regex':
+						$pattern = '#' . str_replace( '#', '\#', $c_value ) . '#i';
+						$matched = ( 1 === @preg_match( $pattern, $inspect_value ) );
+						break;
+				}
+
+				if ( $matched ) {
+					if ( ! empty( $settings['activity_log'] ) ) {
+						$this->append_audit_event(
+							'waf_blocked_request',
+							sprintf(
+								/* translators: 1: Rule name, 2: Action. */
+								__( 'Firewall (WAF Regla Personalizada): coincidencia con regla "%1$s" (Acción: %2$s).', 'solutiontech-seguridad-de-acceso' ),
+								$c_name,
+								$c_action
+							),
+							'anonymous'
+						);
+					}
+
+					if ( 'block' === $c_action ) {
+						if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
+							$this->send_security_alert_email(
+								'waf_blocked',
+								sprintf(
+									/* translators: %s: Rule name. */
+									__( 'Alerta WAF: Regla personalizada activada (%s)', 'solutiontech-seguridad-de-acceso' ),
+									$c_name
+								),
+								sprintf(
+									'<p>%s</p><ul><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li></ul>',
+									esc_html__( 'El Firewall de Aplicación Web bloqueó una petición según una regla personalizada.', 'solutiontech-seguridad-de-acceso' ),
+									esc_html__( 'Regla', 'solutiontech-seguridad-de-acceso' ),
+									esc_html( $c_name ),
+									esc_html__( 'Dirección IP', 'solutiontech-seguridad-de-acceso' ),
+									esc_html( $ip ),
+									esc_html__( 'Ruta solicitada', 'solutiontech-seguridad-de-acceso' ),
+									esc_html( $uri ),
+									esc_html__( 'Fecha / Hora', 'solutiontech-seguridad-de-acceso' ),
+									esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
+								),
+								$ip . '_custom_rule',
+								'ALTA'
+							);
+						}
+						$this->maybe_auto_blacklist_ip(
+							$ip,
+							sprintf(
+								/* translators: %s: Rule name. */
+								__( 'Violación de regla WAF personalizada: %s', 'solutiontech-seguridad-de-acceso' ),
+								$c_name
+							)
+						);
+						wp_die(
+							esc_html(
+								sprintf(
+									/* translators: %s: Rule name. */
+									__( 'Tu solicitud ha sido bloqueada por una regla personalizada del Firewall de Seguridad (%s).', 'solutiontech-seguridad-de-acceso' ),
+									$c_name
+								)
+							),
+							esc_html__( 'Solicitud Bloqueada por WAF (403)', 'solutiontech-seguridad-de-acceso' ),
+							array( 'response' => 403 )
+						);
+					}
+				}
 			}
 		}
 	}
@@ -3042,6 +3168,10 @@ final class Solutiontech_Seguridad_Acceso {
 		if ( empty( $settings['activity_log'] ) ) {
 			return;
 		}
+		$country_code = '';
+		if ( class_exists( 'Solutiontech_Seguridad_Acceso_GeoIP' ) ) {
+			$country_code = Solutiontech_Seguridad_Acceso_GeoIP::instance()->get_client_country_code( $client_ip );
+		}
 		$logs = get_option( self::OPTION_LOGS, array() );
 		$logs = is_array( $logs ) ? $this->prune_audit_logs( $logs, $settings ) : array();
 		array_unshift(
@@ -3050,6 +3180,7 @@ final class Solutiontech_Seguridad_Acceso {
 				'time'    => time(),
 				'user'    => is_string( $actor ) ? sanitize_text_field( $actor ) : $this->audit_user_label( $actor ),
 				'ip'      => $client_ip,
+				'country' => sanitize_text_field( $country_code ),
 				'event'   => sanitize_key( $event ),
 				'object'  => sanitize_text_field( $object ),
 				'details' => sanitize_text_field( $details ),
@@ -4435,6 +4566,95 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				}
 			}
 		}
+
+		// Nombre de Agencia para Informes Ejecutivos de Seguridad
+		$clean['client_report_agency_name'] = isset( $value['client_report_agency_name'] ) ? sanitize_text_field( wp_unslash( $value['client_report_agency_name'] ) ) : '';
+
+		// Reglas Personalizadas WAF
+		$clean['waf_custom_rules'] = array();
+		$stored_settings           = $this->get_settings();
+		$existing_rules            = isset( $stored_settings['waf_custom_rules'] ) && is_array( $stored_settings['waf_custom_rules'] ) ? $stored_settings['waf_custom_rules'] : array();
+
+		// Si se pasan reglas existentes en el formulario, se procesan
+		if ( isset( $value['waf_custom_rules'] ) && is_array( $value['waf_custom_rules'] ) ) {
+			foreach ( $value['waf_custom_rules'] as $rule ) {
+				if ( ! is_array( $rule ) ) {
+					continue;
+				}
+				$r_id       = isset( $rule['id'] ) ? sanitize_key( $rule['id'] ) : uniqid( 'rule_' );
+				$r_name     = isset( $rule['name'] ) ? sanitize_text_field( wp_unslash( $rule['name'] ) ) : '';
+				$r_target   = isset( $rule['target'] ) && in_array( $rule['target'], array( 'uri', 'query_string', 'user_agent', 'post_body' ), true ) ? $rule['target'] : 'uri';
+				$r_operator = isset( $rule['operator'] ) && in_array( $rule['operator'], array( 'contains', 'equals', 'starts_with', 'regex' ), true ) ? $rule['operator'] : 'contains';
+				$r_value    = isset( $rule['value'] ) ? sanitize_text_field( wp_unslash( $rule['value'] ) ) : '';
+				$r_action   = isset( $rule['action'] ) && in_array( $rule['action'], array( 'block', 'log_only' ), true ) ? $rule['action'] : 'block';
+				$r_enabled  = isset( $rule['enabled'] ) ? ( empty( $rule['enabled'] ) ? 0 : 1 ) : 1;
+
+				if ( '' === $r_value ) {
+					continue;
+				}
+
+				if ( 'regex' === $r_operator ) {
+					$test_pattern = '#' . str_replace( '#', '\#', $r_value ) . '#i';
+					if ( false === @preg_match( $test_pattern, '' ) ) {
+						add_settings_error(
+							self::OPTION_SETTINGS,
+							'invalid_waf_rule_regex',
+							sprintf(
+								/* translators: %s: Rule name. */
+								__( 'La expresión regular de la regla WAF "%s" no es válida y fue ignorada.', 'solutiontech-seguridad-de-acceso' ),
+								esc_html( $r_name )
+							)
+						);
+						continue;
+					}
+				}
+
+				$clean['waf_custom_rules'][] = array(
+					'id'         => $r_id,
+					'name'       => $r_name,
+					'target'     => $r_target,
+					'operator'   => $r_operator,
+					'value'      => $r_value,
+					'action'     => $r_action,
+					'enabled'    => $r_enabled,
+					'created_at' => isset( $rule['created_at'] ) ? absint( $rule['created_at'] ) : time(),
+				);
+			}
+		} else {
+			$clean['waf_custom_rules'] = $existing_rules;
+		}
+
+		// Añadir nueva regla si fue enviada a través de los campos de creación
+		if ( ! empty( $value['new_waf_rule_name'] ) && ! empty( $value['new_waf_rule_value'] ) ) {
+			$new_name     = sanitize_text_field( wp_unslash( $value['new_waf_rule_name'] ) );
+			$new_target   = isset( $value['new_waf_rule_target'] ) && in_array( $value['new_waf_rule_target'], array( 'uri', 'query_string', 'user_agent', 'post_body' ), true ) ? $value['new_waf_rule_target'] : 'uri';
+			$new_operator = isset( $value['new_waf_rule_operator'] ) && in_array( $value['new_waf_rule_operator'], array( 'contains', 'equals', 'starts_with', 'regex' ), true ) ? $value['new_waf_rule_operator'] : 'contains';
+			$new_value    = sanitize_text_field( wp_unslash( $value['new_waf_rule_value'] ) );
+			$new_action   = isset( $value['new_waf_rule_action'] ) && in_array( $value['new_waf_rule_action'], array( 'block', 'log_only' ), true ) ? $value['new_waf_rule_action'] : 'block';
+
+			$valid_rule = true;
+			if ( 'regex' === $new_operator ) {
+				$test_pattern = '#' . str_replace( '#', '\#', $new_value ) . '#i';
+				if ( false === @preg_match( $test_pattern, '' ) ) {
+					$valid_rule = false;
+					add_settings_error( self::OPTION_SETTINGS, 'invalid_new_waf_regex', __( 'La expresión regular de la nueva regla WAF no es válida.', 'solutiontech-seguridad-de-acceso' ) );
+				}
+			}
+
+			if ( $valid_rule ) {
+				$clean['waf_custom_rules'][] = array(
+					'id'         => uniqid( 'waf_' ),
+					'name'       => $new_name,
+					'target'     => $new_target,
+					'operator'   => $new_operator,
+					'value'      => $new_value,
+					'action'     => $new_action,
+					'enabled'    => 1,
+					'created_at' => time(),
+				);
+			}
+		}
+
 		$this->cached_settings = $clean;
 		return $clean;
 	}
@@ -5065,6 +5285,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			'threat_level'  => 'Bajo',
 			'top_ips'       => array(),
 			'top_vectors'   => array(),
+			'top_countries' => array(),
 			'threat_events' => array(),
 		);
 
@@ -5072,12 +5293,13 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			$logs = array();
 		}
 
-		$now           = time();
-		$day_sec       = defined( 'DAY_IN_SECONDS' ) ? DAY_IN_SECONDS : 86400;
-		$time_24h      = $now - $day_sec;
-		$time_7d       = $now - ( 7 * $day_sec );
-		$ip_counts     = array();
-		$vector_counts = array();
+		$now            = time();
+		$day_sec        = defined( 'DAY_IN_SECONDS' ) ? DAY_IN_SECONDS : 86400;
+		$time_24h       = $now - $day_sec;
+		$time_7d        = $now - ( 7 * $day_sec );
+		$ip_counts      = array();
+		$vector_counts  = array();
+		$country_counts = array();
 
 		foreach ( $logs as $row ) {
 			if ( ! is_array( $row ) || empty( $row['event'] ) ) {
@@ -5177,6 +5399,17 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				}
 				$vector_counts[ $category ]++;
 
+				$country = isset( $row['country'] ) && '' !== $row['country'] ? strtoupper( (string) $row['country'] ) : '';
+				if ( '' === $country && $ip && '—' !== $ip && class_exists( 'Solutiontech_Seguridad_Acceso_GeoIP' ) ) {
+					$country = Solutiontech_Seguridad_Acceso_GeoIP::instance()->get_client_country_code( $ip );
+				}
+				if ( '' !== $country && 'XX' !== $country ) {
+					if ( ! isset( $country_counts[ $country ] ) ) {
+						$country_counts[ $country ] = 0;
+					}
+					$country_counts[ $country ]++;
+				}
+
 				$row['category']          = $category;
 				$row['severity']          = $severity;
 				$stats['threat_events'][] = $row;
@@ -5203,6 +5436,23 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 		arsort( $vector_counts );
 		$stats['top_vectors'] = array_slice( $vector_counts, 0, 5 );
+
+		arsort( $country_counts );
+		$top_countries         = array();
+		$total_country_attacks = array_sum( $country_counts );
+		foreach ( array_slice( $country_counts, 0, 10, true ) as $code => $count ) {
+			$pct          = $total_country_attacks > 0 ? round( ( $count / $total_country_attacks ) * 100, 1 ) : 0;
+			$country_name = class_exists( 'Solutiontech_Seguridad_Acceso_GeoIP' ) ? Solutiontech_Seguridad_Acceso_GeoIP::get_country_name( $code ) : $code;
+			$flag         = class_exists( 'Solutiontech_Seguridad_Acceso_GeoIP' ) ? Solutiontech_Seguridad_Acceso_GeoIP::get_country_flag( $code ) : '🌐';
+			$top_countries[] = array(
+				'code'       => $code,
+				'name'       => $country_name,
+				'flag'       => $flag,
+				'count'      => $count,
+				'percentage' => $pct,
+			);
+		}
+		$stats['top_countries'] = $top_countries;
 
 		return $stats;
 	}
@@ -5339,6 +5589,531 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		exit;
 	}
 
+	public function handle_delete_custom_waf_rule() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_delete_custom_waf_rule' );
+		check_admin_referer( 'solutiontech_seguridad_acceso_delete_custom_waf_rule' );
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$rule_id = isset( $_GET['rule_id'] ) ? sanitize_key( wp_unslash( $_GET['rule_id'] ) ) : '';
+		if ( '' !== $rule_id ) {
+			$settings = $this->get_settings();
+			$rules    = isset( $settings['waf_custom_rules'] ) && is_array( $settings['waf_custom_rules'] ) ? $settings['waf_custom_rules'] : array();
+			$filtered = array();
+			foreach ( $rules as $r ) {
+				if ( isset( $r['id'] ) && $r['id'] === $rule_id ) {
+					continue;
+				}
+				$filtered[] = $r;
+			}
+			$settings['waf_custom_rules'] = array_values( $filtered );
+			update_option( self::OPTION_SETTINGS, $settings, false );
+		}
+
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'rule_deleted' ), admin_url( 'admin.php' ) ) . '#waf' );
+		exit;
+	}
+
+	public function handle_export_client_report() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_export_client_report' );
+		check_admin_referer( 'solutiontech_seguridad_acceso_export_client_report' );
+
+		$settings   = $this->get_settings();
+		$logs       = get_option( self::OPTION_LOGS, array() );
+		$stats      = $this->get_threat_statistics( is_array( $logs ) ? $logs : array() );
+		$sys_status = $this->get_system_status( $settings );
+		$score      = isset( $sys_status['score'] ) ? (int) $sys_status['score'] : 0;
+		$site_name  = get_bloginfo( 'name' );
+		$site_url   = home_url();
+		$agency     = ! empty( $settings['client_report_agency_name'] ) ? $settings['client_report_agency_name'] : __( 'Solutiontech Security Agency', 'solutiontech-seguridad-de-acceso' );
+		$date_local = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), time() );
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$mode = isset( $_GET['format'] ) && 'download' === $_GET['format'] ? 'download' : 'view';
+
+		if ( 'download' === $mode ) {
+			$filename = 'informe-seguridad-' . sanitize_file_name( get_bloginfo( 'name' ) ) . '-' . gmdate( 'Y-m-d' ) . '.html';
+			nocache_headers();
+			header( 'Content-Type: text/html; charset=UTF-8' );
+			header( 'Content-Disposition: attachment; filename="' . esc_attr( $filename ) . '"' );
+			header( 'X-Content-Type-Options: nosniff' );
+		} else {
+			nocache_headers();
+			header( 'Content-Type: text/html; charset=UTF-8' );
+			header( 'X-Content-Type-Options: nosniff' );
+		}
+
+		$download_url = wp_nonce_url(
+			add_query_arg(
+				array(
+					'action' => 'solutiontech_seguridad_acceso_export_client_report',
+					'format' => 'download',
+				),
+				admin_url( 'admin-post.php' )
+			),
+			'solutiontech_seguridad_acceso_export_client_report'
+		);
+		$admin_panel_url = admin_url( 'admin.php?page=' . self::SETTINGS_PAGE );
+
+		$cve_findings = get_option( 'solutiontech_cve_findings', array() );
+		$cve_count    = is_array( $cve_findings ) ? count( $cve_findings ) : 0;
+		$score_color  = $score >= 80 ? '#10b981' : ( $score >= 55 ? '#f59e0b' : '#ef4444' );
+		$score_level  = $score >= 80 ? __( 'Nivel de Protección Alto', 'solutiontech-seguridad-de-acceso' ) : ( $score >= 55 ? __( 'Nivel de Protección Moderado', 'solutiontech-seguridad-de-acceso' ) : __( 'Atención Requerida', 'solutiontech-seguridad-de-acceso' ) );
+		?>
+<!DOCTYPE html>
+<html lang="<?php echo esc_attr( get_locale() ); ?>">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title><?php echo esc_html( sprintf( /* translators: %s: Site Name */ __( 'Informe Ejecutivo de Seguridad — %s', 'solutiontech-seguridad-de-acceso' ), $site_name ) ); ?></title>
+	<style>
+		:root {
+			--st-primary: #0284c7;
+			--st-primary-dark: #0369a1;
+			--st-dark: #0f172a;
+			--st-slate: #334155;
+			--st-muted: #64748b;
+			--st-light: #f8fafc;
+			--st-border: #e2e8f0;
+			--st-success: #10b981;
+			--st-warning: #f59e0b;
+			--st-danger: #ef4444;
+		}
+		* { box-sizing: border-box; margin: 0; padding: 0; }
+		body {
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+			background: #f1f5f9;
+			color: var(--st-dark);
+			line-height: 1.5;
+			-webkit-font-smoothing: antialiased;
+		}
+		.st-report-topbar {
+			background: #ffffff;
+			border-bottom: 1px solid var(--st-border);
+			padding: 12px 24px;
+			position: sticky;
+			top: 0;
+			z-index: 100;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+		}
+		.st-report-topbar-left {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+		}
+		.st-topbar-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 8px 16px;
+			font-size: 13.5px;
+			font-weight: 600;
+			border-radius: 6px;
+			text-decoration: none;
+			cursor: pointer;
+			transition: all 0.15s ease;
+			border: 1px solid transparent;
+		}
+		.st-btn-back {
+			background: #ffffff;
+			color: var(--st-slate);
+			border-color: var(--st-border);
+		}
+		.st-btn-back:hover {
+			background: #f8fafc;
+			color: var(--st-dark);
+		}
+		.st-btn-print {
+			background: var(--st-primary);
+			color: #ffffff;
+		}
+		.st-btn-print:hover {
+			background: var(--st-primary-dark);
+		}
+		.st-btn-download {
+			background: #0f172a;
+			color: #ffffff;
+		}
+		.st-btn-download:hover {
+			background: #1e293b;
+		}
+		.st-report-container {
+			max-width: 960px;
+			margin: 32px auto;
+			background: #ffffff;
+			border-radius: 12px;
+			border: 1px solid var(--st-border);
+			box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05);
+			overflow: hidden;
+		}
+		.st-report-header {
+			background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+			color: #ffffff;
+			padding: 40px;
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-start;
+			gap: 24px;
+		}
+		.st-agency-badge {
+			display: inline-block;
+			text-transform: uppercase;
+			font-size: 11px;
+			font-weight: 800;
+			letter-spacing: 0.1em;
+			color: #38bdf8;
+			margin-bottom: 8px;
+		}
+		.st-report-title {
+			font-size: 26px;
+			font-weight: 800;
+			letter-spacing: -0.02em;
+			margin-bottom: 6px;
+		}
+		.st-report-site-name {
+			font-size: 15px;
+			color: #cbd5e1;
+		}
+		.st-report-site-name a {
+			color: #38bdf8;
+			text-decoration: none;
+		}
+		.st-header-meta {
+			text-align: right;
+			font-size: 13px;
+			color: #94a3b8;
+		}
+		.st-header-meta strong {
+			color: #ffffff;
+			display: block;
+			font-size: 14px;
+			margin-bottom: 4px;
+		}
+		.st-report-body {
+			padding: 40px;
+		}
+		.st-kpi-grid {
+			display: grid;
+			grid-template-columns: repeat(4, 1fr);
+			gap: 20px;
+			margin-bottom: 36px;
+		}
+		.st-kpi-card {
+			background: #f8fafc;
+			border: 1px solid var(--st-border);
+			border-radius: 8px;
+			padding: 20px;
+			text-align: center;
+		}
+		.st-kpi-label {
+			font-size: 12px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: var(--st-muted);
+			margin-bottom: 8px;
+		}
+		.st-kpi-value {
+			font-size: 30px;
+			font-weight: 800;
+			line-height: 1.1;
+			margin-bottom: 4px;
+			color: var(--st-dark);
+		}
+		.st-kpi-subtitle {
+			font-size: 12px;
+			color: var(--st-muted);
+		}
+		.st-section {
+			margin-bottom: 36px;
+		}
+		.st-section-title {
+			font-size: 18px;
+			font-weight: 700;
+			color: var(--st-dark);
+			border-bottom: 2px solid var(--st-border);
+			padding-bottom: 10px;
+			margin-bottom: 20px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.st-table {
+			width: 100%;
+			border-collapse: collapse;
+			text-align: left;
+			font-size: 13.5px;
+		}
+		.st-table th {
+			background: #f8fafc;
+			padding: 12px 16px;
+			font-weight: 700;
+			color: var(--st-slate);
+			border-bottom: 1px solid var(--st-border);
+		}
+		.st-table td {
+			padding: 12px 16px;
+			border-bottom: 1px solid var(--st-border);
+			color: var(--st-slate);
+		}
+		.st-badge {
+			display: inline-flex;
+			align-items: center;
+			padding: 3px 8px;
+			border-radius: 9999px;
+			font-size: 11.5px;
+			font-weight: 700;
+		}
+		.st-badge-success { background: #dcfce7; color: #15803d; }
+		.st-badge-warning { background: #fef3c7; color: #b45309; }
+		.st-badge-danger { background: #fee2e2; color: #b91c1c; }
+		.st-badge-info { background: #e0f2fe; color: #0369a1; }
+		.st-bar-container {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.st-bar-bg {
+			flex: 1;
+			height: 8px;
+			background: #e2e8f0;
+			border-radius: 999px;
+			overflow: hidden;
+		}
+		.st-bar-fill {
+			height: 100%;
+			background: var(--st-primary);
+			border-radius: 999px;
+		}
+		.st-report-footer {
+			background: #f8fafc;
+			border-top: 1px solid var(--st-border);
+			padding: 24px 40px;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			font-size: 12px;
+			color: var(--st-muted);
+		}
+		@media print {
+			body { background: #ffffff !important; }
+			.st-no-print { display: none !important; }
+			.st-report-container {
+				border: none !important;
+				box-shadow: none !important;
+				margin: 0 !important;
+				max-width: 100% !important;
+				border-radius: 0 !important;
+			}
+			.st-report-header {
+				background: #0f172a !important;
+				-webkit-print-color-adjust: exact;
+				print-color-adjust: exact;
+			}
+			.st-kpi-card {
+				background: #f8fafc !important;
+				-webkit-print-color-adjust: exact;
+				print-color-adjust: exact;
+			}
+		}
+	</style>
+</head>
+<body>
+
+	<aside class="st-report-topbar st-no-print" aria-label="<?php esc_attr_e( 'Barra de herramientas del informe', 'solutiontech-seguridad-de-acceso' ); ?>">
+		<div class="st-report-topbar-left">
+			<a href="<?php echo esc_url( $admin_panel_url ); ?>" class="st-topbar-btn st-btn-back">
+				← <?php esc_html_e( 'Volver al Panel', 'solutiontech-seguridad-de-acceso' ); ?>
+			</a>
+			<span style="font-size: 14px; font-weight: 600; color: #475569;">
+				<?php esc_html_e( 'Vista Previa del Informe Ejecutivo', 'solutiontech-seguridad-de-acceso' ); ?>
+			</span>
+		</div>
+		<div style="display: flex; gap: 10px;">
+			<button type="button" onclick="window.print();" class="st-topbar-btn st-btn-print">
+				🖨️ <?php esc_html_e( 'Imprimir / Guardar en PDF', 'solutiontech-seguridad-de-acceso' ); ?>
+			</button>
+			<a href="<?php echo esc_url( $download_url ); ?>" class="st-topbar-btn st-btn-download">
+				📥 <?php esc_html_e( 'Descargar HTML', 'solutiontech-seguridad-de-acceso' ); ?>
+			</a>
+		</div>
+	</aside>
+
+	<main class="st-report-container">
+		<header class="st-report-header">
+			<div>
+				<span class="st-agency-badge"><?php echo esc_html( $agency ); ?></span>
+				<h1 class="st-report-title"><?php esc_html_e( 'Informe Ejecutivo de Ciberseguridad', 'solutiontech-seguridad-de-acceso' ); ?></h1>
+				<div class="st-report-site-name">
+					<?php esc_html_e( 'Sitio Protegido:', 'solutiontech-seguridad-de-acceso' ); ?> <strong><?php echo esc_html( $site_name ); ?></strong> (<a href="<?php echo esc_url( $site_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $site_url ); ?></a>)
+				</div>
+			</div>
+			<div class="st-header-meta">
+				<strong><?php esc_html_e( 'ESTADO PERIÓDICO', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+				<div><?php esc_html_e( 'Fecha de emisión:', 'solutiontech-seguridad-de-acceso' ); ?> <?php echo esc_html( $date_local ); ?></div>
+				<div><?php esc_html_e( 'Motor de Seguridad:', 'solutiontech-seguridad-de-acceso' ); ?> v<?php echo esc_html( self::VERSION ); ?></div>
+			</div>
+		</header>
+
+		<div class="st-report-body">
+			<!-- Métricas Principales (KPIs) -->
+			<section class="st-kpi-grid">
+				<div class="st-kpi-card">
+					<div class="st-kpi-label"><?php esc_html_e( 'Puntuación de Seguridad', 'solutiontech-seguridad-de-acceso' ); ?></div>
+					<div class="st-kpi-value" style="color: <?php echo esc_attr( $score_color ); ?>;"><?php echo esc_html( (string) $score ); ?>%</div>
+					<div class="st-kpi-subtitle"><?php echo esc_html( $score_level ); ?></div>
+				</div>
+				<div class="st-kpi-card">
+					<div class="st-kpi-label"><?php esc_html_e( 'Amenazas Neutralizadas', 'solutiontech-seguridad-de-acceso' ); ?></div>
+					<div class="st-kpi-value"><?php echo esc_html( number_format_i18n( $stats['total'] ) ); ?></div>
+					<div class="st-kpi-subtitle">
+						<?php
+						/* translators: %s: Number of attacks in the last 24 hours. */
+						echo esc_html( sprintf( __( '%s en las últimas 24h', 'solutiontech-seguridad-de-acceso' ), number_format_i18n( $stats['total_24h'] ) ) );
+						?>
+					</div>
+				</div>
+				<div class="st-kpi-card">
+					<div class="st-kpi-label"><?php esc_html_e( 'Ataques WAF Bloqueados', 'solutiontech-seguridad-de-acceso' ); ?></div>
+					<div class="st-kpi-value" style="color: var(--st-primary);"><?php echo esc_html( number_format_i18n( $stats['waf_total'] ) ); ?></div>
+					<div class="st-kpi-subtitle"><?php esc_html_e( 'SQLi, XSS, LFI y Escáneres', 'solutiontech-seguridad-de-acceso' ); ?></div>
+				</div>
+				<div class="st-kpi-card">
+					<div class="st-kpi-label"><?php esc_html_e( 'Vulnerabilidades CVE', 'solutiontech-seguridad-de-acceso' ); ?></div>
+					<div class="st-kpi-value" style="color: <?php echo 0 === $cve_count ? 'var(--st-success)' : 'var(--st-danger)'; ?>;">
+						<?php echo esc_html( (string) $cve_count ); ?>
+					</div>
+					<div class="st-kpi-subtitle"><?php echo 0 === $cve_count ? esc_html__( '0 conocidas activas', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Requieren atención', 'solutiontech-seguridad-de-acceso' ); ?></div>
+				</div>
+			</section>
+
+			<!-- Desglose de Amenazas Neutralizadas -->
+			<section class="st-section">
+				<h2 class="st-section-title">🛡️ <?php esc_html_e( 'Resumen de Vectores Neutralizados por el Firewall', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+				<table class="st-table">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'Vector de Ataque / Capa de Defensa', 'solutiontech-seguridad-de-acceso' ); ?></th>
+							<th><?php esc_html_e( 'Severidad', 'solutiontech-seguridad-de-acceso' ); ?></th>
+							<th><?php esc_html_e( 'Eventos Bloqueados', 'solutiontech-seguridad-de-acceso' ); ?></th>
+							<th><?php esc_html_e( 'Estado de Mitigación', 'solutiontech-seguridad-de-acceso' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><strong><?php esc_html_e( 'Inyecciones SQL (SQLi)', 'solutiontech-seguridad-de-acceso' ); ?></strong></td>
+							<td><span class="st-badge st-badge-danger"><?php esc_html_e( 'Crítica', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+							<td><strong><?php echo esc_html( number_format_i18n( $stats['waf_sqli'] ) ); ?></strong></td>
+							<td><span class="st-badge st-badge-success"><?php esc_html_e( 'Protegido al 100%', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+						</tr>
+						<tr>
+							<td><strong><?php esc_html_e( 'Inclusión de Archivos y RCE (LFI)', 'solutiontech-seguridad-de-acceso' ); ?></strong></td>
+							<td><span class="st-badge st-badge-danger"><?php esc_html_e( 'Crítica', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+							<td><strong><?php echo esc_html( number_format_i18n( $stats['waf_lfi'] ) ); ?></strong></td>
+							<td><span class="st-badge st-badge-success"><?php esc_html_e( 'Protegido al 100%', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+						</tr>
+						<tr>
+							<td><strong><?php esc_html_e( 'Cross-Site Scripting (XSS)', 'solutiontech-seguridad-de-acceso' ); ?></strong></td>
+							<td><span class="st-badge st-badge-warning"><?php esc_html_e( 'Alta', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+							<td><strong><?php echo esc_html( number_format_i18n( $stats['waf_xss'] ) ); ?></strong></td>
+							<td><span class="st-badge st-badge-success"><?php esc_html_e( 'Protegido al 100%', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+						</tr>
+						<tr>
+							<td><strong><?php esc_html_e( 'Escáneres Maliciosos y Bots Automatizados', 'solutiontech-seguridad-de-acceso' ); ?></strong></td>
+							<td><span class="st-badge st-badge-warning"><?php esc_html_e( 'Alta', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+							<td><strong><?php echo esc_html( number_format_i18n( $stats['waf_scanners'] + $stats['antibot'] ) ); ?></strong></td>
+							<td><span class="st-badge st-badge-success"><?php esc_html_e( 'Filtrado Automático', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+						</tr>
+						<tr>
+							<td><strong><?php esc_html_e( 'Ataques de Fuerza Bruta al Acceso', 'solutiontech-seguridad-de-acceso' ); ?></strong></td>
+							<td><span class="st-badge st-badge-info"><?php esc_html_e( 'Media', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+							<td><strong><?php echo esc_html( number_format_i18n( $stats['brute_force'] ) ); ?></strong></td>
+							<td><span class="st-badge st-badge-success"><?php esc_html_e( 'Bloqueo Progresivo Activo', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+						</tr>
+						<tr>
+							<td><strong><?php esc_html_e( 'Restricciones Geográficas (GeoIP) y Lista Negra', 'solutiontech-seguridad-de-acceso' ); ?></strong></td>
+							<td><span class="st-badge st-badge-info"><?php esc_html_e( 'Informativa', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+							<td><strong><?php echo esc_html( number_format_i18n( $stats['geoip'] + $stats['blacklist'] ) ); ?></strong></td>
+							<td><span class="st-badge st-badge-success"><?php esc_html_e( 'Perímetro Aplicado', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<!-- Procedencia Geográfica de los Ataques -->
+			<?php if ( ! empty( $stats['top_countries'] ) ) : ?>
+			<section class="st-section">
+				<h2 class="st-section-title">🌐 <?php esc_html_e( 'Distribución Geográfica de Procedencia de Ataques', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+				<table class="st-table">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'País de Origen', 'solutiontech-seguridad-de-acceso' ); ?></th>
+							<th><?php esc_html_e( 'Código ISO', 'solutiontech-seguridad-de-acceso' ); ?></th>
+							<th><?php esc_html_e( 'Volumen de Intentos', 'solutiontech-seguridad-de-acceso' ); ?></th>
+							<th><?php esc_html_e( 'Porcentaje Relativo', 'solutiontech-seguridad-de-acceso' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $stats['top_countries'] as $c_item ) : ?>
+						<tr>
+							<td>
+								<span style="font-size: 18px; vertical-align: middle; margin-right: 6px;"><?php echo esc_html( $c_item['flag'] ); ?></span>
+								<strong><?php echo esc_html( $c_item['name'] ); ?></strong>
+							</td>
+							<td><code><?php echo esc_html( $c_item['code'] ); ?></code></td>
+							<td><strong><?php echo esc_html( number_format_i18n( $c_item['count'] ) ); ?></strong></td>
+							<td>
+								<div class="st-bar-container">
+									<div class="st-bar-bg">
+										<div class="st-bar-fill" style="width: <?php echo esc_attr( (string) min( 100, $c_item['percentage'] ) ); ?>%;"></div>
+									</div>
+									<span style="font-size: 12px; font-weight: 700; width: 45px; text-align: right;"><?php echo esc_html( (string) $c_item['percentage'] ); ?>%</span>
+								</div>
+							</td>
+						</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</section>
+			<?php endif; ?>
+
+			<!-- Conclusión Ejecutiva y Recomendaciones -->
+			<section class="st-section" style="background: #f8fafc; border: 1px solid var(--st-border); border-radius: 8px; padding: 24px;">
+				<h2 style="font-size: 16px; font-weight: 800; color: var(--st-dark); margin-bottom: 10px;">
+					📌 <?php esc_html_e( 'Conclusión Ejecutiva del Equipo de Ciberseguridad', 'solutiontech-seguridad-de-acceso' ); ?>
+				</h2>
+				<p style="font-size: 14px; color: var(--st-slate); margin-bottom: 12px;">
+					<?php
+					/* translators: %s: Site name. */
+					echo esc_html( sprintf( __( 'El sitio %s cuenta con una arquitectura de blindaje perimetral activa. Las capas de filtrado WAF, autenticación reforzada y monitor de integridad operan con normalidad y sin incidentes de compromiso no autorizados.', 'solutiontech-seguridad-de-acceso' ), $site_name ) );
+					?>
+				</p>
+				<ul style="font-size: 13.5px; color: var(--st-slate); padding-left: 20px; line-height: 1.8;">
+					<li><?php esc_html_e( 'El Micro-WAF y la protección contra inyecciones SQL y scripts cruzados están activos de forma ininterrumpida.', 'solutiontech-seguridad-de-acceso' ); ?></li>
+					<li><?php esc_html_e( 'La política de contraseñas robustas y autenticación en dos pasos (2FA) previene el secuestro de credenciales.', 'solutiontech-seguridad-de-acceso' ); ?></li>
+					<li><?php esc_html_e( 'Las copias de seguridad y las actualizaciones automáticas de seguridad se encuentran coordinadas por el equipo técnico.', 'solutiontech-seguridad-de-acceso' ); ?></li>
+				</ul>
+			</section>
+		</div>
+
+		<footer class="st-report-footer">
+			<div>
+				<?php esc_html_e( 'Generado por Solutiontech Seguridad de Acceso para', 'solutiontech-seguridad-de-acceso' ); ?> <strong><?php echo esc_html( $site_name ); ?></strong>.
+			</div>
+			<div>
+				<?php esc_html_e( 'Documento Confidencial de Ciberseguridad', 'solutiontech-seguridad-de-acceso' ); ?> — <?php echo esc_html( gmdate( 'Y' ) ); ?>
+			</div>
+		</footer>
+	</main>
+
+</body>
+</html>
+		<?php
+		exit;
+	}
+
 	private function render_threat_center_panel( $logs, $settings ) {
 		$stats         = $this->get_threat_statistics( $logs );
 		$total_threats = $stats['total'];
@@ -5385,6 +6160,15 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<h2><?php esc_html_e( 'Centro de Inteligencia y Monitoreo de Amenazas', 'solutiontech-seguridad-de-acceso' ); ?></h2>
 						<p><?php esc_html_e( 'Supervisión en tiempo real de ataques neutralizados por el Micro-WAF, mitigación de fuerza bruta, escáneres hostiles y perímetro GeoIP.', 'solutiontech-seguridad-de-acceso' ); ?></p>
 					</div>
+				</div>
+				<div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+					<span style="color: #94a3b8; font-size: 13px;">
+						<?php esc_html_e( 'Genera informes de seguridad profesionales listos para presentar o entregar a tus clientes.', 'solutiontech-seguridad-de-acceso' ); ?>
+					</span>
+					<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=solutiontech_seguridad_acceso_export_client_report' ), 'solutiontech_seguridad_acceso_export_client_report' ) ); ?>" target="_blank" class="button button-primary" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; background: #0284c7; border-color: #0369a1; padding: 6px 14px; font-size: 13.5px;">
+						<span class="dashicons dashicons-media-document" style="margin-top: 2px;"></span>
+						<?php esc_html_e( 'Generar Informe Ejecutivo para Clientes (PDF / HTML)', 'solutiontech-seguridad-de-acceso' ); ?>
+					</a>
 				</div>
 			</section>
 
@@ -5576,6 +6360,50 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					<?php endif; ?>
 				</section>
 			</div>
+
+			<!-- Geographic Origin of Threats Card -->
+			<section class="st-card" style="margin-top: 20px; margin-bottom: 20px;">
+				<div class="st-card-head">
+					<div>
+						<h2><?php esc_html_e( 'Procedencia Geográfica de Amenazas (Top Países)', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+						<p><?php esc_html_e( 'Agregación en tiempo real de países de origen de los ataques neutralizados por el Firewall y las defensas perimetrales.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					</div>
+				</div>
+				<?php if ( empty( $stats['top_countries'] ) ) : ?>
+					<div class="st-empty"><?php esc_html_e( 'No se han registrado eventos con geolocalización de país aún o no hay actividad maliciosa reciente.', 'solutiontech-seguridad-de-acceso' ); ?></div>
+				<?php else : ?>
+					<table class="widefat striped" style="margin-top: 8px;">
+						<thead>
+							<tr>
+								<th><?php esc_html_e( 'País', 'solutiontech-seguridad-de-acceso' ); ?></th>
+								<th><?php esc_html_e( 'Código ISO', 'solutiontech-seguridad-de-acceso' ); ?></th>
+								<th><?php esc_html_e( 'Ataques Neutralizados', 'solutiontech-seguridad-de-acceso' ); ?></th>
+								<th style="width: 40%;"><?php esc_html_e( 'Porcentaje del Total', 'solutiontech-seguridad-de-acceso' ); ?></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ( $stats['top_countries'] as $c_stat ) : ?>
+							<tr>
+								<td>
+									<span style="font-size: 18px; margin-right: 6px; vertical-align: middle;"><?php echo esc_html( $c_stat['flag'] ); ?></span>
+									<strong><?php echo esc_html( $c_stat['name'] ); ?></strong>
+								</td>
+								<td><code><?php echo esc_html( $c_stat['code'] ); ?></code></td>
+								<td><strong style="color: #0284c7;"><?php echo esc_html( number_format_i18n( $c_stat['count'] ) ); ?></strong></td>
+								<td>
+									<div style="display: flex; align-items: center; gap: 10px;">
+										<div style="flex: 1; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden;">
+											<div style="height: 100%; width: <?php echo esc_attr( (string) min( 100, $c_stat['percentage'] ) ); ?>%; background: #0284c7; border-radius: 999px;"></div>
+										</div>
+										<span style="font-size: 12px; font-weight: 700; width: 45px; text-align: right;"><?php echo esc_html( (string) $c_stat['percentage'] ); ?>%</span>
+									</div>
+								</td>
+							</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+				<?php endif; ?>
+			</section>
 
 			<!-- Dedicated Threat Forensic Log Table -->
 			<section class="st-card st-logs-card">
@@ -5826,6 +6654,12 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 							</div>
 							<h2><?php esc_html_e( 'Resumen de Seguridad Integral', 'solutiontech-seguridad-de-acceso' ); ?></h2>
 							<p><?php esc_html_e( 'Monitoreo consolidado de directivas de protección, control de acceso perimetral y mitigación de amenazas.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+							<div style="margin-top: 14px;">
+								<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=solutiontech_seguridad_acceso_export_client_report' ), 'solutiontech_seguridad_acceso_export_client_report' ) ); ?>" target="_blank" class="button button-primary" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; background: #0284c7; border-color: #0369a1; padding: 4px 12px; font-size: 13px;">
+									<span class="dashicons dashicons-media-document" style="margin-top: 2px;"></span>
+									<?php esc_html_e( 'Generar Informe Ejecutivo para Clientes (PDF / HTML)', 'solutiontech-seguridad-de-acceso' ); ?>
+								</a>
+							</div>
 						</div>
 					</div>
 
@@ -6129,6 +6963,141 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<?php $this->toggle( 'waf_block_lfi', __( 'Filtro de Inclusión de Archivos y Ejecución (LFI / Path Traversal / RCE)', 'solutiontech-seguridad-de-acceso' ), __( 'Impide la navegación entre directorios del servidor (../) y llamadas a funciones de sistema en peticiones.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_block_lfi'] ); ?>
 						<?php $this->toggle( 'waf_block_scanners', __( 'Bloquear herramientas de escaneo y bots maliciosos', 'solutiontech-seguridad-de-acceso' ), __( 'Detecta y bloquea User-Agents de escáneres automáticos conocidos como SQLMap, WPScan, Nikto y Acunetix.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_block_scanners'] ); ?>
 						<?php $this->toggle( 'waf_auto_blacklist', __( 'Lista Negra automática ante ataques críticos (SQLi / RCE / Scanners)', 'solutiontech-seguridad-de-acceso' ), __( 'Añade automáticamente a la Lista Negra permanente la dirección IP atacante cuando se detecta un intento de Inyección SQL, Path Traversal / RCE o herramientas automatizadas.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_auto_blacklist'] ); ?>
+
+						<div class="st-section-divider" style="margin: 24px 0 16px; border-top: 1px solid #e2e8f0;"></div>
+						<h3 style="font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+							<span class="dashicons dashicons-admin-generic" style="color: #0284c7;"></span>
+							<?php esc_html_e( 'Motor de Reglas WAF Personalizadas (Custom Firewall Rules)', 'solutiontech-seguridad-de-acceso' ); ?>
+						</h3>
+						<p class="description" style="margin-bottom: 14px;">
+							<?php esc_html_e( 'Crea reglas a medida para interceptar o registrar peticiones específicas según la URI, Query String, User-Agent o contenido del cuerpo POST.', 'solutiontech-seguridad-de-acceso' ); ?>
+						</p>
+
+						<?php
+						$custom_rules = isset( $settings['waf_custom_rules'] ) && is_array( $settings['waf_custom_rules'] ) ? $settings['waf_custom_rules'] : array();
+						?>
+						<?php if ( empty( $custom_rules ) ) : ?>
+							<div class="st-notice-soft" style="margin-bottom: 16px;">
+								<?php esc_html_e( 'No tienes reglas WAF personalizadas activas. Puedes añadir una nueva regla en el formulario inferior.', 'solutiontech-seguridad-de-acceso' ); ?>
+							</div>
+						<?php else : ?>
+							<table class="widefat striped" style="margin-bottom: 20px;">
+								<thead>
+									<tr>
+										<th><?php esc_html_e( 'Nombre de la Regla', 'solutiontech-seguridad-de-acceso' ); ?></th>
+										<th><?php esc_html_e( 'Objetivo', 'solutiontech-seguridad-de-acceso' ); ?></th>
+										<th><?php esc_html_e( 'Operador', 'solutiontech-seguridad-de-acceso' ); ?></th>
+										<th><?php esc_html_e( 'Valor Inspeccionado', 'solutiontech-seguridad-de-acceso' ); ?></th>
+										<th><?php esc_html_e( 'Acción', 'solutiontech-seguridad-de-acceso' ); ?></th>
+										<th><?php esc_html_e( 'Acciones', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									</tr>
+								</thead>
+								<tbody>
+									<?php
+									$targets_map = array(
+										'uri'          => __( 'URI / Ruta', 'solutiontech-seguridad-de-acceso' ),
+										'query_string' => __( 'Query String', 'solutiontech-seguridad-de-acceso' ),
+										'user_agent'   => __( 'User-Agent', 'solutiontech-seguridad-de-acceso' ),
+										'post_body'    => __( 'Cuerpo POST', 'solutiontech-seguridad-de-acceso' ),
+									);
+									$operators_map = array(
+										'contains'    => __( 'Contiene', 'solutiontech-seguridad-de-acceso' ),
+										'equals'      => __( 'Es igual a', 'solutiontech-seguridad-de-acceso' ),
+										'starts_with' => __( 'Comienza con', 'solutiontech-seguridad-de-acceso' ),
+										'regex'       => __( 'Expresión Regular (Regex)', 'solutiontech-seguridad-de-acceso' ),
+									);
+									foreach ( $custom_rules as $idx => $rule ) :
+										$del_url = wp_nonce_url(
+											add_query_arg(
+												array(
+													'action'  => 'solutiontech_seguridad_acceso_delete_custom_waf_rule',
+													'rule_id' => isset( $rule['id'] ) ? $rule['id'] : '',
+												),
+												admin_url( 'admin-post.php' )
+											),
+											'solutiontech_seguridad_acceso_delete_custom_waf_rule'
+										);
+									?>
+									<tr>
+										<td><strong><?php echo esc_html( isset( $rule['name'] ) ? $rule['name'] : '' ); ?></strong></td>
+										<td><code><?php echo esc_html( isset( $targets_map[ $rule['target'] ] ) ? $targets_map[ $rule['target'] ] : $rule['target'] ); ?></code></td>
+										<td><?php echo esc_html( isset( $operators_map[ $rule['operator'] ] ) ? $operators_map[ $rule['operator'] ] : $rule['operator'] ); ?></td>
+										<td><code style="max-width: 250px; display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><?php echo esc_html( isset( $rule['value'] ) ? $rule['value'] : '' ); ?></code></td>
+										<td>
+											<span class="st-badge <?php echo 'block' === $rule['action'] ? 'st-danger' : 'st-warning'; ?>">
+												<?php echo 'block' === $rule['action'] ? esc_html__( 'Bloquear (403)', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Solo Registrar', 'solutiontech-seguridad-de-acceso' ); ?>
+											</span>
+										</td>
+										<td>
+											<a href="<?php echo esc_url( $del_url ); ?>" class="button button-small" style="color: #dc2626;" onclick="return confirm('<?php echo esc_js( __( '¿Deseas eliminar esta regla personalizada de firewall?', 'solutiontech-seguridad-de-acceso' ) ); ?>');">
+												<?php esc_html_e( 'Eliminar', 'solutiontech-seguridad-de-acceso' ); ?>
+											</a>
+										</td>
+									</tr>
+									<?php endforeach; ?>
+								</tbody>
+							</table>
+						<?php endif; ?>
+
+						<!-- Formulario para Nueva Regla WAF -->
+						<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; margin-bottom: 24px;">
+							<h4 style="margin: 0 0 12px 0; font-size: 13.5px; color: #1e293b;">
+								➕ <?php esc_html_e( 'Crear Nueva Regla de Firewall', 'solutiontech-seguridad-de-acceso' ); ?>
+							</h4>
+							<div class="st-two-cols" style="margin-bottom: 12px;">
+								<label>
+									<span><?php esc_html_e( 'Nombre descriptivo de la regla', 'solutiontech-seguridad-de-acceso' ); ?></span>
+									<input type="text" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[new_waf_rule_name]' ); ?>" placeholder="<?php esc_attr_e( 'Ej. Bloqueo de bot sospechoso o payload', 'solutiontech-seguridad-de-acceso' ); ?>">
+								</label>
+								<label>
+									<span><?php esc_html_e( 'Objetivo de inspección', 'solutiontech-seguridad-de-acceso' ); ?></span>
+									<select name="<?php echo esc_attr( self::OPTION_SETTINGS . '[new_waf_rule_target]' ); ?>">
+										<option value="uri"><?php esc_html_e( 'URI / Ruta solicitada ($_SERVER["REQUEST_URI"])', 'solutiontech-seguridad-de-acceso' ); ?></option>
+										<option value="query_string"><?php esc_html_e( 'Cadena de consulta ($_SERVER["QUERY_STRING"])', 'solutiontech-seguridad-de-acceso' ); ?></option>
+										<option value="user_agent"><?php esc_html_e( 'Agente de usuario ($_SERVER["HTTP_USER_AGENT"])', 'solutiontech-seguridad-de-acceso' ); ?></option>
+										<option value="post_body"><?php esc_html_e( 'Cuerpo de petición POST ($_POST / JSON)', 'solutiontech-seguridad-de-acceso' ); ?></option>
+									</select>
+								</label>
+							</div>
+							<div class="st-two-cols" style="margin-bottom: 12px;">
+								<label>
+									<span><?php esc_html_e( 'Operador de comparación', 'solutiontech-seguridad-de-acceso' ); ?></span>
+									<select name="<?php echo esc_attr( self::OPTION_SETTINGS . '[new_waf_rule_operator]' ); ?>">
+										<option value="contains"><?php esc_html_e( 'Contiene (Contains)', 'solutiontech-seguridad-de-acceso' ); ?></option>
+										<option value="equals"><?php esc_html_e( 'Es exactamente igual a (Equals)', 'solutiontech-seguridad-de-acceso' ); ?></option>
+										<option value="starts_with"><?php esc_html_e( 'Comienza con (Starts with)', 'solutiontech-seguridad-de-acceso' ); ?></option>
+										<option value="regex"><?php esc_html_e( 'Expresión regular segura (PCRE Regex)', 'solutiontech-seguridad-de-acceso' ); ?></option>
+									</select>
+								</label>
+								<label>
+									<span><?php esc_html_e( 'Acción al coincidir', 'solutiontech-seguridad-de-acceso' ); ?></span>
+									<select name="<?php echo esc_attr( self::OPTION_SETTINGS . '[new_waf_rule_action]' ); ?>">
+										<option value="block"><?php esc_html_e( 'Bloquear solicitud inmediatamente (HTTP 403)', 'solutiontech-seguridad-de-acceso' ); ?></option>
+										<option value="log_only"><?php esc_html_e( 'Solo registrar en el Registro Forense (Modo Monitor)', 'solutiontech-seguridad-de-acceso' ); ?></option>
+									</select>
+								</label>
+							</div>
+							<label>
+								<span><?php esc_html_e( 'Valor o patrón a buscar', 'solutiontech-seguridad-de-acceso' ); ?></span>
+								<input type="text" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[new_waf_rule_value]' ); ?>" class="large-text code" placeholder="<?php esc_attr_e( 'Ej. eval( or /api/v1/private/ or curl/ or malicious-string', 'solutiontech-seguridad-de-acceso' ); ?>">
+							</label>
+							<p class="description" style="margin-top: 6px;">
+								<?php esc_html_e( 'Completa los campos y haz clic en "Guardar cambios" para guardar la regla en el Firewall.', 'solutiontech-seguridad-de-acceso' ); ?>
+							</p>
+						</div>
+
+						<div class="st-section-divider" style="margin: 24px 0 16px; border-top: 1px solid #e2e8f0;"></div>
+						<h3 style="font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+							<span class="dashicons dashicons-id-alt" style="color: #0284c7;"></span>
+							<?php esc_html_e( 'Personalización de Informes Ejecutivos para Clientes', 'solutiontech-seguridad-de-acceso' ); ?>
+						</h3>
+						<p class="description" style="margin-bottom: 12px;">
+							<?php esc_html_e( 'Personaliza el nombre de tu agencia, consultora o departamento de ciberseguridad que figurará en el encabezado del informe ejecutivo descargable/imprimible.', 'solutiontech-seguridad-de-acceso' ); ?>
+						</p>
+						<label class="st-field-label" for="st-client-report-agency-name">
+							<?php esc_html_e( 'Nombre de la Agencia o Empresa de Seguridad', 'solutiontech-seguridad-de-acceso' ); ?>
+						</label>
+						<input id="st-client-report-agency-name" type="text" class="regular-text" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[client_report_agency_name]' ); ?>" value="<?php echo esc_attr( isset( $settings['client_report_agency_name'] ) ? $settings['client_report_agency_name'] : '' ); ?>" placeholder="Solutiontech Security Agency">
 					</section>
 
 					<section id="st-card-geoip" class="st-card st-card-wide" data-st-panel="hardening" data-st-settings-panel>

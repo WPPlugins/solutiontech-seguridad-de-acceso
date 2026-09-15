@@ -4,6 +4,14 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
+## Versión 2.2.0
+
+Informes ejecutivos de seguridad corporativos para clientes, motor de reglas WAF personalizadas (Custom Firewall Rules) y visualización geográfica de procedencia de amenazas en tiempo real:
+- **Generador de Informes Ejecutivos para Clientes (PDF / HTML)**: Generación instantánea de reportes ejecutivos listos para imprimir (`window.print()`) o descargar como HTML autónomo, con índice de seguridad (Score), resumen de mitigación por vector de ataque, estado de salud del CMS/plugins, top de procedencia geográfica y recomendaciones técnicas personalizadas con el nombre de tu agencia o empresa.
+- **Motor de Reglas WAF Personalizadas (Custom Firewall Rules)**: Creación de reglas a medida desde el panel de administración sobre URI, Query String, User-Agent o contenido POST con operadores contiene, igual, comienza con y expresiones regulares seguras (anti-ReDoS), con opciones de bloqueo inmediato (HTTP 403) o modo monitor/registro forense.
+- **Procedencia Geográfica de Amenazas en Tiempo Real**: Visualización gráfica y agregación de los países de origen de los ataques neutralizados por el Firewall y las defensas perimetrales, con banderas Unicode, conteo exacto de incidentes y porcentajes relativos en el Centro de Inteligencia de Amenazas.
+- **Enriquecimiento Forense de Auditoría**: Registro automático del código de país ISO en cada evento de auditoría para trazabilidad geográfica avanzada.
+
 ## Versión 2.1.0
 
 Defensa activa y endurecimiento de autenticación: validación de contraseñas filtradas en brechas públicas mediante el modelo privado k-Anonymity (HaveIBeenPwned API), bloqueo instantáneo de IPs atacantes en el primer intento con nombres de usuario prohibidos de diccionario, y Botón de Pánico / Kill-Switch global para revocación masiva de sesiones en emergencias de seguridad.

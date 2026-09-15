@@ -120,10 +120,11 @@ final class Solutiontech_Seguridad_Acceso_GeoIP {
 	/**
 	 * Detecta el código de país ISO 3166-1 alpha-2 del cliente validando orígenes confiables.
 	 *
+	 * @param string $ip Dirección IP opcional a evaluar.
 	 * @return string Código de 2 letras en mayúsculas o cadena vacía.
 	 */
-	public function get_client_country_code() {
-		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	public function get_client_country_code( $ip = '' ) {
+		$remote_addr = '' !== $ip ? $ip : ( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' );
 
 		// 1. Variable nativa del servidor web (Nginx/Apache mod_geoip/GeoIP2 no alterable por cabecera HTTP del cliente)
 		if ( ! empty( $_SERVER['GEOIP_COUNTRY_CODE'] ) && is_string( $_SERVER['GEOIP_COUNTRY_CODE'] ) ) {
@@ -166,6 +167,70 @@ final class Solutiontech_Seguridad_Acceso_GeoIP {
 		}
 
 		return apply_filters( 'solutiontech_client_country_code', '', $remote_addr );
+	}
+
+	/**
+	 * Devuelve el nombre legible de un país según su código ISO 3166-1 alpha-2.
+	 *
+	 * @param string $code
+	 * @return string
+	 */
+	public static function get_country_name( $code ) {
+		$code  = strtoupper( trim( (string) $code ) );
+		$names = array(
+			'US' => __( 'Estados Unidos', 'solutiontech-seguridad-de-acceso' ),
+			'CN' => __( 'China', 'solutiontech-seguridad-de-acceso' ),
+			'RU' => __( 'Rusia', 'solutiontech-seguridad-de-acceso' ),
+			'DE' => __( 'Alemania', 'solutiontech-seguridad-de-acceso' ),
+			'FR' => __( 'Francia', 'solutiontech-seguridad-de-acceso' ),
+			'GB' => __( 'Reino Unido', 'solutiontech-seguridad-de-acceso' ),
+			'NL' => __( 'Países Bajos', 'solutiontech-seguridad-de-acceso' ),
+			'BR' => __( 'Brasil', 'solutiontech-seguridad-de-acceso' ),
+			'CL' => __( 'Chile', 'solutiontech-seguridad-de-acceso' ),
+			'AR' => __( 'Argentina', 'solutiontech-seguridad-de-acceso' ),
+			'ES' => __( 'España', 'solutiontech-seguridad-de-acceso' ),
+			'MX' => __( 'México', 'solutiontech-seguridad-de-acceso' ),
+			'CO' => __( 'Colombia', 'solutiontech-seguridad-de-acceso' ),
+			'PE' => __( 'Perú', 'solutiontech-seguridad-de-acceso' ),
+			'IN' => __( 'India', 'solutiontech-seguridad-de-acceso' ),
+			'UA' => __( 'Ucrania', 'solutiontech-seguridad-de-acceso' ),
+			'VN' => __( 'Vietnam', 'solutiontech-seguridad-de-acceso' ),
+			'SG' => __( 'Singapur', 'solutiontech-seguridad-de-acceso' ),
+			'CA' => __( 'Canadá', 'solutiontech-seguridad-de-acceso' ),
+			'IT' => __( 'Italia', 'solutiontech-seguridad-de-acceso' ),
+			'JP' => __( 'Japón', 'solutiontech-seguridad-de-acceso' ),
+			'KR' => __( 'Corea del Sur', 'solutiontech-seguridad-de-acceso' ),
+			'ID' => __( 'Indonesia', 'solutiontech-seguridad-de-acceso' ),
+			'TR' => __( 'Turquía', 'solutiontech-seguridad-de-acceso' ),
+			'PL' => __( 'Polonia', 'solutiontech-seguridad-de-acceso' ),
+			'SE' => __( 'Suecia', 'solutiontech-seguridad-de-acceso' ),
+			'RO' => __( 'Rumania', 'solutiontech-seguridad-de-acceso' ),
+			'AU' => __( 'Australia', 'solutiontech-seguridad-de-acceso' ),
+		);
+		return isset( $names[ $code ] ) ? $names[ $code ] : $code;
+	}
+
+	/**
+	 * Devuelve el emoji de bandera correspondiente al código de país ISO 3166-1.
+	 *
+	 * @param string $code
+	 * @return string
+	 */
+	public static function get_country_flag( $code ) {
+		$code = strtoupper( trim( (string) $code ) );
+		if ( 2 !== strlen( $code ) || ! preg_match( '/^[A-Z]{2}$/', $code ) ) {
+			return '🌐';
+		}
+		$c1 = ord( $code[0] ) - ord( 'A' );
+		$c2 = ord( $code[1] ) - ord( 'A' );
+		if ( function_exists( 'mb_chr' ) ) {
+			$f1 = mb_chr( 0x1F1E6 + $c1, 'UTF-8' );
+			$f2 = mb_chr( 0x1F1E6 + $c2, 'UTF-8' );
+			if ( $f1 && $f2 ) {
+				return $f1 . $f2;
+			}
+		}
+		return chr( 0xF0 ) . chr( 0x9F ) . chr( 0x87 ) . chr( 0xA6 + $c1 ) . chr( 0xF0 ) . chr( 0x9F ) . chr( 0x87 ) . chr( 0xA6 + $c2 );
 	}
 
 	/**
