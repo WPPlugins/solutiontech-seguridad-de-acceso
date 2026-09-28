@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.1
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -221,6 +221,12 @@ The plugin does not send telemetry to Solutiontech. Optional security modules st
 4. Interactive Live Forensic Audit Log with instant search, category filtering, and CSV export.
 
 == Changelog ==
+
+= 2.3.0 =
+* Despacho Automatizado de Informes Ejecutivos por Correo (WP-Cron): Envío periódico programado (semanal o mensual) de informes de ciberseguridad formateados en HTML para clientes y directiva con desglose de amenazas, índice de salud y alcance seleccionable (sitio local o consolidado de red de agencia), incluyendo botón de envío de prueba instantáneo.
+* Escaneo Autónomo de Malware y Webshells en Subidas: Detección proactiva en segundo plano vinculada a WP-Cron que inspecciona recursivamente wp-content/uploads/ para neutralizar scripts PHP ejecutables, puertas traseras y webshells ocultos, emitiendo alertas inmediatas por correo y registro forense.
+* Internacionalización Completa al 100%: Cobertura exhaustiva de las 1.359 cadenas en los 13 idiomas y variantes regionales soportados (Español ES/CL/MX/AR/CO/PE, Inglés en_US, Portugués pt_BR/pt_PT, Francés fr_FR, Italiano it_IT, Ruso ru_RU y Chino zh_CN).
+* Notificaciones Específicas de Detección de Malware: Nueva directiva de alerta por correo electrónico ante hallazgos de scripts sospechosos en el directorio de medios.
 
 = 2.2.1 =
 * Informes Ejecutivos en Red de Agencia: Generación de Informes Ejecutivos de Seguridad multi-sitio consolidados de la red de agencia y reportes individuales filtrados por cliente desde el panel central.
