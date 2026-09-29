@@ -4228,3 +4228,120 @@ msgstr "✓ 已绑定并激活"
 msgid "⭐ Recomendado"
 msgstr "⭐ 推荐"
 
+
+msgid "Agente de usuario ($_SERVER[\"HTTP_USER_AGENT\"])"
+msgstr "用户代理 ($_SERVER[\"HTTP_USER_AGENT\"])"
+
+msgid "CLIENTE DE AGENCIA PROTEGIDO — %s"
+msgstr "受保护的机构客户 — %s"
+
+msgid "Cadena de consulta ($_SERVER[\"QUERY_STRING\"])"
+msgstr "查询字符串 ($_SERVER[\"QUERY_STRING\"])"
+
+msgid "Cancelar"
+msgstr "取消"
+
+msgid "Completa los campos y haz clic en \"Guardar cambios\" para guardar la regla en el Firewall."
+msgstr "填写字段并点击“保存更改”以在防火墙中保存规则。"
+
+msgid "Editar"
+msgstr "编辑"
+
+msgid "Editar Datos y Plan del Cliente"
+msgstr "编辑客户资料与套餐"
+
+msgid "Ej: Mi Cliente Corp"
+msgstr "例如：我的客户公司"
+
+msgid "Ej: Plan E-Commerce VIP"
+msgstr "例如：VIP 电商套餐"
+
+msgid "Ej: Plan Premium E-Commerce"
+msgstr "例如：高级电商套餐"
+
+msgid "Enterprise"
+msgstr "企业级 (Enterprise)"
+
+msgid "Filtrar por Plan:"
+msgstr "按套餐筛选："
+
+msgid "Firewall (WAF Regla Personalizada): coincidencia con regla \"%1$s\" (Acción: %2$s)."
+msgstr "防火墙（WAF 自定义规则）：匹配规则“%1$s”（操作：%2$s）。"
+
+msgid "Guardar Cambios"
+msgstr "保存更改"
+
+msgid "ID Interno, contrato, etc."
+msgstr "内部 ID、合同等"
+
+msgid "Identificador de factura, SLA, etc."
+msgstr "发票标识符、SLA 等"
+
+msgid "Introduce tu clave única de nodo. Si aún no posees una clave, contáctanos en <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">solutiontech.cl</a>."
+msgstr "输入您的唯一个人节点密钥。如果您还没有密钥，请通过 <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">solutiontech.cl</a> 与我们联系。"
+
+msgid "La expresión regular de la regla WAF \"%s\" no es válida y fue ignorada."
+msgstr "WAF 规则“%s”的正则表达式无效并已被忽略。"
+
+msgid "Los datos, plan y notas del cliente se han actualizado correctamente."
+msgstr "客户资料、套餐和备注已成功更新。"
+
+msgid "Nombre Plan Personalizado"
+msgstr "自定义套餐名称"
+
+msgid "Nombre del Plan Personalizado"
+msgstr "自定义套餐名称"
+
+msgid "Notas / ID"
+msgstr "备注 / ID"
+
+msgid "Notas / Identificador Interno"
+msgstr "备注 / 内部标识符"
+
+msgid "Personalizado"
+msgstr "自定义"
+
+msgid "Personalizado / Especial"
+msgstr "自定义 / 特别套餐"
+
+msgid "Personalizados"
+msgstr "自定义套餐"
+
+msgid "Plan Básico"
+msgstr "基础套餐"
+
+msgid "Plan Básico / Mantenimiento"
+msgstr "基础 / 维护套餐"
+
+msgid "Plan Enterprise / Crítico"
+msgstr "企业级 / 关键业务套餐"
+
+msgid "Plan Profesional / Estándar"
+msgstr "专业 / 标准套餐"
+
+msgid "Profesional"
+msgstr "专业级 (Pro)"
+
+msgid "Tipo de Plan"
+msgstr "套餐类型"
+
+msgid "Tipo de Plan Asignado"
+msgstr "所分配的套餐类型"
+
+msgid "Todos"
+msgstr "全部"
+
+msgid "Todos los Planes"
+msgstr "所有套餐"
+
+msgid "Tu contraseña tiene más de %1$d días y ha caducado según la política de seguridad del sitio. Por favor <a href=\"%2$s\">actualiza tu contraseña aquí</a> para mantener tu cuenta protegida."
+msgstr "您的密码已超过 %1$d 天，根据站点安全策略已过期。请<a href=\"%2$s\">在此处更新您的密码</a>以确保您的账户安全。"
+
+msgid "URI / Ruta solicitada ($_SERVER[\"REQUEST_URI\"])"
+msgstr "请求的 URI / 路径 ($_SERVER[\"REQUEST_URI\"])"
+
+msgid "ejemplo.com"
+msgstr "example.com"
+
+msgid "¡Cliente actualizado!"
+msgstr "客户已更新！"

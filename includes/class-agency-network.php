@@ -22,7 +22,6 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 	const CRON_HOOK_SYNC        = 'solutiontech_seguridad_acceso_agency_sync';
 	const DEFAULT_HUB_URL       = 'https://solutiontech.cl';
 	const THREAT_RETENTION_DAYS = 120;
-	const MAX_THREAT_EVENTS     = 5000;
 
 	public static function instance() {
 		if ( null === self::$instance ) {
@@ -706,19 +705,85 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 	 * ========================================================================= */
 
 	/**
-	 * Genera una nueva clave de cliente criptográficamente segura.
+	 * Retorna la lista de niveles o tipos de planes disponibles para clasificar a los clientes.
+	 *
+	 * @return array
+	 */
+	public static function get_plan_tiers() {
+		return array(
+			'all'        => __( 'Todos los Planes', 'solutiontech-seguridad-de-acceso' ),
+			'basic'      => __( 'Plan Básico / Mantenimiento', 'solutiontech-seguridad-de-acceso' ),
+			'pro'        => __( 'Plan Profesional / Estándar', 'solutiontech-seguridad-de-acceso' ),
+			'enterprise' => __( 'Plan Enterprise / Crítico', 'solutiontech-seguridad-de-acceso' ),
+			'custom'     => __( 'Personalizado / Especial', 'solutiontech-seguridad-de-acceso' ),
+		);
+	}
+
+	/**
+	 * Genera un Badge HTML representativo para el Plan del Cliente.
+	 *
+	 * @param string $plan_tier
+	 * @param string $custom_name
+	 * @return string
+	 */
+	public static function get_plan_badge_html( $plan_tier = 'basic', $custom_name = '' ) {
+		$plan_tier = strtolower( trim( (string) $plan_tier ) );
+		if ( empty( $plan_tier ) ) {
+			$plan_tier = 'basic';
+		}
+
+		switch ( $plan_tier ) {
+			case 'enterprise':
+				$label  = __( 'Enterprise', 'solutiontech-seguridad-de-acceso' );
+				$bg     = '#fef2f2';
+				$color  = '#991b1b';
+				$border = '#fecaca';
+				$icon   = '🥇';
+				break;
+			case 'pro':
+				$label  = __( 'Profesional', 'solutiontech-seguridad-de-acceso' );
+				$bg     = '#eff6ff';
+				$color  = '#1e40af';
+				$border = '#bfdbfe';
+				$icon   = '🥈';
+				break;
+			case 'custom':
+				$label  = ! empty( $custom_name ) ? esc_html( $custom_name ) : __( 'Personalizado', 'solutiontech-seguridad-de-acceso' );
+				$bg     = '#f5f3ff';
+				$color  = '#5b21b6';
+				$border = '#ddd6fe';
+				$icon   = '🏷️';
+				break;
+			case 'basic':
+			default:
+				$label  = __( 'Básico', 'solutiontech-seguridad-de-acceso' );
+				$bg     = '#f0fdf4';
+				$color  = '#166534';
+				$border = '#bbf7d0';
+				$icon   = '🥉';
+				break;
+		}
+
+		return '<span style="display:inline-flex;align-items:center;gap:4px;background:' . esc_attr( $bg ) . ';color:' . esc_attr( $color ) . ';border:1px solid ' . esc_attr( $border ) . ';font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap;">' . $icon . ' ' . esc_html( $label ) . '</span>';
+	}
+
+	/**
+	 * Genera una nueva clave API de cliente en el Hub.
 	 *
 	 * @param string $client_name
 	 * @param string $domain
 	 * @param string $notes
+	 * @param string $plan_tier
+	 * @param string $custom_plan
 	 * @return array
 	 */
-	public function generate_hub_key( $client_name = '', $domain = '', $notes = '' ) {
+	public function generate_hub_key( $client_name = '', $domain = '', $notes = '', $plan_tier = 'basic', $custom_plan = '' ) {
 		$hub_data = $this->get_hub_data();
 		$keys     = isset( $hub_data['keys'] ) && is_array( $hub_data['keys'] ) ? $hub_data['keys'] : array();
 
 		$key_id     = wp_generate_uuid4();
 		$secret_key = 'st_net_' . bin2hex( random_bytes( 16 ) );
+		$valid_tier = in_array( $plan_tier, array( 'basic', 'pro', 'enterprise', 'custom' ), true ) ? $plan_tier : 'basic';
 
 		$new_key = array(
 			'id'             => $key_id,
@@ -726,6 +791,8 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 			'client_name'    => sanitize_text_field( $client_name ? $client_name : __( 'Cliente sin nombre', 'solutiontech-seguridad-de-acceso' ) ),
 			'domain'         => sanitize_text_field( $domain ),
 			'notes'          => sanitize_text_field( $notes ),
+			'plan_tier'      => $valid_tier,
+			'custom_plan'    => sanitize_text_field( $custom_plan ),
 			'status'         => 'active',
 			'created_at'     => time(),
 			'last_seen'      => 0,
@@ -739,6 +806,43 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 		$this->update_hub_data( $hub_data );
 
 		return $new_key;
+	}
+
+	/**
+	 * Actualiza los datos de un cliente existente (Nombre, Dominio, Plan, Notas).
+	 *
+	 * @param string $key_id
+	 * @param string $client_name
+	 * @param string $domain
+	 * @param string $notes
+	 * @param string $plan_tier
+	 * @param string $custom_plan
+	 * @return bool
+	 */
+	public function update_hub_key( $key_id, $client_name = '', $domain = '', $notes = '', $plan_tier = 'basic', $custom_plan = '' ) {
+		$hub_data = $this->get_hub_data();
+		if ( empty( $hub_data['keys'] ) || ! is_array( $hub_data['keys'] ) ) {
+			return false;
+		}
+
+		$valid_tier = in_array( $plan_tier, array( 'basic', 'pro', 'enterprise', 'custom' ), true ) ? $plan_tier : 'basic';
+
+		foreach ( $hub_data['keys'] as $idx => $k ) {
+			if ( $k['id'] === $key_id ) {
+				if ( '' !== $client_name ) {
+					$hub_data['keys'][ $idx ]['client_name'] = sanitize_text_field( $client_name );
+				}
+				$hub_data['keys'][ $idx ]['domain']      = sanitize_text_field( $domain );
+				$hub_data['keys'][ $idx ]['notes']       = sanitize_text_field( $notes );
+				$hub_data['keys'][ $idx ]['plan_tier']   = $valid_tier;
+				$hub_data['keys'][ $idx ]['custom_plan'] = sanitize_text_field( $custom_plan );
+
+				$this->update_hub_data( $hub_data );
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -907,8 +1011,7 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 	}
 
 	/**
-	 * Depura la telemetría de amenazas conservando eventos de al menos 120 días.
-	 * Incluye un límite máximo de seguridad (5000 eventos) para proteger el almacenamiento.
+	 * Depura la telemetría de amenazas conservando todos los eventos dentro del período de retención (120 días).
 	 *
 	 * @param array $threats Lista de eventos de amenazas.
 	 * @return array Lista depurada.
@@ -930,10 +1033,6 @@ final class Solutiontech_Seguridad_Acceso_Agency_Network {
 			if ( ! $ts || $ts >= $cutoff ) {
 				$pruned[] = $threat;
 			}
-		}
-
-		if ( count( $pruned ) > self::MAX_THREAT_EVENTS ) {
-			$pruned = array_slice( $pruned, 0, self::MAX_THREAT_EVENTS );
 		}
 
 		return $pruned;

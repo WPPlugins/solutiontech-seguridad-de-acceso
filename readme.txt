@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -221,6 +221,12 @@ The plugin does not send telemetry to Solutiontech. Optional security modules st
 4. Interactive Live Forensic Audit Log with instant search, category filtering, and CSV export.
 
 == Changelog ==
+
+= 2.4.0 =
+* Red de Agencia - Clasificación y Agrupación por Tipo de Plan: Incorporación de niveles de planes (Plan Básico / Mantenimiento, Plan Profesional / Estándar, Plan Enterprise / Crítico y Personalizado) con insignias visuales (badges) y filtrado interactivo por pestañas en la consola de clientes del Hub.
+* Red de Agencia - Edición en Línea de Clientes: Permite modificar el nombre de empresa, dominio, plan asignado y notas/identificadores internos de cualquier cliente sin necesidad de regenerar ni revocar su clave criptográfica de API.
+* Red de Agencia - Telemetría sin Límite Rígido de Incidentes: Eliminación del tope artificial de 5.000 eventos en la telemetría en vivo, reteniendo la totalidad de los incidentes neutralizados durante la ventana de retención de 120 días con soporte de paginación fluida.
+* Informes Ejecutivos Enriquecidos: El informe ejecutivo de ciberseguridad para clientes ahora destaca visualmente la categoría del plan asignado en el encabezado corporativo.
 
 = 2.3.0 =
 * Despacho Automatizado de Informes Ejecutivos por Correo (WP-Cron): Envío periódico programado (semanal o mensual) de informes de ciberseguridad formateados en HTML para clientes y directiva con desglose de amenazas, índice de salud y alcance seleccionable (sitio local o consolidado de red de agencia), incluyendo botón de envío de prueba instantáneo.

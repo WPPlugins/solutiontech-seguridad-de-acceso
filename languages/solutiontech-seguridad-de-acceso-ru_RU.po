@@ -4228,3 +4228,120 @@ msgstr "✓ Привязано и активно"
 msgid "⭐ Recomendado"
 msgstr "⭐ Рекомендуется"
 
+
+msgid "Agente de usuario ($_SERVER[\"HTTP_USER_AGENT\"])"
+msgstr "Пользовательский агент ($_SERVER[\"HTTP_USER_AGENT\"])"
+
+msgid "CLIENTE DE AGENCIA PROTEGIDO — %s"
+msgstr "ЗАЩИЩЕННЫЙ КЛИЕНТ АГЕНТСТВА — %s"
+
+msgid "Cadena de consulta ($_SERVER[\"QUERY_STRING\"])"
+msgstr "Строка запроса ($_SERVER[\"QUERY_STRING\"])"
+
+msgid "Cancelar"
+msgstr "Отмена"
+
+msgid "Completa los campos y haz clic en \"Guardar cambios\" para guardar la regla en el Firewall."
+msgstr "Заполните поля и нажмите «Сохранить изменения», чтобы сохранить правило в брандмауэре."
+
+msgid "Editar"
+msgstr "Редактировать"
+
+msgid "Editar Datos y Plan del Cliente"
+msgstr "Редактировать данные и тарифный план клиента"
+
+msgid "Ej: Mi Cliente Corp"
+msgstr "Напр: Мой Клиент Корп"
+
+msgid "Ej: Plan E-Commerce VIP"
+msgstr "Напр: VIP Тариф E-Commerce"
+
+msgid "Ej: Plan Premium E-Commerce"
+msgstr "Напр: Премиум Тариф E-Commerce"
+
+msgid "Enterprise"
+msgstr "Enterprise"
+
+msgid "Filtrar por Plan:"
+msgstr "Фильтр по тарифу:"
+
+msgid "Firewall (WAF Regla Personalizada): coincidencia con regla \"%1$s\" (Acción: %2$s)."
+msgstr "Брандмауэр (Пользовательское правило WAF): совпадение с правилом «%1$s» (Действие: %2$s)."
+
+msgid "Guardar Cambios"
+msgstr "Сохранить изменения"
+
+msgid "ID Interno, contrato, etc."
+msgstr "Внутренний ID, контракт и т. д."
+
+msgid "Identificador de factura, SLA, etc."
+msgstr "Идентификатор счета, SLA и т. д."
+
+msgid "Introduce tu clave única de nodo. Si aún no posees una clave, contáctanos en <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">solutiontech.cl</a>."
+msgstr "Введите ваш уникальный ключ узла. Если у вас еще нет ключа, свяжитесь с нами на <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">solutiontech.cl</a>."
+
+msgid "La expresión regular de la regla WAF \"%s\" no es válida y fue ignorada."
+msgstr "Регулярное выражение для правила WAF «%s» недействительно и было проигнорировано."
+
+msgid "Los datos, plan y notas del cliente se han actualizado correctamente."
+msgstr "Данные, тарифный план и заметки клиента успешно обновлены."
+
+msgid "Nombre Plan Personalizado"
+msgstr "Название пользовательского тарифа"
+
+msgid "Nombre del Plan Personalizado"
+msgstr "Название пользовательского тарифа"
+
+msgid "Notas / ID"
+msgstr "Заметки / ID"
+
+msgid "Notas / Identificador Interno"
+msgstr "Заметки / Внутренний идентификатор"
+
+msgid "Personalizado"
+msgstr "Пользовательский"
+
+msgid "Personalizado / Especial"
+msgstr "Пользовательский / Специальный"
+
+msgid "Personalizados"
+msgstr "Пользовательские"
+
+msgid "Plan Básico"
+msgstr "Базовый тариф"
+
+msgid "Plan Básico / Mantenimiento"
+msgstr "Базовый тариф / Обслуживание"
+
+msgid "Plan Enterprise / Crítico"
+msgstr "Enterprise / Критически важный тариф"
+
+msgid "Plan Profesional / Estándar"
+msgstr "Профессиональный / Стандартный тариф"
+
+msgid "Profesional"
+msgstr "Профессиональный"
+
+msgid "Tipo de Plan"
+msgstr "Тип тарифа"
+
+msgid "Tipo de Plan Asignado"
+msgstr "Назначенный тип тарифа"
+
+msgid "Todos"
+msgstr "Все"
+
+msgid "Todos los Planes"
+msgstr "Все тарифы"
+
+msgid "Tu contraseña tiene más de %1$d días y ha caducado según la política de seguridad del sitio. Por favor <a href=\"%2$s\">actualiza tu contraseña aquí</a> para mantener tu cuenta protegida."
+msgstr "Срок действия вашего пароля превышает %1$d дней, и он истек согласно политике безопасности сайта. Пожалуйста, <a href=\"%2$s\">обновите свой пароль здесь</a>, чтобы сохранить безопасность учетной записи."
+
+msgid "URI / Ruta solicitada ($_SERVER[\"REQUEST_URI\"])"
+msgstr "Запрошенный URI / Путь ($_SERVER[\"REQUEST_URI\"])"
+
+msgid "ejemplo.com"
+msgstr "example.com"
+
+msgid "¡Cliente actualizado!"
+msgstr "Клиент обновлен!"

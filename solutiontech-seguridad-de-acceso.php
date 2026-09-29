@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Protects WordPress access with a custom login URL, rate limiting, session controls, redirects, auditing, and optional content protection.
- * Version:           2.3.0
+ * Version:           2.4.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -29,7 +29,7 @@ require_once __DIR__ . '/includes/class-cve-scanner.php';
 require_once __DIR__ . '/includes/class-agency-network.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                = '2.3.0';
+	const VERSION                = '2.4.0';
 	const OPTION_SLUG            = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS        = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS            = 'solutiontech_seguridad_acceso_logs';
@@ -211,6 +211,7 @@ final class Solutiontech_Seguridad_Acceso {
 			add_action( 'admin_post_solutiontech_agency_sync_now', array( $this, 'handle_agency_sync_now' ) );
 			add_action( 'admin_post_solutiontech_agency_toggle_role', array( $this, 'handle_agency_toggle_role' ) );
 			add_action( 'admin_post_solutiontech_hub_generate_key', array( $this, 'handle_hub_generate_key' ) );
+			add_action( 'admin_post_solutiontech_hub_update_key', array( $this, 'handle_hub_update_key' ) );
 			add_action( 'admin_post_solutiontech_hub_revoke_key', array( $this, 'handle_hub_revoke_key' ) );
 			add_action( 'admin_post_solutiontech_hub_delete_key', array( $this, 'handle_hub_delete_key' ) );
 			add_action( 'admin_post_solutiontech_hub_add_blacklist_ip', array( $this, 'handle_hub_add_blacklist_ip' ) );
@@ -5723,7 +5724,12 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			$stats           = $this->get_threat_statistics( $client_threats );
 			$score           = ( isset( $client_info['status'] ) && 'active' === $client_info['status'] ) ? 95 : 60;
 			$cve_count       = 0;
-			$report_badge    = __( 'CLIENTE DE AGENCIA PROTEGIDO', 'solutiontech-seguridad-de-acceso' );
+			$c_plan          = isset( $client_info['plan_tier'] ) ? $client_info['plan_tier'] : 'basic';
+			$c_custom        = isset( $client_info['custom_plan'] ) ? $client_info['custom_plan'] : '';
+			$plan_names      = Solutiontech_Seguridad_Acceso_Agency_Network::get_plan_tiers();
+			$plan_label      = ( 'custom' === $c_plan && ! empty( $c_custom ) ) ? $c_custom : ( isset( $plan_names[ $c_plan ] ) ? $plan_names[ $c_plan ] : __( 'Plan Básico', 'solutiontech-seguridad-de-acceso' ) );
+			/* translators: %s: Plan name */
+			$report_badge    = sprintf( __( 'CLIENTE DE AGENCIA PROTEGIDO — %s', 'solutiontech-seguridad-de-acceso' ), strtoupper( $plan_label ) );
 			$report_title    = sprintf( /* translators: %s: Client Name */ __( 'Informe Ejecutivo de Seguridad — %s', 'solutiontech-seguridad-de-acceso' ), $c_name );
 			$filename_raw    = 'informe-seguridad-cliente-' . sanitize_file_name( $c_name );
 		} elseif ( 'network' === $report_type ) {
@@ -7112,6 +7118,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				<div class="notice notice-error is-dismissible inline"><p><strong><?php esc_html_e( 'Error de sincronización con el Hub.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo esc_html( $st_msg ); ?></p></div>
 			<?php elseif ( 'hub_key_generated' === $st_notice ) : ?>
 				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( '¡Nueva clave de cliente generada!', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo esc_html( sprintf( /* translators: %s: newly generated API key */ __( 'Clave API: %s — Cópiala y entrégala al administrador del sitio cliente.', 'solutiontech-seguridad-de-acceso' ), $st_new_key ) ); ?></p></div>
+			<?php elseif ( 'hub_key_updated' === $st_notice ) : ?>
+				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( '¡Cliente actualizado!', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Los datos, plan y notas del cliente se han actualizado correctamente.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
 			<?php elseif ( 'hub_key_revoked' === $st_notice ) : ?>
 				<div class="notice notice-warning is-dismissible inline"><p><?php esc_html_e( 'La clave API del cliente ha sido revocada. El sitio ya no podrá sincronizar listas de amenazas.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
 			<?php elseif ( 'hub_key_deleted' === $st_notice ) : ?>
@@ -10217,43 +10225,92 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					</div>
 
 					<!-- Formulario para emitir nueva clave -->
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="st-hub-gen-form">
 						<input type="hidden" name="action" value="solutiontech_hub_generate_key">
 						<?php wp_nonce_field( 'solutiontech_hub_generate_key' ); ?>
-						<h3 style="margin: 0 0 12px; font-size: 14px; font-weight: 700; color: #1e293b;"><?php esc_html_e( '+ Emitir Nueva Clave para Cliente', 'solutiontech-seguridad-de-acceso' ); ?></h3>
-						<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: flex-end;">
+						<h3 class="st-hub-gen-title"><?php esc_html_e( '+ Emitir Nueva Clave para Cliente', 'solutiontech-seguridad-de-acceso' ); ?></h3>
+						<div class="st-hub-gen-grid">
 							<div>
 								<label class="st-field-label" style="margin: 0 0 4px; font-size: 12px;"><strong><?php esc_html_e( 'Nombre del Cliente / Empresa', 'solutiontech-seguridad-de-acceso' ); ?></strong></label>
-								<input type="text" name="client_name" class="regular-text" style="width: 100%;" placeholder="Ej: Mi Cliente Corp" required>
+								<input type="text" name="client_name" class="regular-text" placeholder="<?php esc_attr_e( 'Ej: Mi Cliente Corp', 'solutiontech-seguridad-de-acceso' ); ?>" required>
 							</div>
 							<div>
 								<label class="st-field-label" style="margin: 0 0 4px; font-size: 12px;"><strong><?php esc_html_e( 'Dominio Principal', 'solutiontech-seguridad-de-acceso' ); ?></strong></label>
-								<input type="text" name="client_domain" class="regular-text" style="width: 100%;" placeholder="ejemplo.com">
+								<input type="text" name="client_domain" class="regular-text" placeholder="<?php esc_attr_e( 'ejemplo.com', 'solutiontech-seguridad-de-acceso' ); ?>">
+							</div>
+							<div>
+								<label class="st-field-label" style="margin: 0 0 4px; font-size: 12px;"><strong><?php esc_html_e( 'Tipo de Plan', 'solutiontech-seguridad-de-acceso' ); ?></strong></label>
+								<select name="client_plan_tier" id="st_hub_gen_plan_tier" class="regular-text" onchange="document.getElementById('st_hub_gen_custom_wrap').style.display = (this.value === 'custom') ? 'block' : 'none';">
+									<option value="basic"><?php esc_html_e( 'Plan Básico / Mantenimiento', 'solutiontech-seguridad-de-acceso' ); ?></option>
+									<option value="pro" selected><?php esc_html_e( 'Plan Profesional / Estándar', 'solutiontech-seguridad-de-acceso' ); ?></option>
+									<option value="enterprise"><?php esc_html_e( 'Plan Enterprise / Crítico', 'solutiontech-seguridad-de-acceso' ); ?></option>
+									<option value="custom"><?php esc_html_e( 'Personalizado / Especial', 'solutiontech-seguridad-de-acceso' ); ?></option>
+								</select>
+							</div>
+							<div id="st_hub_gen_custom_wrap" style="display: none;">
+								<label class="st-field-label" style="margin: 0 0 4px; font-size: 12px;"><strong><?php esc_html_e( 'Nombre Plan Personalizado', 'solutiontech-seguridad-de-acceso' ); ?></strong></label>
+								<input type="text" name="client_custom_plan" class="regular-text" placeholder="<?php esc_attr_e( 'Ej: Plan E-Commerce VIP', 'solutiontech-seguridad-de-acceso' ); ?>">
 							</div>
 							<div>
 								<label class="st-field-label" style="margin: 0 0 4px; font-size: 12px;"><strong><?php esc_html_e( 'Notas / Identificador', 'solutiontech-seguridad-de-acceso' ); ?></strong></label>
-								<input type="text" name="client_notes" class="regular-text" style="width: 100%;" placeholder="Plan Premium">
+								<input type="text" name="client_notes" class="regular-text" placeholder="<?php esc_attr_e( 'ID Interno, contrato, etc.', 'solutiontech-seguridad-de-acceso' ); ?>">
 							</div>
-							<div>
-								<button type="submit" class="button button-primary" style="font-weight: 700; height: 38px; white-space: nowrap;">
-									<span class="dashicons dashicons-plus-alt2" style="vertical-align: middle;"></span>
-									<?php esc_html_e( 'Generar Clave', 'solutiontech-seguridad-de-acceso' ); ?>
-								</button>
-							</div>
+						</div>
+						<div class="st-hub-gen-actions">
+							<button type="submit" class="button button-primary st-hub-submit-btn">
+								<span class="dashicons dashicons-plus-alt2" style="vertical-align: middle;"></span>
+								<?php esc_html_e( 'Generar Clave', 'solutiontech-seguridad-de-acceso' ); ?>
+							</button>
 						</div>
 					</form>
 
-					<!-- Tabla de Claves Emitidas -->
-					<?php if ( empty( $client_keys ) ) : ?>
-						<div class="st-empty">
-							<p><?php esc_html_e( 'Aún no se han emitido claves API de clientes en este servidor Hub.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					<?php if ( ! empty( $client_keys ) ) :
+						$count_all        = count( $client_keys );
+						$count_basic      = 0;
+						$count_pro        = 0;
+						$count_enterprise = 0;
+						$count_custom     = 0;
+
+						foreach ( $client_keys as $ck ) {
+							$tier = isset( $ck['plan_tier'] ) ? $ck['plan_tier'] : 'basic';
+							if ( 'enterprise' === $tier ) {
+								$count_enterprise++;
+							} elseif ( 'pro' === $tier ) {
+								$count_pro++;
+							} elseif ( 'custom' === $tier ) {
+								$count_custom++;
+							} else {
+								$count_basic++;
+							}
+						}
+					?>
+						<!-- Barra de Filtrado por Tipo de Plan -->
+						<div class="st-plan-filter-tabs">
+							<span style="font-size: 12px; font-weight: 600; color: #64748b; margin-right: 4px;"><?php esc_html_e( 'Filtrar por Plan:', 'solutiontech-seguridad-de-acceso' ); ?></span>
+							<button type="button" class="st-plan-tab-btn active" data-filter-plan="all" style="border: 1px solid #0284c7; background: #0284c7; color: #fff;">
+								<?php esc_html_e( 'Todos', 'solutiontech-seguridad-de-acceso' ); ?> (<?php echo esc_html( (string) $count_all ); ?>)
+							</button>
+							<button type="button" class="st-plan-tab-btn" data-filter-plan="enterprise" style="border: 1px solid #fecaca; background: #fef2f2; color: #991b1b;">
+								🥇 <?php esc_html_e( 'Enterprise', 'solutiontech-seguridad-de-acceso' ); ?> (<?php echo esc_html( (string) $count_enterprise ); ?>)
+							</button>
+							<button type="button" class="st-plan-tab-btn" data-filter-plan="pro" style="border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af;">
+								🥈 <?php esc_html_e( 'Profesional', 'solutiontech-seguridad-de-acceso' ); ?> (<?php echo esc_html( (string) $count_pro ); ?>)
+							</button>
+							<button type="button" class="st-plan-tab-btn" data-filter-plan="basic" style="border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534;">
+								🥉 <?php esc_html_e( 'Básico', 'solutiontech-seguridad-de-acceso' ); ?> (<?php echo esc_html( (string) $count_basic ); ?>)
+							</button>
+							<button type="button" class="st-plan-tab-btn" data-filter-plan="custom" style="border: 1px solid #ddd6fe; background: #f5f3ff; color: #5b21b6;">
+								🏷️ <?php esc_html_e( 'Personalizados', 'solutiontech-seguridad-de-acceso' ); ?> (<?php echo esc_html( (string) $count_custom ); ?>)
+							</button>
 						</div>
-					<?php else : ?>
+
 						<div class="st-table-wrap">
-							<table class="widefat striped">
+							<table class="widefat striped" id="st-hub-clients-table">
 								<thead>
 									<tr>
 										<th><?php esc_html_e( 'Cliente / Dominio', 'solutiontech-seguridad-de-acceso' ); ?></th>
+										<th><?php esc_html_e( 'Tipo de Plan', 'solutiontech-seguridad-de-acceso' ); ?></th>
+										<th><?php esc_html_e( 'Notas / ID', 'solutiontech-seguridad-de-acceso' ); ?></th>
 										<th><?php esc_html_e( 'Clave API (X-ST-Agency-Key)', 'solutiontech-seguridad-de-acceso' ); ?></th>
 										<th><?php esc_html_e( 'Estado', 'solutiontech-seguridad-de-acceso' ); ?></th>
 										<th><?php esc_html_e( 'Creada', 'solutiontech-seguridad-de-acceso' ); ?></th>
@@ -10266,6 +10323,9 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 										$k_id     = isset( $k_item['id'] ) ? $k_item['id'] : '';
 										$k_name   = isset( $k_item['client_name'] ) ? $k_item['client_name'] : '—';
 										$k_dom    = isset( $k_item['domain'] ) ? $k_item['domain'] : '';
+										$k_plan   = isset( $k_item['plan_tier'] ) ? $k_item['plan_tier'] : 'basic';
+										$k_custom = isset( $k_item['custom_plan'] ) ? $k_item['custom_plan'] : '';
+										$k_notes  = isset( $k_item['notes'] ) ? $k_item['notes'] : '';
 										$k_key    = isset( $k_item['key'] ) ? $k_item['key'] : '';
 										$k_status = isset( $k_item['status'] ) ? $k_item['status'] : 'active';
 										$k_date   = isset( $k_item['created_at'] ) ? $k_item['created_at'] : 0;
@@ -10273,12 +10333,18 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 										$k_wp     = isset( $k_item['wp_version'] ) ? $k_item['wp_version'] : '';
 										$k_plug   = isset( $k_item['plugin_version'] ) ? $k_item['plugin_version'] : '';
 									?>
-									<tr>
+									<tr class="st-client-row" data-plan-tier="<?php echo esc_attr( $k_plan ); ?>">
 										<td>
 											<strong><?php echo esc_html( $k_name ); ?></strong>
 											<?php if ( $k_dom ) : ?>
 												<br><span style="color: #64748b; font-size: 11.5px;"><?php echo esc_html( $k_dom ); ?></span>
 											<?php endif; ?>
+										</td>
+										<td>
+											<?php echo wp_kses( Solutiontech_Seguridad_Acceso_Agency_Network::get_plan_badge_html( $k_plan, $k_custom ), array( 'span' => array( 'style' => array(), 'class' => array() ) ) ); ?>
+										</td>
+										<td style="font-size: 12px; color: #475569;">
+											<?php echo $k_notes ? esc_html( $k_notes ) : '<span style="color:#94a3b8;">—</span>'; ?>
 										</td>
 										<td>
 											<div style="display: flex; align-items: center; gap: 6px;">
@@ -10315,6 +10381,10 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 													<span class="dashicons dashicons-media-document" style="font-size: 13px; width: 13px; height: 13px; vertical-align: middle;"></span>
 													<?php esc_html_e( 'Informe', 'solutiontech-seguridad-de-acceso' ); ?>
 												</a>
+												<button type="button" class="button button-small st-edit-client-btn" data-client-id="<?php echo esc_attr( $k_id ); ?>" data-client-name="<?php echo esc_attr( $k_name ); ?>" data-client-domain="<?php echo esc_attr( $k_dom ); ?>" data-client-plan="<?php echo esc_attr( $k_plan ); ?>" data-client-custom-plan="<?php echo esc_attr( $k_custom ); ?>" data-client-notes="<?php echo esc_attr( $k_notes ); ?>" style="font-weight: 600;">
+													<span class="dashicons dashicons-edit" style="font-size: 13px; width: 13px; height: 13px; vertical-align: middle;"></span>
+													<?php esc_html_e( 'Editar', 'solutiontech-seguridad-de-acceso' ); ?>
+												</button>
 												<?php if ( 'active' === $k_status ) : ?>
 													<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display: inline;" onsubmit="return window.confirm('<?php echo esc_js( __( '¿Revocar esta clave API? El sitio cliente dejará de sincronizar listas de amenazas.', 'solutiontech-seguridad-de-acceso' ) ); ?>');">
 														<input type="hidden" name="action" value="solutiontech_hub_revoke_key">
@@ -10340,6 +10410,144 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 								</tbody>
 							</table>
 						</div>
+
+						<!-- Modal de Edición de Cliente -->
+						<div id="st-edit-client-modal">
+							<div class="st-edit-modal-box">
+								<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+									<h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #0f172a;">
+										<span class="dashicons dashicons-edit" style="color: #0284c7; vertical-align: middle;"></span>
+										<?php esc_html_e( 'Editar Datos y Plan del Cliente', 'solutiontech-seguridad-de-acceso' ); ?>
+									</h3>
+									<button type="button" id="st-edit-client-close" style="background: none; border: none; font-size: 22px; cursor: pointer; color: #64748b; line-height: 1;">&times;</button>
+								</div>
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+									<input type="hidden" name="action" value="solutiontech_hub_update_key">
+									<input type="hidden" name="key_id" id="st_edit_client_id" value="">
+									<?php wp_nonce_field( 'solutiontech_hub_update_key' ); ?>
+
+									<div style="margin-bottom: 12px;">
+										<label class="st-field-label" style="margin: 0 0 4px; font-size: 12px; display: block;"><strong><?php esc_html_e( 'Nombre del Cliente / Empresa', 'solutiontech-seguridad-de-acceso' ); ?></strong></label>
+										<input type="text" name="client_name" id="st_edit_client_name" class="regular-text" style="width: 100%;" required>
+									</div>
+
+									<div style="margin-bottom: 12px;">
+										<label class="st-field-label" style="margin: 0 0 4px; font-size: 12px; display: block;"><strong><?php esc_html_e( 'Dominio Principal', 'solutiontech-seguridad-de-acceso' ); ?></strong></label>
+										<input type="text" name="client_domain" id="st_edit_client_domain" class="regular-text" style="width: 100%;">
+									</div>
+
+									<div style="margin-bottom: 12px;">
+										<label class="st-field-label" style="margin: 0 0 4px; font-size: 12px; display: block;"><strong><?php esc_html_e( 'Tipo de Plan Asignado', 'solutiontech-seguridad-de-acceso' ); ?></strong></label>
+										<select name="client_plan_tier" id="st_edit_client_plan_tier" class="regular-text" style="width: 100%;" onchange="document.getElementById('st_edit_custom_wrap').style.display = (this.value === 'custom') ? 'block' : 'none';">
+											<option value="basic"><?php esc_html_e( 'Plan Básico / Mantenimiento', 'solutiontech-seguridad-de-acceso' ); ?></option>
+											<option value="pro"><?php esc_html_e( 'Plan Profesional / Estándar', 'solutiontech-seguridad-de-acceso' ); ?></option>
+											<option value="enterprise"><?php esc_html_e( 'Plan Enterprise / Crítico', 'solutiontech-seguridad-de-acceso' ); ?></option>
+											<option value="custom"><?php esc_html_e( 'Personalizado / Especial', 'solutiontech-seguridad-de-acceso' ); ?></option>
+										</select>
+									</div>
+
+									<div id="st_edit_custom_wrap" style="display: none; margin-bottom: 12px;">
+										<label class="st-field-label" style="margin: 0 0 4px; font-size: 12px; display: block;"><strong><?php esc_html_e( 'Nombre del Plan Personalizado', 'solutiontech-seguridad-de-acceso' ); ?></strong></label>
+										<input type="text" name="client_custom_plan" id="st_edit_client_custom_plan" class="regular-text" style="width: 100%;" placeholder="<?php esc_attr_e( 'Ej: Plan Premium E-Commerce', 'solutiontech-seguridad-de-acceso' ); ?>">
+									</div>
+
+									<div style="margin-bottom: 18px;">
+										<label class="st-field-label" style="margin: 0 0 4px; font-size: 12px; display: block;"><strong><?php esc_html_e( 'Notas / Identificador Interno', 'solutiontech-seguridad-de-acceso' ); ?></strong></label>
+										<input type="text" name="client_notes" id="st_edit_client_notes" class="regular-text" style="width: 100%;" placeholder="<?php esc_attr_e( 'Identificador de factura, SLA, etc.', 'solutiontech-seguridad-de-acceso' ); ?>">
+									</div>
+
+									<div style="display: flex; justify-content: flex-end; gap: 8px;">
+										<button type="button" id="st-edit-client-cancel" class="button"><?php esc_html_e( 'Cancelar', 'solutiontech-seguridad-de-acceso' ); ?></button>
+										<button type="submit" class="button button-primary" style="font-weight: 700;"><?php esc_html_e( 'Guardar Cambios', 'solutiontech-seguridad-de-acceso' ); ?></button>
+									</div>
+								</form>
+							</div>
+						</div>
+
+						<script>
+						document.addEventListener('DOMContentLoaded', function() {
+							var filterBtns = document.querySelectorAll('.st-plan-tab-btn');
+							var clientRows = document.querySelectorAll('.st-client-row');
+
+							filterBtns.forEach(function(btn) {
+								btn.addEventListener('click', function() {
+									var plan = this.getAttribute('data-filter-plan');
+									filterBtns.forEach(function(b) {
+										b.style.background = '';
+										b.style.color = '';
+										b.classList.remove('active');
+									});
+									this.classList.add('active');
+									if (plan === 'all') {
+										this.style.background = '#0284c7';
+										this.style.color = '#fff';
+									} else if (plan === 'enterprise') {
+										this.style.background = '#991b1b';
+										this.style.color = '#fff';
+									} else if (plan === 'pro') {
+										this.style.background = '#1e40af';
+										this.style.color = '#fff';
+									} else if (plan === 'basic') {
+										this.style.background = '#166534';
+										this.style.color = '#fff';
+									} else if (plan === 'custom') {
+										this.style.background = '#5b21b6';
+										this.style.color = '#fff';
+									}
+
+									clientRows.forEach(function(row) {
+										var rowPlan = row.getAttribute('data-plan-tier');
+										if (plan === 'all' || rowPlan === plan) {
+											row.style.display = '';
+										} else {
+											row.style.display = 'none';
+										}
+									});
+								});
+							});
+
+							var modal = document.getElementById('st-edit-client-modal');
+							var closeBtn = document.getElementById('st-edit-client-close');
+							var cancelBtn = document.getElementById('st-edit-client-cancel');
+
+							document.querySelectorAll('.st-edit-client-btn').forEach(function(btn) {
+								btn.addEventListener('click', function() {
+									document.getElementById('st_edit_client_id').value = this.getAttribute('data-client-id') || '';
+									document.getElementById('st_edit_client_name').value = this.getAttribute('data-client-name') || '';
+									document.getElementById('st_edit_client_domain').value = this.getAttribute('data-client-domain') || '';
+									var plan = this.getAttribute('data-client-plan') || 'basic';
+									document.getElementById('st_edit_client_plan_tier').value = plan;
+									var custom = this.getAttribute('data-client-custom-plan') || '';
+									document.getElementById('st_edit_client_custom_plan').value = custom;
+									document.getElementById('st_edit_custom_wrap').style.display = (plan === 'custom') ? 'block' : 'none';
+									document.getElementById('st_edit_client_notes').value = this.getAttribute('data-client-notes') || '';
+									if (modal) modal.style.display = 'flex';
+								});
+							});
+
+							if (closeBtn) {
+								closeBtn.addEventListener('click', function() {
+									if (modal) modal.style.display = 'none';
+								});
+							}
+							if (cancelBtn) {
+								cancelBtn.addEventListener('click', function() {
+									if (modal) modal.style.display = 'none';
+								});
+							}
+							if (modal) {
+								modal.addEventListener('click', function(e) {
+									if (e.target === modal) {
+										modal.style.display = 'none';
+									}
+								});
+							}
+						});
+						</script>
+					<?php else : ?>
+						<div class="st-empty">
+							<p><?php esc_html_e( 'Aún no se han emitido claves API de clientes en este servidor Hub.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+						</div>
 					<?php endif; ?>
 				</section>
 
@@ -10354,12 +10562,12 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 							</div>
 						</div>
 
-						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display: flex; gap: 8px; margin-bottom: 16px;">
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="st-ip-rule-form">
 							<input type="hidden" name="action" value="solutiontech_hub_add_blacklist_ip">
 							<?php wp_nonce_field( 'solutiontech_hub_add_blacklist_ip' ); ?>
-							<input type="text" name="ip" placeholder="IP atacante (ej: 198.51.100.22)" required style="flex: 1;">
-							<input type="text" name="reason" placeholder="Motivo (ej: Brute force masivo)" style="flex: 1;">
-							<button type="submit" class="button button-primary" style="font-weight: 700;">
+							<input type="text" name="ip" placeholder="IP atacante (ej: 198.51.100.22)" required>
+							<input type="text" name="reason" placeholder="Motivo (ej: Brute force masivo)">
+							<button type="submit" class="button button-primary">
 								<span class="dashicons dashicons-plus" style="vertical-align: middle;"></span>
 								<?php esc_html_e( 'Añadir IP', 'solutiontech-seguridad-de-acceso' ); ?>
 							</button>
@@ -10417,12 +10625,12 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 							</div>
 						</div>
 
-						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display: flex; gap: 8px; margin-bottom: 16px;">
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="st-ip-rule-form">
 							<input type="hidden" name="action" value="solutiontech_hub_add_whitelist_ip">
 							<?php wp_nonce_field( 'solutiontech_hub_add_whitelist_ip' ); ?>
-							<input type="text" name="ip" placeholder="IP confiable (ej: 203.0.113.10)" required style="flex: 1;">
-							<input type="text" name="label" placeholder="Etiqueta (ej: VPN Central Soporte)" style="flex: 1;">
-							<button type="submit" class="button button-primary" style="font-weight: 700;">
+							<input type="text" name="ip" placeholder="IP confiable (ej: 203.0.113.10)" required>
+							<input type="text" name="label" placeholder="Etiqueta (ej: VPN Central Soporte)">
+							<button type="submit" class="button button-primary">
 								<span class="dashicons dashicons-plus" style="vertical-align: middle;"></span>
 								<?php esc_html_e( 'Añadir IP', 'solutiontech-seguridad-de-acceso' ); ?>
 							</button>
@@ -10741,14 +10949,36 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		$client_name = isset( $_POST['client_name'] ) ? sanitize_text_field( wp_unslash( $_POST['client_name'] ) ) : '';
 		$domain      = isset( $_POST['client_domain'] ) ? sanitize_text_field( wp_unslash( $_POST['client_domain'] ) ) : '';
 		$notes       = isset( $_POST['client_notes'] ) ? sanitize_text_field( wp_unslash( $_POST['client_notes'] ) ) : '';
+		$plan_tier   = isset( $_POST['client_plan_tier'] ) ? sanitize_key( wp_unslash( $_POST['client_plan_tier'] ) ) : 'basic';
+		$custom_plan = isset( $_POST['client_custom_plan'] ) ? sanitize_text_field( wp_unslash( $_POST['client_custom_plan'] ) ) : '';
 		// phpcs:enable
 
-		$new_key = $agency_net->generate_hub_key( $client_name, $domain, $notes );
+		$new_key = $agency_net->generate_hub_key( $client_name, $domain, $notes, $plan_tier, $custom_plan );
 
 		// Almacenar temporalmente en transient para mostrarlo una sola vez sin exponerlo en la URL (Audit M-05)
 		set_transient( 'solutiontech_new_key_' . get_current_user_id(), $new_key['key'], 60 );
 
 		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'hub_key_generated' ), admin_url( 'admin.php' ) ) . '#agency' );
+		exit;
+	}
+
+	public function handle_hub_update_key() {
+		$this->require_manage_options_and_nonce( 'solutiontech_hub_update_key' );
+		check_admin_referer( 'solutiontech_hub_update_key' );
+		$agency_net = Solutiontech_Seguridad_Acceso_Agency_Network::instance();
+
+		// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$key_id      = isset( $_POST['key_id'] ) ? sanitize_text_field( wp_unslash( $_POST['key_id'] ) ) : '';
+		$client_name = isset( $_POST['client_name'] ) ? sanitize_text_field( wp_unslash( $_POST['client_name'] ) ) : '';
+		$domain      = isset( $_POST['client_domain'] ) ? sanitize_text_field( wp_unslash( $_POST['client_domain'] ) ) : '';
+		$notes       = isset( $_POST['client_notes'] ) ? sanitize_text_field( wp_unslash( $_POST['client_notes'] ) ) : '';
+		$plan_tier   = isset( $_POST['client_plan_tier'] ) ? sanitize_key( wp_unslash( $_POST['client_plan_tier'] ) ) : 'basic';
+		$custom_plan = isset( $_POST['client_custom_plan'] ) ? sanitize_text_field( wp_unslash( $_POST['client_custom_plan'] ) ) : '';
+		// phpcs:enable
+
+		$agency_net->update_hub_key( $key_id, $client_name, $domain, $notes, $plan_tier, $custom_plan );
+
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'hub_key_updated' ), admin_url( 'admin.php' ) ) . '#agency' );
 		exit;
 	}
 

@@ -4228,3 +4228,120 @@ msgstr "✓ Lié et actif"
 msgid "⭐ Recomendado"
 msgstr "⭐ Recommandé"
 
+
+msgid "Agente de usuario ($_SERVER[\"HTTP_USER_AGENT\"])"
+msgstr "Agent utilisateur ($_SERVER[\"HTTP_USER_AGENT\"])"
+
+msgid "CLIENTE DE AGENCIA PROTEGIDO — %s"
+msgstr "CLIENT D'AGENCE PROTÉGÉ — %s"
+
+msgid "Cadena de consulta ($_SERVER[\"QUERY_STRING\"])"
+msgstr "Chaîne de requête ($_SERVER[\"QUERY_STRING\"])"
+
+msgid "Cancelar"
+msgstr "Annuler"
+
+msgid "Completa los campos y haz clic en \"Guardar cambios\" para guardar la regla en el Firewall."
+msgstr "Remplissez les champs et cliquez sur \"Enregistrer les modifications\" pour enregistrer la règle dans le pare-feu."
+
+msgid "Editar"
+msgstr "Modifier"
+
+msgid "Editar Datos y Plan del Cliente"
+msgstr "Modifier les détails et le forfait du client"
+
+msgid "Ej: Mi Cliente Corp"
+msgstr "Ex : Mon Client Corp"
+
+msgid "Ej: Plan E-Commerce VIP"
+msgstr "Ex : Forfait E-Commerce VIP"
+
+msgid "Ej: Plan Premium E-Commerce"
+msgstr "Ex : Forfait E-Commerce Premium"
+
+msgid "Enterprise"
+msgstr "Enterprise"
+
+msgid "Filtrar por Plan:"
+msgstr "Filtrer par forfait :"
+
+msgid "Firewall (WAF Regla Personalizada): coincidencia con regla \"%1$s\" (Acción: %2$s)."
+msgstr "Pare-feu (Règle personnalisée WAF) : correspondance avec la règle \"%1$s\" (Action : %2$s)."
+
+msgid "Guardar Cambios"
+msgstr "Enregistrer les modifications"
+
+msgid "ID Interno, contrato, etc."
+msgstr "ID interne, contrat, etc."
+
+msgid "Identificador de factura, SLA, etc."
+msgstr "Identifiant de facture, SLA, etc."
+
+msgid "Introduce tu clave única de nodo. Si aún no posees una clave, contáctanos en <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">solutiontech.cl</a>."
+msgstr "Saisissez votre clé de nœud unique. Si vous ne possédez pas encore de clé, contactez-nous sur <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">solutiontech.cl</a>."
+
+msgid "La expresión regular de la regla WAF \"%s\" no es válida y fue ignorada."
+msgstr "L'expression régulière de la règle WAF \"%s\" n'est pas valide et a été ignorée."
+
+msgid "Los datos, plan y notas del cliente se han actualizado correctamente."
+msgstr "Les données, le forfait et les notes du client ont été mis à jour avec succès."
+
+msgid "Nombre Plan Personalizado"
+msgstr "Nom du forfait personnalisé"
+
+msgid "Nombre del Plan Personalizado"
+msgstr "Nom du forfait personnalisé"
+
+msgid "Notas / ID"
+msgstr "Notes / ID"
+
+msgid "Notas / Identificador Interno"
+msgstr "Notes / Identifiant interne"
+
+msgid "Personalizado"
+msgstr "Personnalisé"
+
+msgid "Personalizado / Especial"
+msgstr "Personnalisé / Spécial"
+
+msgid "Personalizados"
+msgstr "Personnalisés"
+
+msgid "Plan Básico"
+msgstr "Forfait Básico"
+
+msgid "Plan Básico / Mantenimiento"
+msgstr "Forfait Basique / Maintenance"
+
+msgid "Plan Enterprise / Crítico"
+msgstr "Forfait Entreprise / Critique"
+
+msgid "Plan Profesional / Estándar"
+msgstr "Forfait Professionnel / Standard"
+
+msgid "Profesional"
+msgstr "Professionnel"
+
+msgid "Tipo de Plan"
+msgstr "Type de forfait"
+
+msgid "Tipo de Plan Asignado"
+msgstr "Type de forfait attribué"
+
+msgid "Todos"
+msgstr "Tous"
+
+msgid "Todos los Planes"
+msgstr "Tous les forfaits"
+
+msgid "Tu contraseña tiene más de %1$d días y ha caducado según la política de seguridad del sitio. Por favor <a href=\"%2$s\">actualiza tu contraseña aquí</a> para mantener tu cuenta protegida."
+msgstr "Votre mot de passe a plus de %1$d jours et a expiré conformément à la politique de sécurité du site. Veuillez <a href=\"%2$s\">mettre à jour votre mot de passe ici</a> pour maintenir votre compte protégé."
+
+msgid "URI / Ruta solicitada ($_SERVER[\"REQUEST_URI\"])"
+msgstr "URI / Chemin demandé ($_SERVER[\"REQUEST_URI\"])"
+
+msgid "ejemplo.com"
+msgstr "exemple.com"
+
+msgid "¡Cliente actualizado!"
+msgstr "Client mis à jour !"

@@ -4228,3 +4228,120 @@ msgstr "✓ Vinculado y Activo"
 msgid "⭐ Recomendado"
 msgstr "⭐ Recomendado"
 
+
+msgid "Agente de usuario ($_SERVER[\"HTTP_USER_AGENT\"])"
+msgstr "Agente de usuario ($_SERVER[\"HTTP_USER_AGENT\"])"
+
+msgid "CLIENTE DE AGENCIA PROTEGIDO — %s"
+msgstr "CLIENTE DE AGENCIA PROTEGIDO — %s"
+
+msgid "Cadena de consulta ($_SERVER[\"QUERY_STRING\"])"
+msgstr "Cadena de consulta ($_SERVER[\"QUERY_STRING\"])"
+
+msgid "Cancelar"
+msgstr "Cancelar"
+
+msgid "Completa los campos y haz clic en \"Guardar cambios\" para guardar la regla en el Firewall."
+msgstr "Completa los campos y haz clic en \"Guardar cambios\" para guardar la regla en el Firewall."
+
+msgid "Editar"
+msgstr "Editar"
+
+msgid "Editar Datos y Plan del Cliente"
+msgstr "Editar Datos y Plan del Cliente"
+
+msgid "Ej: Mi Cliente Corp"
+msgstr "Ej: Mi Cliente Corp"
+
+msgid "Ej: Plan E-Commerce VIP"
+msgstr "Ej: Plan E-Commerce VIP"
+
+msgid "Ej: Plan Premium E-Commerce"
+msgstr "Ej: Plan Premium E-Commerce"
+
+msgid "Enterprise"
+msgstr "Enterprise"
+
+msgid "Filtrar por Plan:"
+msgstr "Filtrar por Plan:"
+
+msgid "Firewall (WAF Regla Personalizada): coincidencia con regla \"%1$s\" (Acción: %2$s)."
+msgstr "Firewall (WAF Regla Personalizada): coincidencia con regla \"%1$s\" (Acción: %2$s)."
+
+msgid "Guardar Cambios"
+msgstr "Guardar Cambios"
+
+msgid "ID Interno, contrato, etc."
+msgstr "ID Interno, contrato, etc."
+
+msgid "Identificador de factura, SLA, etc."
+msgstr "Identificador de factura, SLA, etc."
+
+msgid "Introduce tu clave única de nodo. Si aún no posees una clave, contáctanos en <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">solutiontech.cl</a>."
+msgstr "Introduce tu clave única de nodo. Si aún no posees una clave, contáctanos en <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">solutiontech.cl</a>."
+
+msgid "La expresión regular de la regla WAF \"%s\" no es válida y fue ignorada."
+msgstr "La expresión regular de la regla WAF \"%s\" no es válida y fue ignorada."
+
+msgid "Los datos, plan y notas del cliente se han actualizado correctamente."
+msgstr "Los datos, plan y notas del cliente se han actualizado correctamente."
+
+msgid "Nombre Plan Personalizado"
+msgstr "Nombre Plan Personalizado"
+
+msgid "Nombre del Plan Personalizado"
+msgstr "Nombre del Plan Personalizado"
+
+msgid "Notas / ID"
+msgstr "Notas / ID"
+
+msgid "Notas / Identificador Interno"
+msgstr "Notas / Identificador Interno"
+
+msgid "Personalizado"
+msgstr "Personalizado"
+
+msgid "Personalizado / Especial"
+msgstr "Personalizado / Especial"
+
+msgid "Personalizados"
+msgstr "Personalizados"
+
+msgid "Plan Básico"
+msgstr "Plan Básico"
+
+msgid "Plan Básico / Mantenimiento"
+msgstr "Plan Básico / Mantenimiento"
+
+msgid "Plan Enterprise / Crítico"
+msgstr "Plan Enterprise / Crítico"
+
+msgid "Plan Profesional / Estándar"
+msgstr "Plan Profesional / Estándar"
+
+msgid "Profesional"
+msgstr "Profesional"
+
+msgid "Tipo de Plan"
+msgstr "Tipo de Plan"
+
+msgid "Tipo de Plan Asignado"
+msgstr "Tipo de Plan Asignado"
+
+msgid "Todos"
+msgstr "Todos"
+
+msgid "Todos los Planes"
+msgstr "Todos los Planes"
+
+msgid "Tu contraseña tiene más de %1$d días y ha caducado según la política de seguridad del sitio. Por favor <a href=\"%2$s\">actualiza tu contraseña aquí</a> para mantener tu cuenta protegida."
+msgstr "Tu contraseña tiene más de %1$d días y ha caducado según la política de seguridad del sitio. Por favor <a href=\"%2$s\">actualiza tu contraseña aquí</a> para mantener tu cuenta protegida."
+
+msgid "URI / Ruta solicitada ($_SERVER[\"REQUEST_URI\"])"
+msgstr "URI / Ruta solicitada ($_SERVER[\"REQUEST_URI\"])"
+
+msgid "ejemplo.com"
+msgstr "ejemplo.com"
+
+msgid "¡Cliente actualizado!"
+msgstr "¡Cliente actualizado!"
