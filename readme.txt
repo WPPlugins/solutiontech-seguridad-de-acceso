@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,9 @@ Seguridad de acceso por Solutiontech protects WordPress access and reduces unnec
 
 Main features:
 
+* Vigilancia y Cuarentena de Administradores Rebeldes (Rogue Admin Watchdog): Neutraliza automáticamente cuentas de administrador creadas mediante exploits o inyecciones en plugins de terceros, bloqueando la IP y revocando privilegios de inmediato.
+* Bloqueo Estricto de Instalación y Modificación de Plugins y Temas (DISALLOW_FILE_MODS): Bloquea la subida de extensiones y edición de código desde wp-admin para prevenir la instalación de extensiones maliciosas.
+* Inspección de Plugins Must-Use (MU-Plugins Shield): Escaneo de webshells, ofuscación eval/base64 y puertas traseras en /wp-content/mu-plugins/ con alertas automáticas.
 * Generador de Informes Ejecutivos de Seguridad para Clientes (PDF / HTML): Reportes corporativos listos para imprimir o descargar como HTML autónomo, con métricas ejecutivas, score de seguridad, resumen de vectores neutralizados y personalización con nombre de agencia.
 * Motor de Reglas WAF Personalizadas (Custom Firewall Rules): Reglas a medida por URI, Query String, User-Agent o contenido POST con operadores de coincidencia y expresiones regulares protegidas contra ReDoS.
 * Procedencia Geográfica de Amenazas en Tiempo Real: Monitoreo y agregación de países de origen con banderas y porcentajes relativos en el Centro de Inteligencia de Amenazas.
@@ -221,6 +224,14 @@ The plugin does not send telemetry to Solutiontech. Optional security modules st
 4. Interactive Live Forensic Audit Log with instant search, category filtering, and CSV export.
 
 == Changelog ==
+
+= 2.5.0 =
+* Vigilancia y Cuarentena de Administradores Rebeldes (Rogue Admin Watchdog): Intercepta en tiempo real cualquier creación o elevación de cuentas a rol de Administrador que se ejecute sin una sesión administrativa legítima activa (por ejemplo, a través de vulnerabilidades en plugins de terceros o inyecciones REST/AJAX no autenticadas). Revoca automáticamente los privilegios de administrador, degrada la cuenta a suscriptor en cuarentena, bloquea el inicio de sesión del atacante, añade la IP hostil a la lista negra permanente y despacha alertas urgentes por correo y webhooks.
+* Alerta Inmediata por Correo ante Creación de Administradores: Despacha una notificación crítica por correo electrónico y webhook cada vez que se cree o promueva cualquier usuario administrador en el sitio web (incluso con sesión legítima), con detalles del usuario, IP de origen y fecha exacta.
+* Bloqueo Estricto de Instalación y Modificación de Plugins y Temas (DISALLOW_FILE_MODS): Nueva directiva de seguridad que inhabilita por completo la instalación, subida de archivos ZIP y modificación de plugins y temas desde el panel de administración de WordPress, evitando que atacantes con credenciales administrativas puedan cargar extensiones maliciosas.
+* Escaneo Autónomo de Plugins Must-Use (MU-Plugins Shield): Detección e inspección heurística de firmas de malware y webshells (código ofuscado eval/base64, inyección por assert, preg_replace /e, shells públicas c99/r57/b374k/alfa y backdoors) en /wp-content/mu-plugins/ tanto en tiempo real, escaneos programados WP-Cron, pestaña de Diagnóstico e integración nativa con Salud del Sitio de WordPress.
+* Nueva Verificación Oficial en Salud del Sitio: Incorporación de la prueba "Inspección de Plugins Must-Use (/wp-content/mu-plugins/)" en Herramientas > Salud del Sitio de WordPress.
+* Gestión de Cuarentena en Usuarios: Insignia visual y acción de desquarentena segura en la lista de usuarios de WordPress para administradores autorizados.
 
 = 2.4.0 =
 * Red de Agencia - Clasificación y Agrupación por Tipo de Plan: Incorporación de niveles de planes (Plan Básico / Mantenimiento, Plan Profesional / Estándar, Plan Enterprise / Crítico y Personalizado) con insignias visuales (badges) y filtrado interactivo por pestañas en la consola de clientes del Hub.

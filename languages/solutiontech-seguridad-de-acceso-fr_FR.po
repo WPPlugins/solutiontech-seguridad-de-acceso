@@ -4345,3 +4345,217 @@ msgstr "exemple.com"
 
 msgid "¡Cliente actualizado!"
 msgstr "Client mis à jour !"
+
+msgid "<p style=\"color:#b91c1c;font-weight:bold;font-size:16px;\">🚨 INTRODUCCIÓN DE ADMINISTRADOR NO AUTORIZADO DETECTADA Y BLOQUEADA</p><p>El sistema de vigilancia <strong>Rogue Admin Watchdog</strong> interceptó la creación o elevación de una cuenta con privilegios de Administrador <strong>sin ninguna sesión administrativa válida activa</strong> en el sitio web (vector típico de explotación de CVE en plugins desactualizados o inyección REST/AJAX).</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Usuario intentado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code> (ID: %7$d)</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Correo registrado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%2$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Dirección IP de origen:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><strong style=\"color:#b91c1c;\">%3$s</strong></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Método / Ruta (URI):</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%4$s %5$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Navegador / User-Agent:</td><td style=\"padding:6px;border:1px solid #e2e8f0;font-size:12px;\">%6$s</td></tr></table><p><strong>Medidas preventivas ejecutadas al instante:</strong></p><ul style=\"color:#15803d;\"><li>Privilegios de Administrador revocados de inmediato (cuenta degradada a suscriptor y puesta en cuarentena de acceso).</li><li>La dirección IP de origen (%3$s) fue agregada automáticamente a la lista negra del sitio.</li></ul><p style=\"color:#64748b;font-size:13px;\"><em>Recomendación de seguridad:</em> Esta acción suele ser provocada por vulnerabilidades críticas en plugins o temas desactualizados instalados en el sitio. Revisa y actualiza todos tus plugins y temas de inmediato, o activa la opción <strong>Bloqueo Estricto de Instalación de Plugins (DISALLOW_FILE_MODS)</strong> en el panel de Seguridad de Acceso.</p>"
+msgstr "<p style=\"color:#b91c1c;font-weight:bold;font-size:16px;\">🚨 INSERTION NON AUTORISÉE D'ADMINISTRATEUR DÉTECTÉE ET BLOQUÉE</p><p>Le système de surveillance <strong>Rogue Admin Watchdog</strong> a intercepté la création ou l'élévation d'un compte Administrateur <strong>sans aucune session administrative valide active</strong> sur le site (vecteur d'exploitation typique de CVE dans des extensions obsolètes ou injection REST/AJAX).</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Utilisateur ciblé :</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code> (ID : %7$d)</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Courriel enregistré :</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%2$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Adresse IP source :</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><strong style=\"color:#b91c1c;\">%3$s</strong></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Méthode / Route (URI) :</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%4$s %5$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Navigateur / User-Agent :</td><td style=\"padding:6px;border:1px solid #e2e8f0;font-size:12px;\">%6$s</td></tr></table><p><strong>Mesures préventives immédiates :</strong></p><ul style=\"color:#15803d;\"><li>Privilèges d'Administrateur révoqués sur-le-champ (compte rétrogradé à abonné et placé en quarantaine).</li><li>L'adresse IP source (%3$s) a été ajoutée automatiquement à la liste noire du site.</li></ul><p style=\"color:#64748b;font-size:13px;\"><em>Recommandation de sécurité :</em> Cette action est généralement causée par des vulnérabilités critiques dans des extensions ou thèmes obsolètes. Examinez et mettez à jour immédiatement tous vos composants, ou activez le <strong>Verrouillage strict de modification des extensions (DISALLOW_FILE_MODS)</strong> dans Sécurité d'accès.</p>"
+
+msgid "<p><strong>Aviso de Seguridad:</strong> Se ha creado un nuevo usuario con rol de Administrador en tu sitio web.</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Nuevo Administrador:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code> (ID: %5$d)</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Correo electrónico:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%2$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Creado por el usuario:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><strong>%3$s</strong></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Dirección IP:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%4$s</td></tr></table><p style=\"color:#64748b;font-size:13px;\">Si tú o tu equipo autorizaron esta creación, puedes ignorar este mensaje. Si no reconoces este usuario, ingresa de inmediato a tu panel de WordPress y elimina la cuenta para proteger tu sitio.</p>"
+msgstr "<p><strong>Avis de sécurité :</strong> Un nouvel utilisateur avec le rôle d'Administrateur a été créé sur votre site.</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Nouvel Administrateur :</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code> (ID : %5$d)</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Adresse e-mail :</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%2$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Créé par l'utilisateur :</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><strong>%3$s</strong></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Adresse IP :</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%4$s</td></tr></table><p style=\"color:#64748b;font-size:13px;\">Si vous ou votre équipe avez autorisé cette création, vous pouvez ignorer ce message. Si vous ne reconnaissez pas cet utilisateur, connectez-vous immédiatement à votre administration WordPress et supprimez le compte pour protéger votre site.</p>"
+
+msgid "<p><strong>¡PELIGRO CRÍTICO: Webshell o Puerta Trasera Detectada!</strong></p><p>El escáner automático de Solutiontech detectó <strong>%1$d amenaza(s) crítica(s) de código malicioso</strong> dentro de la carpeta de extensiones obligatorias <code>/wp-content/mu-plugins/</code>:</p>%2$s<p>Los archivos en <code>mu-plugins</code> se ejecutan automáticamente en cada petición de WordPress. Te recomendamos inspeccionar inmediatamente el servidor y eliminar los archivos sospechosos desde el panel de Diagnóstico o vía SFTP/SSH.</p>"
+msgstr "<p><strong>DANGER CRITIQUE : Webshell ou porte dérobée détecté !</strong></p><p>Le scanner automatique de Solutiontech a détecté <strong>%1$d menace(s) critique(s) de code malveillant</strong> dans le dossier des extensions obligatoires <code>/wp-content/mu-plugins/</code> :</p>%2$s<p>Les fichiers de <code>mu-plugins</code> s'exécutent automatiquement à chaque requête WordPress. Nous vous recommandons d'inspecter immédiatement le serveur et de supprimer les fichiers suspects depuis l'onglet Diagnostic ou par SFTP/SSH.</p>"
+
+msgid "Activar Vigilancia y Cuarentena de Administradores Rebeldes (Rogue Admin Watchdog)"
+msgstr "Activer la surveillance et quarantaine des administrateurs illégitimes (Rogue Admin Watchdog)"
+
+msgid "Alerta inmediata por correo ante creación de CUALQUIER Administrador"
+msgstr "Alerte immédiate par e-mail lors de la création de TOUT Administrateur"
+
+msgid "Alerta por creación o asignación de rol de Administrador"
+msgstr "Alerte de création ou d'attribution du rôle d'Administrateur"
+
+msgid "Amenaza de seguridad detectada"
+msgstr "Menace de sécurité détectée"
+
+msgid "Amenazas detectadas en /wp-content/mu-plugins/:"
+msgstr "Menaces détectées dans /wp-content/mu-plugins/ :"
+
+msgid "Archivos analizados"
+msgstr "Fichiers analysés"
+
+msgid "Audita el directorio /wp-content/mu-plugins/ en busca de scripts persistentes no autorizados o firmas de puertas traseras."
+msgstr "Audite le répertoire /wp-content/mu-plugins/ pour rechercher des scripts persistants non autorisés ou des signatures de portes dérobées."
+
+msgid "Aviso de Seguridad: Nuevo Administrador creado en tu sitio"
+msgstr "Avis de sécurité : Nouvel Administrateur créé sur votre site"
+
+msgid "Añadida manualmente desde el Centro de Amenazas"
+msgstr "Ajouté manuellement depuis le Centre de menaces"
+
+msgid "Backdoor de creación oculta de administradores"
+msgstr "Porte dérobée de création cachée d'administrateurs"
+
+msgid "Bloqueo estricto de instalación y modificación de plugins y temas (DISALLOW_FILE_MODS)"
+msgstr "Verrouillage strict de l'installation et de la modification des extensions et thèmes (DISALLOW_FILE_MODS)"
+
+msgid "Bloqueo estricto de modificación/instalación de plugins (DISALLOW_FILE_MODS)"
+msgstr "Verrouillage strict de la modification/installation d'extensions (DISALLOW_FILE_MODS)"
+
+msgid "CUENTA EN CUARENTENA DE SEGURIDAD (Rogue Admin Watchdog)"
+msgstr "COMPTE EN QUARANTAINE DE SÉCURITÉ (Rogue Admin Watchdog)"
+
+msgid "Creación o elevación no autorizada de privilegios de Administrador interceptada sin sesión administrativa válida."
+msgstr "Création ou élévation non autorisée de privilèges d'administrateur interceptée sans session administrative valide."
+
+msgid "Código PHP ofuscado con eval/base64"
+msgstr "Code PHP obscurci avec eval/base64"
+
+msgid "Defensa Activa"
+msgstr "Défense active"
+
+msgid "Deshabilita por completo la instalación, subida de paquetes ZIP y modificación de plugins y temas desde el panel de WordPress. Previene que un atacante o cuenta administrativa falsa instale extensiones maliciosas. Desactiva temporalmente esta opción cuando necesites realizar instalaciones legítimas."
+msgstr "Désactive complètement l'installation, le téléversement de paquets ZIP et la modification d'extensions et de thèmes depuis l'administration WordPress. Empêche un pirate ou un compte administrateur illégitime d'installer des extensions malveillantes. Désactivez temporairement cette option lorsque vous devez effectuer des installations légitimes."
+
+msgid "Despacha un correo urgente y notificación por webhook cada vez que un usuario reciba rol de Administrador en el sitio web (incluso si fue creado por un administrador legítimo), indicando usuario, fecha e IP de origen."
+msgstr "Envoie un e-mail urgent et une notification webhook chaque fois qu'un utilisateur reçoit le rôle d'Administrateur sur le site (même s'il a été créé par un administrateur légitime), en indiquant l'identifiant, la date et l'IP source."
+
+msgid "Directorio analizado sin firmas de webshells ni backdoors detectadas."
+msgstr "Répertoire analysé sans signatures de webshells ou portes dérobées détectées."
+
+msgid "Ejecución de comandos del sistema operativo"
+msgstr "Exécution de commandes du système d'exploitation"
+
+msgid "Ejecución de código arbitrario vía preg_replace /e"
+msgstr "Exécution de code arbitraire via preg_replace /e"
+
+msgid "El directorio /wp-content/mu-plugins/ está limpio (%d archivo(s) analizado(s))"
+msgstr "Le répertoire /wp-content/mu-plugins/ est propre (%d fichier(s) analysé(s))"
+
+msgid "El directorio de plugins Must-Use no existe. No hay código persistente que se ejecute forzosamente antes del arranque estándar de plugins."
+msgstr "Le répertoire des extensions Must-Use n'existe pas. Aucun code persistant n'est exécuté de force avant le démarrage standard des extensions."
+
+msgid "El directorio no existe (no hay plugins must-use instalados en el sitio)."
+msgstr "Le répertoire n'existe pas (aucune extension must-use installée sur le site)."
+
+msgid "En cuarentena (Rogue Admin)"
+msgstr "En quarantaine (Rogue Admin)"
+
+msgid "Escaneo programado: Detectadas %d amenaza(s) de webshell o código malicioso en /wp-content/mu-plugins/."
+msgstr "Analyse programmée : %d menace(s) de webshell ou code malveillant détectée(s) dans /wp-content/mu-plugins/."
+
+msgid "Esta cuenta fue interceptada y bloqueada porque se intentó registrar o promover a Administrador sin una sesión administrativa válida."
+msgstr "Ce compte a été intercepté et bloqué car une tentative d'inscription ou de promotion en Administrateur a eu lieu sans session administrative valide."
+
+msgid "Esta cuenta ha sido bloqueada y puesta en cuarentena de seguridad por intento de acceso no autorizado."
+msgstr "Ce compte a été bloqué et placé en quarantaine de sécurité suite à une tentative d'accès non autorisée."
+
+msgid "Estado de /wp-content/mu-plugins/"
+msgstr "État de /wp-content/mu-plugins/"
+
+msgid "Firma conocida de Webshell pública"
+msgstr "Signature connue de webshell public"
+
+msgid "IP %1$s añadida a la lista negra. Motivo: %2$s."
+msgstr "IP %1$s ajoutée à la liste noire. Motif : %2$s."
+
+msgid "IP de origen del exploit:"
+msgstr "IP source de l'exploit :"
+
+msgid "Impide la instalación, subida de paquetes ZIP y modificación de plugins/temas."
+msgstr "Empêche l'installation, le téléversement de paquets ZIP et la modification d'extensions/thèmes."
+
+msgid "Inexistente"
+msgstr "Inexistant"
+
+msgid "Inspeccionar amenazas en MU-Plugins"
+msgstr "Inspecter les menaces dans MU-Plugins"
+
+msgid "Inspección de Plugins Must-Use (/wp-content/mu-plugins/)"
+msgstr "Inspection des extensions Must-Use (/wp-content/mu-plugins/)"
+
+msgid "Inspección de Plugins Must-Use (MU-Plugins)"
+msgstr "Inspection des extensions Must-Use (MU-Plugins)"
+
+msgid "Integridad"
+msgstr "Intégrité"
+
+msgid "Intento crítico de creación de Administrador no autorizado (Rogue Admin)"
+msgstr "Tentative critique de création d'administrateur non autorisé (Rogue Admin)"
+
+msgid "Intercepta y neutraliza la creación de administradores sin sesión administrativa autorizada."
+msgstr "Intercepte et neutralise la création d'administrateurs sans session administrative autorisée."
+
+msgid "Inyección de comandos vía assert() con entradas externas"
+msgstr "Injection de commandes via assert() avec entrées externes"
+
+msgid "La mayoría de intrusiones en WordPress se producen mediante fallas de escalada de privilegios en plugins o temas desactualizados a través de peticiones directas REST/AJAX. Rogue Admin Watchdog neutraliza el exploit en el momento exacto en que se intenta conceder el rol de Administrador."
+msgstr "La plupart des intrusions WordPress se produisent par des failles d'élévation de privilèges dans des extensions ou thèmes obsolètes via des requêtes directes REST/AJAX. Rogue Admin Watchdog neutralise l'exploit au moment précis où le rôle d'Administrateur est attribué."
+
+msgid "Liberar de cuarentena"
+msgstr "Libérer de la quarantaine"
+
+msgid "Liberó de la cuarentena de seguridad al usuario “%s”."
+msgstr "A libéré l'utilisateur « %s » de la quarantaine de sécurité."
+
+msgid "Llamada a función variable dinámica no sanitizada"
+msgstr "Appel de fonction variable dynamique non assaini"
+
+msgid "Los plugins mu-plugins se ejecutan automáticamente antes que cualquier plugin estándar."
+msgstr "Les extensions mu-plugins s'exécutent automatiquement avant toute extension standard."
+
+msgid "Monitorea en tiempo real la asignación de privilegios de Administrador. Intercepta y neutraliza automáticamente cuentas creadas por exploits en plugins vulnerables o inyección no autenticada."
+msgstr "Surveille en temps réel l'attribution des privilèges d'administrateur. Intercepte et neutralise automatiquement les comptes créés par des exploits dans des extensions vulnérables ou par injection non authentifiée."
+
+msgid "No hay plugins Must-Use instalados (/wp-content/mu-plugins/)"
+msgstr "Aucune extension Must-Use installée (/wp-content/mu-plugins/)"
+
+msgid "No se encontraron firmas de webshells, ofuscación eval/base64 ni backdoors de inyección en los plugins Must-Use."
+msgstr "Aucune signature de webshell, obfuscation eval/base64 ou porte dérobée d'injection n'a été trouvée dans les extensions Must-Use."
+
+msgid "No tienes permisos suficientes para realizar esta acción."
+msgstr "Vous n'avez pas les autorisations suffisantes pour effectuer cette action."
+
+msgid "Notifica de inmediato cada vez que un usuario reciba privilegios de Administrador en el sitio."
+msgstr "Notifie immédiatement chaque fois qu'un utilisateur reçoit des privilèges d'administrateur sur le site."
+
+msgid "Protección contra vulnerabilidades de terceros (CVEs):"
+msgstr "Protection contre les vulnérabilités tierces (CVE) :"
+
+msgid "Se detectaron scripts con patrones de ejecución maliciosa o puertas traseras en la carpeta de plugins Must-Use. Los atacantes suelen utilizar mu-plugins para mantener persistencia oculta incluso si otros plugins se desactivan."
+msgstr "Des scripts présentant des modèles d'exécution malveillants ou des portes dérobées ont été détectés dans le dossier des extensions Must-Use. Les attaquants utilisent souvent mu-plugins pour maintenir une persistance cachée même si d'autres extensions sont désactivées."
+
+msgid ""
+"Se detectó un nuevo inicio de sesión.\n"
+"\n"
+"Usuario: %1$s\n"
+"Dispositivo: %2$s\n"
+"IP: %3$s\n"
+"Fecha: %4$s\n"
+"\n"
+"Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones desde Seguridad de acceso > Sesiones."
+msgstr ""
+"Une nouvelle connexion a été détectée.\n"
+"\n"
+"Utilisateur : %1$s\n"
+"Appareil : %2$s\n"
+"IP : %3$s\n"
+"Date : %4$s\n"
+"\n"
+"Si vous ne reconnaissez pas cet accès, modifiez votre mot de passe et fermez les autres sessions depuis Sécurité d'accès > Sessions."
+
+msgid "Si un plugin o tema vulnerable es explotado para registrar o ascender un administrador sin una sesión administrativa legítima activa, el rol se revoca al instante, la cuenta pasa a cuarentena de seguridad y la IP atacante es bloqueada en la lista negra."
+msgstr "Si une extension ou un thème vulnérable est exploité pour inscrire ou promouvoir un administrateur sans session administrative légitime active, le rôle est instantanément révoqué, le compte est mis en quarantaine de sécurité et l'IP attaquante est bloquée dans la liste noire."
+
+msgid "Ver diagnóstico de MU-Plugins"
+msgstr "Voir le diagnostic de MU-Plugins"
+
+msgid "Vigilancia de administradores no autorizados (Rogue Admin)"
+msgstr "Surveillance des administrateurs non autorisés (Rogue Admin)"
+
+msgid "Vigilancia y Cuarentena de Administradores Rebeldes (Rogue Admin Watchdog)"
+msgstr "Surveillance et quarantaine des administrateurs illégitimes (Rogue Admin Watchdog)"
+
+msgid "¡ALERTA CRÍTICA DE INTRUSIÓN! Se interceptó y neutralizó la creación no autorizada de un Administrador (“%1$s”). Origen: IP %2$s, URI: %3$s. Rol revocado, cuenta en cuarentena e IP bloqueada."
+msgstr "ALERTE CRITIQUE D'INTRUSION ! La création non autorisée d'un Administrateur (« %1$s ») a été interceptée et neutralisée. Origine : IP %2$s, URI : %3$s. Rôle révoqué, compte en quarantaine et IP bloquée."
+
+msgid "¡ALERTA CRÍTICA: Código Malicioso / Webshell Detectado en /wp-content/mu-plugins/!"
+msgstr "ALERTE CRITIQUE : Code malveillant / Webshell détecté dans /wp-content/mu-plugins/ !"
+
+msgid "¡ALERTA CRÍTICA: Intento de Administrador Falso (Rogue Admin) Neutralizado!"
+msgstr "ALERTE CRITIQUE : Tentative d'administrateur illégitime (Rogue Admin) neutralisée !"
+
+msgid "¡Alerta crítica! Se detectaron scripts con firmas de webshell o malware en mu-plugins."
+msgstr "Alerte critique ! Des scripts avec des signatures de webshell ou malware ont été détectés dans mu-plugins."
+
+msgid "¡Alerta de Seguridad! Se detectaron %d firma(s) de webshell o backdoor en /wp-content/mu-plugins/"
+msgstr "Alerte de sécurité ! %d signature(s) de webshell ou porte dérobée détectée(s) dans /wp-content/mu-plugins/"

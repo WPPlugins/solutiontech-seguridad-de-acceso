@@ -4345,3 +4345,217 @@ msgstr "example.com"
 
 msgid "¡Cliente actualizado!"
 msgstr "客户已更新！"
+
+msgid "<p style=\"color:#b91c1c;font-weight:bold;font-size:16px;\">🚨 INTRODUCCIÓN DE ADMINISTRADOR NO AUTORIZADO DETECTADA Y BLOQUEADA</p><p>El sistema de vigilancia <strong>Rogue Admin Watchdog</strong> interceptó la creación o elevación de una cuenta con privilegios de Administrador <strong>sin ninguna sesión administrativa válida activa</strong> en el sitio web (vector típico de explotación de CVE en plugins desactualizados o inyección REST/AJAX).</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Usuario intentado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code> (ID: %7$d)</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Correo registrado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%2$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Dirección IP de origen:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><strong style=\"color:#b91c1c;\">%3$s</strong></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Método / Ruta (URI):</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%4$s %5$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Navegador / User-Agent:</td><td style=\"padding:6px;border:1px solid #e2e8f0;font-size:12px;\">%6$s</td></tr></table><p><strong>Medidas preventivas ejecutadas al instante:</strong></p><ul style=\"color:#15803d;\"><li>Privilegios de Administrador revocados de inmediato (cuenta degradada a suscriptor y puesta en cuarentena de acceso).</li><li>La dirección IP de origen (%3$s) fue agregada automáticamente a la lista negra del sitio.</li></ul><p style=\"color:#64748b;font-size:13px;\"><em>Recomendación de seguridad:</em> Esta acción suele ser provocada por vulnerabilidades críticas en plugins o temas desactualizados instalados en el sitio. Revisa y actualiza todos tus plugins y temas de inmediato, o activa la opción <strong>Bloqueo Estricto de Instalación de Plugins (DISALLOW_FILE_MODS)</strong> en el panel de Seguridad de Acceso.</p>"
+msgstr "<p style=\"color:#b91c1c;font-weight:bold;font-size:16px;\">🚨 检测并阻止未经授权的管理员插入</p><p><strong>Rogue Admin Watchdog</strong> 监控系统在网站上<strong>没有任何有效活跃管理会话</strong>的情况下拦截了管理员账户的创建或提权（这是过时插件中典型的 CVE 漏洞利用或 REST/AJAX 注入手段）。</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">目标用户：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code> (ID: %7$d)</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">注册邮箱：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%2$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">来源 IP 地址：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><strong style=\"color:#b91c1c;\">%3$s</strong></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">方法 / 路径 (URI)：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%4$s %5$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">浏览器 / User-Agent：</td><td style=\"padding:6px;border:1px solid #e2e8f0;font-size:12px;\">%6$s</td></tr></table><p><strong>立即执行的预防措施：</strong></p><ul style=\"color:#15803d;\"><li>管理员权限立即被撤销（账户降级为订阅者并进入访问隔离）。</li><li>来源 IP 地址 (%3$s) 已自动添加到网站黑名单中。</li></ul><p style=\"color:#64748b;font-size:13px;\"><em>安全建议：</em>此行为通常由安装在站点上的过时插件或主题中的关键漏洞引起。请立即检查并更新所有插件与主题，或在“访问安全”面板中启用<strong>严格锁定插件修改 (DISALLOW_FILE_MODS)</strong>。</p>"
+
+msgid "<p><strong>Aviso de Seguridad:</strong> Se ha creado un nuevo usuario con rol de Administrador en tu sitio web.</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Nuevo Administrador:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code> (ID: %5$d)</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Correo electrónico:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%2$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Creado por el usuario:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><strong>%3$s</strong></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Dirección IP:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%4$s</td></tr></table><p style=\"color:#64748b;font-size:13px;\">Si tú o tu equipo autorizaron esta creación, puedes ignorar este mensaje. Si no reconoces este usuario, ingresa de inmediato a tu panel de WordPress y elimina la cuenta para proteger tu sitio.</p>"
+msgstr "<p><strong>安全通知：</strong>您的网站上创建了一个拥有管理员角色的新用户。</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">新管理员：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code> (ID: %5$d)</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">电子邮箱：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%2$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">创建人：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><strong>%3$s</strong></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">IP 地址：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%4$s</td></tr></table><p style=\"color:#64748b;font-size:13px;\">如果您或您的团队授权了此操作，可忽略此邮件。若您不认识该用户，请立即登录 WordPress 后台并删除该账户以确保网站安全。</p>"
+
+msgid "<p><strong>¡PELIGRO CRÍTICO: Webshell o Puerta Trasera Detectada!</strong></p><p>El escáner automático de Solutiontech detectó <strong>%1$d amenaza(s) crítica(s) de código malicioso</strong> dentro de la carpeta de extensiones obligatorias <code>/wp-content/mu-plugins/</code>:</p>%2$s<p>Los archivos en <code>mu-plugins</code> se ejecutan automáticamente en cada petición de WordPress. Te recomendamos inspeccionar inmediatamente el servidor y eliminar los archivos sospechosos desde el panel de Diagnóstico o vía SFTP/SSH.</p>"
+msgstr "<p><strong>严重危险：检测到 Webshell 或后门！</strong></p><p>Solutiontech 自动扫描器在必须运行的扩展目录 <code>/wp-content/mu-plugins/</code> 中检测到 <strong>%1$d 个恶意代码关键威胁</strong>：</p>%2$s<p><code>mu-plugins</code> 中的文件会在每次 WordPress 请求中自动执行。建议您立即检查服务器，并通过“诊断”面板或 SFTP/SSH 删除可疑文件。</p>"
+
+msgid "Activar Vigilancia y Cuarentena de Administradores Rebeldes (Rogue Admin Watchdog)"
+msgstr "启用流氓管理员监视与隔离 (Rogue Admin Watchdog)"
+
+msgid "Alerta inmediata por correo ante creación de CUALQUIER Administrador"
+msgstr "创建任何管理员时立即发送邮件警报"
+
+msgid "Alerta por creación o asignación de rol de Administrador"
+msgstr "创建或分配管理员角色警报"
+
+msgid "Amenaza de seguridad detectada"
+msgstr "检测到安全威胁"
+
+msgid "Amenazas detectadas en /wp-content/mu-plugins/:"
+msgstr "在 /wp-content/mu-plugins/ 中检测到的威胁："
+
+msgid "Archivos analizados"
+msgstr "已分析文件"
+
+msgid "Audita el directorio /wp-content/mu-plugins/ en busca de scripts persistentes no autorizados o firmas de puertas traseras."
+msgstr "审计 /wp-content/mu-plugins/ 目录，排查未经授权的持久化脚本或后门特征。"
+
+msgid "Aviso de Seguridad: Nuevo Administrador creado en tu sitio"
+msgstr "安全通知：您的网站上创建了新的管理员"
+
+msgid "Añadida manualmente desde el Centro de Amenazas"
+msgstr "从威胁中心手动添加"
+
+msgid "Backdoor de creación oculta de administradores"
+msgstr "隐蔽创建管理员的后门"
+
+msgid "Bloqueo estricto de instalación y modificación de plugins y temas (DISALLOW_FILE_MODS)"
+msgstr "严格锁定插件和主题的安装与修改 (DISALLOW_FILE_MODS)"
+
+msgid "Bloqueo estricto de modificación/instalación de plugins (DISALLOW_FILE_MODS)"
+msgstr "严格锁定插件修改与安装 (DISALLOW_FILE_MODS)"
+
+msgid "CUENTA EN CUARENTENA DE SEGURIDAD (Rogue Admin Watchdog)"
+msgstr "安全隔离账户 (Rogue Admin Watchdog)"
+
+msgid "Creación o elevación no autorizada de privilegios de Administrador interceptada sin sesión administrativa válida."
+msgstr "在没有有效管理会话的情况下拦截了未经授权的管理员创建或权限提升。"
+
+msgid "Código PHP ofuscado con eval/base64"
+msgstr "使用 eval/base64 混淆的 PHP 代码"
+
+msgid "Defensa Activa"
+msgstr "主动防御"
+
+msgid "Deshabilita por completo la instalación, subida de paquetes ZIP y modificación de plugins y temas desde el panel de WordPress. Previene que un atacante o cuenta administrativa falsa instale extensiones maliciosas. Desactiva temporalmente esta opción cuando necesites realizar instalaciones legítimas."
+msgstr "完全禁用从 WordPress 后台安装、上传 ZIP 压缩包以及修改插件和主题。防止攻击者或虚假管理员账户安装恶意扩展。在需要进行合法安装时请临时关闭此选项。"
+
+msgid "Despacha un correo urgente y notificación por webhook cada vez que un usuario reciba rol de Administrador en el sitio web (incluso si fue creado por un administrador legítimo), indicando usuario, fecha e IP de origen."
+msgstr "每当用户在网站上获得管理员角色时（即使是由合法管理员创建），立即发送紧急邮件和 Webhook 通知，注明用户名、日期和来源 IP。"
+
+msgid "Directorio analizado sin firmas de webshells ni backdoors detectadas."
+msgstr "已分析目录，未检测到 Webshell 或后门特征。"
+
+msgid "Ejecución de comandos del sistema operativo"
+msgstr "执行操作系统命令"
+
+msgid "Ejecución de código arbitrario vía preg_replace /e"
+msgstr "通过 preg_replace /e 执行任意代码"
+
+msgid "El directorio /wp-content/mu-plugins/ está limpio (%d archivo(s) analizado(s))"
+msgstr "/wp-content/mu-plugins/ 目录安全无毒（已分析 %d 个文件）"
+
+msgid "El directorio de plugins Must-Use no existe. No hay código persistente que se ejecute forzosamente antes del arranque estándar de plugins."
+msgstr "Must-Use 插件目录不存在。在标准插件加载之前没有任何强制运行的持久代码。"
+
+msgid "El directorio no existe (no hay plugins must-use instalados en el sitio)."
+msgstr "该目录不存在（站点未安装任何 must-use 插件）。"
+
+msgid "En cuarentena (Rogue Admin)"
+msgstr "已隔离 (Rogue Admin)"
+
+msgid "Escaneo programado: Detectadas %d amenaza(s) de webshell o código malicioso en /wp-content/mu-plugins/."
+msgstr "定时扫描：在 /wp-content/mu-plugins/ 中检测到 %d 个 Webshell 或恶意代码威胁。"
+
+msgid "Esta cuenta fue interceptada y bloqueada porque se intentó registrar o promover a Administrador sin una sesión administrativa válida."
+msgstr "由于尝试在没有有效管理会话的情况下注册或提升为管理员，该账户已被拦截并封禁。"
+
+msgid "Esta cuenta ha sido bloqueada y puesta en cuarentena de seguridad por intento de acceso no autorizado."
+msgstr "由于未经授权的访问尝试，该账户已被封禁并置于安全隔离状态。"
+
+msgid "Estado de /wp-content/mu-plugins/"
+msgstr "/wp-content/mu-plugins/ 状态"
+
+msgid "Firma conocida de Webshell pública"
+msgstr "已知的公开 Webshell 特征"
+
+msgid "IP %1$s añadida a la lista negra. Motivo: %2$s."
+msgstr "IP %1$s 已添加到黑名单。原因：%2$s。"
+
+msgid "IP de origen del exploit:"
+msgstr "漏洞利用来源 IP："
+
+msgid "Impide la instalación, subida de paquetes ZIP y modificación de plugins/temas."
+msgstr "阻止安装、上传 ZIP 压缩包以及修改插件/主题。"
+
+msgid "Inexistente"
+msgstr "不存在"
+
+msgid "Inspeccionar amenazas en MU-Plugins"
+msgstr "检查 MU-Plugins 中的威胁"
+
+msgid "Inspección de Plugins Must-Use (/wp-content/mu-plugins/)"
+msgstr "Must-Use 插件检查 (/wp-content/mu-plugins/)"
+
+msgid "Inspección de Plugins Must-Use (MU-Plugins)"
+msgstr "Must-Use 插件检查 (MU-Plugins)"
+
+msgid "Integridad"
+msgstr "完整性"
+
+msgid "Intento crítico de creación de Administrador no autorizado (Rogue Admin)"
+msgstr "关键的未经授权创建管理员尝试 (Rogue Admin)"
+
+msgid "Intercepta y neutraliza la creación de administradores sin sesión administrativa autorizada."
+msgstr "拦截并消除在未经授权管理会话下的管理员创建行为。"
+
+msgid "Inyección de comandos vía assert() con entradas externas"
+msgstr "通过带有外部输入的 assert() 进行命令注入"
+
+msgid "La mayoría de intrusiones en WordPress se producen mediante fallas de escalada de privilegios en plugins o temas desactualizados a través de peticiones directas REST/AJAX. Rogue Admin Watchdog neutraliza el exploit en el momento exacto en que se intenta conceder el rol de Administrador."
+msgstr "大多数 WordPress 入侵都是通过过期的插件或主题中特权提升漏洞，借助直接的 REST/AJAX 请求实现的。Rogue Admin Watchdog 会在尝试授予管理员角色的瞬间精确瓦解该漏洞利用。"
+
+msgid "Liberar de cuarentena"
+msgstr "解除隔离"
+
+msgid "Liberó de la cuarentena de seguridad al usuario “%s”."
+msgstr "已将用户 “%s” 从安全隔离中解除。"
+
+msgid "Llamada a función variable dinámica no sanitizada"
+msgstr "未清理的动态变量函数调用"
+
+msgid "Los plugins mu-plugins se ejecutan automáticamente antes que cualquier plugin estándar."
+msgstr "must-use 插件会自动在任何标准插件之前运行。"
+
+msgid "Monitorea en tiempo real la asignación de privilegios de Administrador. Intercepta y neutraliza automáticamente cuentas creadas por exploits en plugins vulnerables o inyección no autenticada."
+msgstr "实时监控管理员权限分配。自动拦截并消除通过易受攻击插件中的漏洞利用或未授权注入创建的账户。"
+
+msgid "No hay plugins Must-Use instalados (/wp-content/mu-plugins/)"
+msgstr "未安装 Must-Use 插件 (/wp-content/mu-plugins/)"
+
+msgid "No se encontraron firmas de webshells, ofuscación eval/base64 ni backdoors de inyección en los plugins Must-Use."
+msgstr "在 Must-Use 插件中未发现 Webshell 特征、eval/base64 混淆或注入后门。"
+
+msgid "No tienes permisos suficientes para realizar esta acción."
+msgstr "您没有足够的权限执行此操作。"
+
+msgid "Notifica de inmediato cada vez que un usuario reciba privilegios de Administrador en el sitio."
+msgstr "每当用户在站点上获得管理员权限时立即通知。"
+
+msgid "Protección contra vulnerabilidades de terceros (CVEs):"
+msgstr "抵御第三方漏洞 (CVE)："
+
+msgid "Se detectaron scripts con patrones de ejecución maliciosa o puertas traseras en la carpeta de plugins Must-Use. Los atacantes suelen utilizar mu-plugins para mantener persistencia oculta incluso si otros plugins se desactivan."
+msgstr "在 Must-Use 插件目录中检测到具有恶意执行特征或后门的脚本。即使其他插件被禁用，攻击者通常也会利用 mu-plugins 维持隐蔽的持久访问。"
+
+msgid ""
+"Se detectó un nuevo inicio de sesión.\n"
+"\n"
+"Usuario: %1$s\n"
+"Dispositivo: %2$s\n"
+"IP: %3$s\n"
+"Fecha: %4$s\n"
+"\n"
+"Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones desde Seguridad de acceso > Sesiones."
+msgstr ""
+"检测到新的登录。\n"
+"\n"
+"用户：%1$s\n"
+"设备：%2$s\n"
+"IP：%3$s\n"
+"日期：%4$s\n"
+"\n"
+"如果您不认同此次访问，请修改密码并在“访问安全 > 会话”中注销其他会话。"
+
+msgid "Si un plugin o tema vulnerable es explotado para registrar o ascender un administrador sin una sesión administrativa legítima activa, el rol se revoca al instante, la cuenta pasa a cuarentena de seguridad y la IP atacante es bloqueada en la lista negra."
+msgstr "若易受攻击的插件或主题被利用在没有有效合法管理会话的情况下注册或提升管理员，该角色将立即被撤销，账户将进入安全隔离状态，攻击 IP 将被列入黑名单封禁。"
+
+msgid "Ver diagnóstico de MU-Plugins"
+msgstr "查看 MU-Plugins 诊断"
+
+msgid "Vigilancia de administradores no autorizados (Rogue Admin)"
+msgstr "未经授权的管理员监视 (Rogue Admin)"
+
+msgid "Vigilancia y Cuarentena de Administradores Rebeldes (Rogue Admin Watchdog)"
+msgstr "流氓管理员监视与隔离 (Rogue Admin Watchdog)"
+
+msgid "¡ALERTA CRÍTICA DE INTRUSIÓN! Se interceptó y neutralizó la creación no autorizada de un Administrador (“%1$s”). Origen: IP %2$s, URI: %3$s. Rol revocado, cuenta en cuarentena e IP bloqueada."
+msgstr "关键入侵警报！已拦截并瓦解未经授权创建的管理员账户（“%1$s”）。来源：IP %2$s，URI：%3$s。角色已撤销，账户已被隔离，IP 已被列入黑名单。"
+
+msgid "¡ALERTA CRÍTICA: Código Malicioso / Webshell Detectado en /wp-content/mu-plugins/!"
+msgstr "关键警报：在 /wp-content/mu-plugins/ 中检测到恶意代码 / Webshell！"
+
+msgid "¡ALERTA CRÍTICA: Intento de Administrador Falso (Rogue Admin) Neutralizado!"
+msgstr "关键警报：已消除虚假管理员 (Rogue Admin) 创建尝试！"
+
+msgid "¡Alerta crítica! Se detectaron scripts con firmas de webshell o malware en mu-plugins."
+msgstr "严重警告！在 mu-plugins 中检测到带有 Webshell 或恶意软件特征的脚本。"
+
+msgid "¡Alerta de Seguridad! Se detectaron %d firma(s) de webshell o backdoor en /wp-content/mu-plugins/"
+msgstr "安全警报！在 /wp-content/mu-plugins/ 中检测到 %d 个 Webshell 或后门特征"
