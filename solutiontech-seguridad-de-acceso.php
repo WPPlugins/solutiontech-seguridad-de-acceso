@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Protects WordPress access with a custom login URL, rate limiting, session controls, redirects, auditing, and optional content protection.
- * Version:           2.5.0
+ * Version:           2.6.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -29,19 +29,21 @@ require_once __DIR__ . '/includes/class-cve-scanner.php';
 require_once __DIR__ . '/includes/class-agency-network.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                = '2.5.0';
-	const OPTION_SLUG            = 'solutiontech_seguridad_acceso_slug';
-	const OPTION_SETTINGS        = 'solutiontech_seguridad_acceso_settings';
-	const OPTION_LOGS            = 'solutiontech_seguridad_acceso_logs';
-	const OPTION_REDIRECTS       = 'solutiontech_seguridad_acceso_redirects';
-	const OPTION_404_LOGS        = 'solutiontech_seguridad_acceso_404_logs';
-	const OPTION_CORE_INTEGRITY  = 'solutiontech_seguridad_acceso_core_integrity';
-	const SETTINGS_GROUP         = 'solutiontech_seguridad_acceso_group';
-	const SETTINGS_PAGE          = 'solutiontech-seguridad-de-acceso';
-	const CRON_DAILY_CLEANUP     = 'solutiontech_seguridad_acceso_daily_cleanup';
-	const CRON_SCHEDULED_REPORT  = 'solutiontech_seguridad_acceso_scheduled_report';
-	const MAX_LOGS               = 500;
-	const MAX_404_LOGS           = 500;
+	const VERSION                          = '2.6.0';
+	const OPTION_SLUG                      = 'solutiontech_seguridad_acceso_slug';
+	const OPTION_SETTINGS                  = 'solutiontech_seguridad_acceso_settings';
+	const OPTION_LOGS                      = 'solutiontech_seguridad_acceso_logs';
+	const OPTION_REDIRECTS                 = 'solutiontech_seguridad_acceso_redirects';
+	const OPTION_404_LOGS                  = 'solutiontech_seguridad_acceso_404_logs';
+	const OPTION_CORE_INTEGRITY            = 'solutiontech_seguridad_acceso_core_integrity';
+	const OPTION_ADMIN_SNAPSHOT            = 'solutiontech_seguridad_acceso_admin_snapshot';
+	const OPTION_CRITICAL_OPTIONS_SNAPSHOT = 'solutiontech_seguridad_acceso_critical_opts';
+	const SETTINGS_GROUP                   = 'solutiontech_seguridad_acceso_group';
+	const SETTINGS_PAGE                    = 'solutiontech-seguridad-de-acceso';
+	const CRON_DAILY_CLEANUP               = 'solutiontech_seguridad_acceso_daily_cleanup';
+	const CRON_SCHEDULED_REPORT            = 'solutiontech_seguridad_acceso_scheduled_report';
+	const MAX_LOGS                         = 500;
+	const MAX_404_LOGS                     = 500;
 
 	private static $instance = null;
 	private $serving_login   = false;
@@ -180,6 +182,16 @@ final class Solutiontech_Seguridad_Acceso {
 		add_filter( 'user_row_actions', array( $this, 'filter_quarantined_user_row_actions' ), 10, 2 );
 		add_action( 'admin_notices', array( $this, 'show_quarantined_user_profile_notice' ) );
 
+		// Centinela de Integridad de Base de Datos (Ghost Admin & Opciones Críticas).
+		add_action( 'admin_init', array( $this, 'run_database_integrity_sentinel' ), 5 );
+		add_action( 'wp_login', array( $this, 'sentinel_verify_on_login' ), 5, 2 );
+		add_action( 'deleted_user', array( $this, 'sentinel_sync_on_user_deleted' ), 10, 1 );
+		add_filter( 'pre_update_option_default_role', array( $this, 'protect_critical_option_default_role' ), 10, 2 );
+		add_filter( 'pre_update_option_users_can_register', array( $this, 'protect_critical_option_users_can_register' ), 10, 2 );
+		add_filter( 'pre_update_option_admin_email', array( $this, 'protect_critical_option_admin_email' ), 10, 2 );
+		add_filter( 'pre_update_option_siteurl', array( $this, 'protect_critical_option_siteurl' ), 10, 2 );
+		add_filter( 'pre_update_option_home', array( $this, 'protect_critical_option_home' ), 10, 2 );
+
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_content_protection_assets' ) );
 		add_action( 'wp', array( $this, 'apply_catalog_mode_template_hooks' ), 20 );
 		add_action( 'template_redirect', array( $this, 'maybe_redirect_catalog_pages' ), 5 );
@@ -210,6 +222,7 @@ final class Solutiontech_Seguridad_Acceso {
 			add_action( 'admin_post_solutiontech_seguridad_acceso_check_core_integrity', array( $this, 'handle_check_core_integrity' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_quick_blacklist', array( $this, 'handle_quick_blacklist_ip' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_unquarantine_user', array( $this, 'handle_unquarantine_user' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_resync_db_sentinel', array( $this, 'handle_resync_db_sentinel' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_export_threats_csv', array( $this, 'handle_export_threats_csv' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_export_client_report', array( $this, 'handle_export_client_report' ) );
 			add_action( 'admin_post_solutiontech_test_scheduled_report', array( $this, 'handle_test_scheduled_report' ) );
@@ -425,6 +438,8 @@ final class Solutiontech_Seguridad_Acceso {
 			'email_alert_admin_created' => 1,
 			'disallow_file_mods'        => 0,
 			'scan_mu_plugins'           => 1,
+			'ghost_admin_sentinel'      => 1,
+			'protect_critical_options'  => 1,
 		);
 	}
 
@@ -2611,7 +2626,7 @@ final class Solutiontech_Seguridad_Acceso {
 
 		$now_24h        = time() - DAY_IN_SECONDS;
 		$threats_24h    = 0;
-		$threat_events  = array( 'rate_limit_lockout', 'waf_blocked_request', 'honeypot_blocked', 'geoip_blocked', 'ip_blacklist_blocked', 'recaptcha_blocked', 'rogue_admin_blocked', 'malware_detected' );
+		$threat_events  = array( 'rate_limit_lockout', 'waf_blocked_request', 'honeypot_blocked', 'geoip_blocked', 'ip_blacklist_blocked', 'recaptcha_blocked', 'rogue_admin_blocked', 'critical_option_tamper', 'malware_detected' );
 
 		foreach ( $logs as $entry ) {
 			if ( ! is_array( $entry ) ) {
@@ -3208,6 +3223,7 @@ final class Solutiontech_Seguridad_Acceso {
 			'2fa_login_failed',
 			'malware_detected',
 			'rogue_admin_blocked',
+			'critical_option_tamper',
 		);
 		$is_threat = false;
 		foreach ( $threat_events as $prefix ) {
@@ -3467,7 +3483,9 @@ final class Solutiontech_Seguridad_Acceso {
 				);
 			}
 		} else {
-			// Creación legítima por un administrador autenticado.
+			// Creación legítima por un administrador autenticado: registrar en la firma criptográfica del Centinela.
+			$this->authorize_admin_id_in_snapshot( $user_id );
+
 			if ( ! empty( $settings['email_alert_admin_created'] ) ) {
 				$creator_user = wp_get_current_user();
 				$creator_name = ( $creator_user instanceof WP_User && ! empty( $creator_user->user_login ) ) ? $creator_user->user_login : ( $is_cli ? 'WP-CLI' : __( 'Sistema', 'solutiontech-seguridad-de-acceso' ) );
@@ -3550,6 +3568,8 @@ final class Solutiontech_Seguridad_Acceso {
 			delete_user_meta( $user_id, '_st_quarantine_time' );
 			delete_user_meta( $user_id, '_st_quarantine_uri' );
 
+			$this->sync_admin_snapshot();
+
 			$target_user = get_userdata( $user_id );
 			$target_name = ( $target_user instanceof WP_User ) ? $target_user->user_login : '#' . $user_id;
 
@@ -3587,6 +3607,538 @@ final class Solutiontech_Seguridad_Acceso {
 			</div>
 			<?php
 		}
+	}
+
+	// =========================================================================
+	// CENTINELA DE INTEGRIDAD DE BASE DE DATOS (GHOST ADMIN & CRITICAL OPTIONS)
+	// =========================================================================
+
+	private $sentinel_updating_options = false;
+	private $sentinel_checked_this_request = false;
+
+	private function get_sentinel_secret() {
+		if ( function_exists( 'wp_salt' ) ) {
+			$salt = wp_salt( 'auth' );
+			if ( ! empty( $salt ) ) {
+				return 'st_db_sentinel_v260|' . $salt;
+			}
+		}
+		$fallback = defined( 'AUTH_KEY' ) ? AUTH_KEY : ABSPATH;
+		return 'st_db_sentinel_v260|' . $fallback;
+	}
+
+	public function get_current_non_quarantined_admin_ids() {
+		if ( ! function_exists( 'get_users' ) ) {
+			return array();
+		}
+		$users = get_users(
+			array(
+				'role'   => 'administrator',
+				'fields' => 'ID',
+			)
+		);
+		$ids = array();
+		if ( is_array( $users ) ) {
+			foreach ( $users as $uid ) {
+				$uid = absint( $uid );
+				if ( $uid > 0 && ! get_user_meta( $uid, '_st_quarantined_rogue_admin', true ) ) {
+					$ids[] = $uid;
+				}
+			}
+		}
+		sort( $ids, SORT_NUMERIC );
+		return array_values( array_unique( $ids ) );
+	}
+
+	private function compute_admin_snapshot_signature( $ids ) {
+		$ids = array_map( 'absint', is_array( $ids ) ? $ids : array() );
+		sort( $ids, SORT_NUMERIC );
+		$ids     = array_values( array_unique( $ids ) );
+		$payload = 'admins:' . implode( ',', $ids );
+		return hash_hmac( 'sha256', $payload, $this->get_sentinel_secret() );
+	}
+
+	public function sync_admin_snapshot( $custom_ids = null ) {
+		$ids = is_array( $custom_ids ) ? $custom_ids : $this->get_current_non_quarantined_admin_ids();
+		$ids = array_map( 'absint', $ids );
+		sort( $ids, SORT_NUMERIC );
+		$ids = array_values( array_unique( array_filter( $ids ) ) );
+
+		$snapshot = array(
+			'ids'        => $ids,
+			'signature'  => $this->compute_admin_snapshot_signature( $ids ),
+			'updated_at' => time(),
+		);
+		update_option( self::OPTION_ADMIN_SNAPSHOT, $snapshot, false );
+		return $snapshot;
+	}
+
+	private function authorize_admin_id_in_snapshot( $user_id ) {
+		$user_id = absint( $user_id );
+		if ( $user_id <= 0 ) {
+			return;
+		}
+		$snapshot = get_option( self::OPTION_ADMIN_SNAPSHOT, array() );
+		if ( ! is_array( $snapshot ) || empty( $snapshot['ids'] ) || ! is_array( $snapshot['ids'] ) ) {
+			$ids   = $this->get_current_non_quarantined_admin_ids();
+			$ids[] = $user_id;
+			$this->sync_admin_snapshot( $ids );
+			return;
+		}
+		$expected_sig = $this->compute_admin_snapshot_signature( $snapshot['ids'] );
+		if ( empty( $snapshot['signature'] ) || ! hash_equals( $expected_sig, (string) $snapshot['signature'] ) ) {
+			$ids   = $this->get_current_non_quarantined_admin_ids();
+			$ids[] = $user_id;
+			$this->sync_admin_snapshot( $ids );
+			return;
+		}
+		$ids   = array_map( 'absint', $snapshot['ids'] );
+		$ids[] = $user_id;
+		$this->sync_admin_snapshot( $ids );
+	}
+
+	public function sentinel_sync_on_user_deleted( $user_id ) {
+		$user_id  = absint( $user_id );
+		$snapshot = get_option( self::OPTION_ADMIN_SNAPSHOT, array() );
+		if ( is_array( $snapshot ) && ! empty( $snapshot['ids'] ) && is_array( $snapshot['ids'] ) ) {
+			$expected_sig = $this->compute_admin_snapshot_signature( $snapshot['ids'] );
+			if ( ! empty( $snapshot['signature'] ) && hash_equals( $expected_sig, (string) $snapshot['signature'] ) ) {
+				$ids = array_values( array_diff( array_map( 'absint', $snapshot['ids'] ), array( $user_id ) ) );
+				$this->sync_admin_snapshot( $ids );
+			}
+		}
+	}
+
+	public function sentinel_verify_on_login( $user_login = '', $user = null ) {
+		unset( $user_login, $user );
+		$this->run_database_integrity_sentinel( true );
+	}
+
+	public function run_database_integrity_sentinel( $force = false ) {
+		if ( $this->sentinel_checked_this_request && ! $force ) {
+			return;
+		}
+		$this->sentinel_checked_this_request = true;
+
+		$settings = $this->get_settings();
+		if ( ! empty( $settings['ghost_admin_sentinel'] ) ) {
+			$this->verify_ghost_admins();
+		}
+		if ( ! empty( $settings['protect_critical_options'] ) ) {
+			$this->verify_critical_options_integrity();
+		}
+	}
+
+	public function verify_ghost_admins() {
+		$current_admin_ids = $this->get_current_non_quarantined_admin_ids();
+		if ( empty( $current_admin_ids ) ) {
+			return array(
+				'status'      => 'empty',
+				'ghost_ids'   => array(),
+				'authorized'  => array(),
+			);
+		}
+
+		$snapshot = get_option( self::OPTION_ADMIN_SNAPSHOT, false );
+		if ( ! is_array( $snapshot ) || empty( $snapshot['ids'] ) || ! is_array( $snapshot['ids'] ) || empty( $snapshot['signature'] ) ) {
+			// Primera inicialización: sellar los administradores existentes como línea base legítima.
+			$this->sync_admin_snapshot( $current_admin_ids );
+			return array(
+				'status'      => 'initialized',
+				'ghost_ids'   => array(),
+				'authorized'  => $current_admin_ids,
+			);
+		}
+
+		$authorized_ids = array_values( array_unique( array_map( 'absint', $snapshot['ids'] ) ) );
+		sort( $authorized_ids, SORT_NUMERIC );
+		$expected_sig   = $this->compute_admin_snapshot_signature( $authorized_ids );
+
+		if ( ! hash_equals( $expected_sig, (string) $snapshot['signature'] ) ) {
+			// Si los IDs actuales son exactamente iguales a los del snapshot, probablemente solo rotaron las sales de wp-config.php.
+			if ( $current_admin_ids === $authorized_ids ) {
+				$this->sync_admin_snapshot( $current_admin_ids );
+				return array(
+					'status'      => 'resigned_salts',
+					'ghost_ids'   => array(),
+					'authorized'  => $current_admin_ids,
+				);
+			}
+		}
+
+		// Detectar IDs con rol de administrador en la BD que nunca pasaron por el ciclo de creación legítimo.
+		$ghost_ids = array_values( array_diff( $current_admin_ids, $authorized_ids ) );
+
+		// Salvaguarda anti-bloqueo: jamás degradar si solo existe 1 administrador en total o si dejaría el sitio sin administradores.
+		$remaining_admins = array_diff( $current_admin_ids, $ghost_ids );
+		if ( empty( $remaining_admins ) ) {
+			$this->sync_admin_snapshot( $current_admin_ids );
+			return array(
+				'status'      => 'fail_safe_preserved',
+				'ghost_ids'   => array(),
+				'authorized'  => $current_admin_ids,
+			);
+		}
+
+		if ( ! empty( $ghost_ids ) ) {
+			$settings = $this->get_settings();
+			foreach ( $ghost_ids as $ghost_id ) {
+				$ghost_user = get_userdata( $ghost_id );
+				if ( ! ( $ghost_user instanceof WP_User ) ) {
+					continue;
+				}
+
+				if ( method_exists( $ghost_user, 'set_role' ) ) {
+					$ghost_user->set_role( 'subscriber' );
+				}
+				update_user_meta( $ghost_id, '_st_quarantined_rogue_admin', 1 );
+				update_user_meta( $ghost_id, '_st_quarantine_reason', 'ghost_admin_sql_injection' );
+				update_user_meta( $ghost_id, '_st_quarantine_ip', 'DB-Direct / SQLi' );
+				update_user_meta( $ghost_id, '_st_quarantine_time', time() );
+				update_user_meta( $ghost_id, '_st_quarantine_uri', 'database_integrity_sentinel' );
+
+				if ( class_exists( 'WP_Session_Tokens' ) ) {
+					$sessions = WP_Session_Tokens::get_instance( $ghost_id );
+					$sessions->destroy_all();
+				}
+
+				$this->append_audit_event(
+					'rogue_admin_blocked',
+					sprintf(
+						/* translators: 1: username, 2: user ID, 3: user email */
+						__( 'ALERTA CRÍTICA (Ghost Admin Sentinel): Se detectó y neutralizó la cuenta administradora fantasma “%1$s” (ID #%2$d, %3$s) inyectada directamente en la base de datos sin firma criptográfica válida. El usuario fue degradado a Suscriptor y puesto en cuarentena.', 'solutiontech-seguridad-de-acceso' ),
+						$ghost_user->user_login,
+						$ghost_id,
+						$ghost_user->user_email
+					),
+					'user:' . $ghost_id
+				);
+
+				if ( ! empty( $settings['email_alert_rogue_admin'] ) ) {
+					$subject = __( '🚨 ALERTA CRÍTICA: Administrador Fantasma (SQLi) neutralizado en tu sitio', 'solutiontech-seguridad-de-acceso' );
+					$body    = sprintf(
+						/* translators: 1: username, 2: email, 3: user ID */
+						__( '<p style="color:#b91c1c;font-weight:700;">El Centinela de Integridad de Base de Datos de Solutiontech ha detectado y neutralizado un Administrador Fantasma (“Ghost Admin”) inyectado directamente en la base de datos.</p><p>Se encontró una cuenta con privilegios de <strong>Administrador</strong> que no poseía firma criptográfica de creación legítima (típico de ataques de Inyección SQL o puertas traseras a nivel de base de datos):</p><table style="width:100%%;border-collapse:collapse;margin:15px 0;"><tr><td style="padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Usuario interceptado:</td><td style="padding:6px;border:1px solid #e2e8f0;"><code>%1$s</code> (ID: %3$d)</td></tr><tr><td style="padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Correo electrónico:</td><td style="padding:6px;border:1px solid #e2e8f0;">%2$s</td></tr><tr><td style="padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Vector detectado:</td><td style="padding:6px;border:1px solid #e2e8f0;">Modificación directa en tabla <code>wp_usermeta</code> (Sin firma HMAC)</td></tr></table><p><strong>Acción automática ejecutada:</strong></p><ul><li>El usuario fue degradado inmediatamente al rol <code>subscriber</code> (Suscriptor).</li><li>Sus sesiones activas fueron destruidas y la cuenta quedó en <strong>Cuarentena de Seguridad</strong>.</li></ul>', 'solutiontech-seguridad-de-acceso' ),
+						esc_html( $ghost_user->user_login ),
+						esc_html( $ghost_user->user_email ),
+						$ghost_id
+					);
+
+					$this->send_security_alert_email(
+						'rogue_admin_blocked',
+						$subject,
+						$body,
+						'ghost_admin_' . $ghost_id,
+						'CRÍTICA'
+					);
+				}
+			}
+
+			// Sincronizar snapshot manteniendo únicamente los administradores legítimos restantes.
+			$clean_admins = array_values( array_intersect( $authorized_ids, $remaining_admins ) );
+			if ( ! empty( $clean_admins ) ) {
+				$this->sync_admin_snapshot( $clean_admins );
+			}
+		} elseif ( count( $current_admin_ids ) < count( $authorized_ids ) ) {
+			// Algún administrador fue eliminado o degradado legítimamente: actualizar firma.
+			$this->sync_admin_snapshot( $current_admin_ids );
+		}
+
+		return array(
+			'status'      => empty( $ghost_ids ) ? 'ok' : 'quarantined',
+			'ghost_ids'   => $ghost_ids,
+			'authorized'  => $authorized_ids,
+		);
+	}
+
+	public function get_current_critical_options() {
+		return array(
+			'default_role'       => (string) get_option( 'default_role', 'subscriber' ),
+			'users_can_register' => (string) get_option( 'users_can_register', '0' ),
+			'admin_email'        => (string) get_option( 'admin_email', '' ),
+			'siteurl'            => (string) get_option( 'siteurl', '' ),
+			'home'               => (string) get_option( 'home', '' ),
+		);
+	}
+
+	private function compute_critical_options_signature( $opts ) {
+		$keys    = array( 'default_role', 'users_can_register', 'admin_email', 'siteurl', 'home' );
+		$parts   = array();
+		foreach ( $keys as $k ) {
+			$val     = isset( $opts[ $k ] ) ? (string) $opts[ $k ] : '';
+			$parts[] = $k . '=' . $val;
+		}
+		return hash_hmac( 'sha256', implode( '|', $parts ), $this->get_sentinel_secret() );
+	}
+
+	public function sync_critical_options_snapshot( $custom_opts = null ) {
+		$opts = is_array( $custom_opts ) ? $custom_opts : $this->get_current_critical_options();
+		$snapshot = array(
+			'options'    => $opts,
+			'signature'  => $this->compute_critical_options_signature( $opts ),
+			'updated_at' => time(),
+		);
+		update_option( self::OPTION_CRITICAL_OPTIONS_SNAPSHOT, $snapshot, false );
+		return $snapshot;
+	}
+
+	private function is_legitimate_option_update_context() {
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return true;
+		}
+		if ( defined( 'WP_INSTALLING' ) && WP_INSTALLING ) {
+			return true;
+		}
+		if ( function_exists( 'is_user_logged_in' ) && is_user_logged_in() && function_exists( 'current_user_can' ) && current_user_can( 'manage_options' ) ) {
+			$current_id = function_exists( 'get_current_user_id' ) ? absint( get_current_user_id() ) : 0;
+			if ( $current_id > 0 && get_user_meta( $current_id, '_st_quarantined_rogue_admin', true ) ) {
+				return false;
+			}
+			return true;
+		}
+		return false;
+	}
+
+	public function protect_critical_option_default_role( $new_value, $old_value ) {
+		return $this->inspect_critical_option_update( 'default_role', $new_value, $old_value );
+	}
+
+	public function protect_critical_option_users_can_register( $new_value, $old_value ) {
+		return $this->inspect_critical_option_update( 'users_can_register', $new_value, $old_value );
+	}
+
+	public function protect_critical_option_admin_email( $new_value, $old_value ) {
+		return $this->inspect_critical_option_update( 'admin_email', $new_value, $old_value );
+	}
+
+	public function protect_critical_option_siteurl( $new_value, $old_value ) {
+		return $this->inspect_critical_option_update( 'siteurl', $new_value, $old_value );
+	}
+
+	public function protect_critical_option_home( $new_value, $old_value ) {
+		return $this->inspect_critical_option_update( 'home', $new_value, $old_value );
+	}
+
+	private function inspect_critical_option_update( $option_name, $new_value, $old_value ) {
+		if ( $this->sentinel_updating_options ) {
+			return $new_value;
+		}
+		if ( (string) $new_value === (string) $old_value ) {
+			return $new_value;
+		}
+
+		$settings = $this->get_settings();
+		if ( empty( $settings['protect_critical_options'] ) ) {
+			return $new_value;
+		}
+
+		$Privileged_roles = array( 'administrator', 'editor', 'shop_manager' );
+		$is_dangerous_role = ( 'default_role' === $option_name && in_array( strtolower( trim( (string) $new_value ) ), $Privileged_roles, true ) );
+
+		// Bloquear siempre que default_role intente cambiarse a administrator/editor/shop_manager, o cuando cualquier opción crítica se modifique sin un admin autenticado.
+		if ( $is_dangerous_role || ! $this->is_legitimate_option_update_context() ) {
+			$client_ip = $this->client_ip();
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$req_uri   = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
+
+			$this->append_audit_event(
+				'critical_option_tamper',
+				sprintf(
+					/* translators: 1: option name, 2: attempted value, 3: restored value, 4: IP address */
+					__( 'ESCUDO DE OPCIONES CRÍTICAS: Se bloqueó un intento no autorizado de alterar la opción crítica “%1$s” al valor “%2$s” (se mantuvo “%3$s”) desde la IP %4$s.', 'solutiontech-seguridad-de-acceso' ),
+					$option_name,
+					(string) $new_value,
+					(string) $old_value,
+					$client_ip
+				),
+				'option:' . $option_name
+			);
+
+			if ( ! empty( $settings['email_alert_rogue_admin'] ) ) {
+				$subject = sprintf(
+					/* translators: %s: option name */
+					__( '🚨 ALERTA CRÍTICA: Intento de sabotaje de opción crítica (%s) bloqueado', 'solutiontech-seguridad-de-acceso' ),
+					$option_name
+				);
+				$body = sprintf(
+					/* translators: 1: option name, 2: attempted value, 3: kept value, 4: IP address, 5: request URI */
+					__( '<p style="color:#b91c1c;font-weight:700;">El Escudo de Opciones Críticas de Solutiontech ha bloqueado un intento no autorizado de alterar una configuración crítica de WordPress.</p><table style="width:100%%;border-collapse:collapse;margin:15px 0;"><tr><td style="padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Opción protegida:</td><td style="padding:6px;border:1px solid #e2e8f0;"><code>%1$s</code></td></tr><tr><td style="padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Valor malicioso bloqueado:</td><td style="padding:6px;border:1px solid #e2e8f0;"><code>%2$s</code></td></tr><tr><td style="padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Valor legítimo preservado:</td><td style="padding:6px;border:1px solid #e2e8f0;"><code>%3$s</code></td></tr><tr><td style="padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">IP de origen:</td><td style="padding:6px;border:1px solid #e2e8f0;">%4$s</td></tr><tr><td style="padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">URI solicitada:</td><td style="padding:6px;border:1px solid #e2e8f0;"><code>%5$s</code></td></tr></table>', 'solutiontech-seguridad-de-acceso' ),
+					esc_html( $option_name ),
+					esc_html( (string) $new_value ),
+					esc_html( (string) $old_value ),
+					esc_html( $client_ip ),
+					esc_html( $req_uri )
+				);
+
+				$this->send_security_alert_email(
+					'critical_option_tamper',
+					$subject,
+					$body,
+					'opt_tamper_' . $option_name,
+					'CRÍTICA'
+				);
+			}
+
+			return $old_value;
+		}
+
+		// Cambio legítimo realizado por un administrador autenticado: actualizar snapshot firmado.
+		$opts                 = $this->get_current_critical_options();
+		$opts[ $option_name ] = (string) $new_value;
+		$this->sync_critical_options_snapshot( $opts );
+
+		return $new_value;
+	}
+
+	public function verify_critical_options_integrity() {
+		$current_opts = $this->get_current_critical_options();
+		$snapshot     = get_option( self::OPTION_CRITICAL_OPTIONS_SNAPSHOT, false );
+
+		if ( ! is_array( $snapshot ) || empty( $snapshot['options'] ) || ! is_array( $snapshot['options'] ) || empty( $snapshot['signature'] ) ) {
+			// Primera inicialización: verificar que default_role no esté ya comprometido.
+			if ( in_array( strtolower( trim( $current_opts['default_role'] ) ), array( 'administrator', 'editor', 'shop_manager' ), true ) ) {
+				$current_opts['default_role']    = 'subscriber';
+				$this->sentinel_updating_options = true;
+				update_option( 'default_role', 'subscriber' );
+				$this->sentinel_updating_options = false;
+			}
+			$this->sync_critical_options_snapshot( $current_opts );
+			return array(
+				'status'   => 'initialized',
+				'reverted' => array(),
+			);
+		}
+
+		$baseline_opts = $snapshot['options'];
+		$reverted      = array();
+		$settings      = $this->get_settings();
+
+		foreach ( $current_opts as $opt_key => $current_val ) {
+			$baseline_val = isset( $baseline_opts[ $opt_key ] ) ? (string) $baseline_opts[ $opt_key ] : $current_val;
+			if ( 'default_role' === $opt_key && in_array( strtolower( trim( $baseline_val ) ), array( 'administrator', 'editor', 'shop_manager' ), true ) ) {
+				$baseline_val = 'subscriber';
+			}
+
+			if ( (string) $current_val !== (string) $baseline_val ) {
+				// La opción fue alterada directamente en la base de datos (SQLi) sin pasar por el filtro autorizado.
+				$this->sentinel_updating_options = true;
+				update_option( $opt_key, $baseline_val );
+				$this->sentinel_updating_options = false;
+
+				$reverted[ $opt_key ] = array(
+					'tampered' => $current_val,
+					'restored' => $baseline_val,
+				);
+
+				$this->append_audit_event(
+					'critical_option_tamper',
+					sprintf(
+						/* translators: 1: option name, 2: tampered value, 3: restored value */
+						__( 'CENTINELA DE BASE DE DATOS: Se detectó y revirtió una modificación directa en base de datos sobre la opción crítica “%1$s” (valor inyectado: “%2$s” → restaurado a: “%3$s”).', 'solutiontech-seguridad-de-acceso' ),
+						$opt_key,
+						(string) $current_val,
+						(string) $baseline_val
+					),
+					'option:' . $opt_key
+				);
+
+				if ( ! empty( $settings['email_alert_rogue_admin'] ) ) {
+					$subject = sprintf(
+						/* translators: %s: option name */
+						__( '🚨 ALERTA CRÍTICA: Sabotaje SQL en opción crítica (%s) revertido automáticamente', 'solutiontech-seguridad-de-acceso' ),
+						$opt_key
+					);
+					$body = sprintf(
+						/* translators: 1: option name, 2: tampered value, 3: restored value */
+						__( '<p style="color:#b91c1c;font-weight:700;">El Centinela de Integridad de Base de Datos detectó que una opción crítica de WordPress fue modificada directamente en la tabla <code>wp_options</code> sin firma de autorización.</p><table style="width:100%%;border-collapse:collapse;margin:15px 0;"><tr><td style="padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Opción comprometida:</td><td style="padding:6px;border:1px solid #e2e8f0;"><code>%1$s</code></td></tr><tr><td style="padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Valor inyectado (revertido):</td><td style="padding:6px;border:1px solid #e2e8f0;"><code>%2$s</code></td></tr><tr><td style="padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Valor legítimo restaurado:</td><td style="padding:6px;border:1px solid #e2e8f0;"><code>%3$s</code></td></tr></table>', 'solutiontech-seguridad-de-acceso' ),
+						esc_html( $opt_key ),
+						esc_html( (string) $current_val ),
+						esc_html( (string) $baseline_val )
+					);
+
+					$this->send_security_alert_email(
+						'critical_option_tamper',
+						$subject,
+						$body,
+						'sql_opt_tamper_' . $opt_key,
+						'CRÍTICA'
+					);
+				}
+			}
+		}
+
+		if ( ! empty( $reverted ) ) {
+			$this->sync_critical_options_snapshot( $baseline_opts );
+		}
+
+		return array(
+			'status'   => empty( $reverted ) ? 'ok' : 'reverted',
+			'reverted' => $reverted,
+		);
+	}
+
+	public function get_db_sentinel_status() {
+		$admin_snapshot = get_option( self::OPTION_ADMIN_SNAPSHOT, array() );
+		$opts_snapshot  = get_option( self::OPTION_CRITICAL_OPTIONS_SNAPSHOT, array() );
+		$current_admins = $this->get_current_non_quarantined_admin_ids();
+		$current_opts   = $this->get_current_critical_options();
+
+		if ( ! is_array( $admin_snapshot ) || empty( $admin_snapshot['ids'] ) ) {
+			$admin_snapshot = $this->sync_admin_snapshot( $current_admins );
+		}
+		if ( ! is_array( $opts_snapshot ) || empty( $opts_snapshot['options'] ) ) {
+			$opts_snapshot = $this->sync_critical_options_snapshot( $current_opts );
+		}
+
+		$sealed_ids = isset( $admin_snapshot['ids'] ) && is_array( $admin_snapshot['ids'] ) ? array_map( 'absint', $admin_snapshot['ids'] ) : array();
+		sort( $sealed_ids, SORT_NUMERIC );
+		$admin_sig_valid = ! empty( $admin_snapshot['signature'] ) && hash_equals( $this->compute_admin_snapshot_signature( $sealed_ids ), (string) $admin_snapshot['signature'] );
+		$ghost_ids       = array_values( array_diff( $current_admins, $sealed_ids ) );
+
+		$sealed_opts    = isset( $opts_snapshot['options'] ) && is_array( $opts_snapshot['options'] ) ? $opts_snapshot['options'] : $current_opts;
+		$opts_sig_valid = ! empty( $opts_snapshot['signature'] ) && hash_equals( $this->compute_critical_options_signature( $sealed_opts ), (string) $opts_snapshot['signature'] );
+
+		return array(
+			'sealed_admin_ids' => $sealed_ids,
+			'current_admins'   => $current_admins,
+			'ghost_ids'        => $ghost_ids,
+			'admin_sig_valid'  => $admin_sig_valid,
+			'admin_updated_at' => isset( $admin_snapshot['updated_at'] ) ? absint( $admin_snapshot['updated_at'] ) : 0,
+			'sealed_options'   => $sealed_opts,
+			'current_options'  => $current_opts,
+			'opts_sig_valid'   => $opts_sig_valid,
+			'opts_updated_at'  => isset( $opts_snapshot['updated_at'] ) ? absint( $opts_snapshot['updated_at'] ) : 0,
+		);
+	}
+
+	public function handle_resync_db_sentinel() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_resync_db_sentinel' );
+
+		$admin_snap = $this->sync_admin_snapshot();
+		$opts_snap  = $this->sync_critical_options_snapshot();
+
+		$this->append_audit_event(
+			'db_sentinel_resynced',
+			sprintf(
+				/* translators: %d: number of sealed administrators */
+				__( 'Resincronizó manualmente la firma criptográfica del Centinela de Base de Datos (%d administradores sellados y 5 opciones críticas protegidas).', 'solutiontech-seguridad-de-acceso' ),
+				count( $admin_snap['ids'] )
+			),
+			'db_sentinel'
+		);
+
+		unset( $opts_snap );
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'      => 'solutiontech-seguridad-de-acceso',
+					'st_notice' => 'db_sentinel_resynced',
+				),
+				admin_url( 'options-general.php' )
+			) . '#st-card-db-sentinel'
+		);
+		exit;
 	}
 
 	private function get_allowed_new_user_roles( $settings ) {
@@ -4702,7 +5254,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		$value    = is_array( $value ) ? $value : array();
 		$defaults = self::defaults();
 		$clean    = $defaults;
-		$checkboxes = array( 'enable_login_protection', 'limit_attempts', 'progressive_lockout', 'generic_errors', 'instant_lockout_forbidden_usernames', 'recaptcha_v3_enable', 'recaptcha_v3_lostpassword', 'turnstile_enable', 'turnstile_lostpassword', 'two_factor_enabled', 'enforce_strong_passwords', 'block_pwned_passwords', 'waf_enabled', 'waf_block_sqli', 'waf_block_xss', 'waf_block_lfi', 'waf_block_scanners', 'waf_auto_blacklist', 'force_autoupdate_plugins', 'force_autoupdate_themes', 'force_autoupdate_core', 'geoip_enabled', 'security_headers_enabled', 'header_x_content_type_options', 'header_hsts', 'block_enumeration', 'protect_rest_users', 'disable_xmlrpc', 'hide_wp_version', 'remove_discovery_tags', 'disable_file_edit', 'disallow_file_mods', 'watchdog_rogue_admin', 'email_alert_admin_created', 'scan_mu_plugins', 'honeypot_protection', 'disable_pingbacks', 'honeypot_time_gate', 'activity_log', 'block_comments_posts', 'block_comments_pages', 'block_new_users', 'allow_admin_user_creation', 'allow_woocommerce_registration', 'email_alerts', 'webhook_alerts', 'email_alert_brute_force', 'email_alert_waf', 'email_alert_core_compromise', 'email_alert_suspicious_files', 'scheduled_reports_enabled', 'protect_images', 'protect_text', 'block_context_menu', 'block_image_drag', 'block_copy_shortcuts', 'exclude_admins', 'catalog_disable_store', 'catalog_mode_admins', 'catalog_hide_variations', 'delete_data_on_uninstall', 'session_single_login', 'session_new_device_alert', 'monitor_404', 'monitor_404_ignore_bots' );
+		$checkboxes = array( 'enable_login_protection', 'limit_attempts', 'progressive_lockout', 'generic_errors', 'instant_lockout_forbidden_usernames', 'recaptcha_v3_enable', 'recaptcha_v3_lostpassword', 'turnstile_enable', 'turnstile_lostpassword', 'two_factor_enabled', 'enforce_strong_passwords', 'block_pwned_passwords', 'waf_enabled', 'waf_block_sqli', 'waf_block_xss', 'waf_block_lfi', 'waf_block_scanners', 'waf_auto_blacklist', 'force_autoupdate_plugins', 'force_autoupdate_themes', 'force_autoupdate_core', 'geoip_enabled', 'security_headers_enabled', 'header_x_content_type_options', 'header_hsts', 'block_enumeration', 'protect_rest_users', 'disable_xmlrpc', 'hide_wp_version', 'remove_discovery_tags', 'disable_file_edit', 'disallow_file_mods', 'watchdog_rogue_admin', 'email_alert_admin_created', 'scan_mu_plugins', 'ghost_admin_sentinel', 'protect_critical_options', 'honeypot_protection', 'disable_pingbacks', 'honeypot_time_gate', 'activity_log', 'block_comments_posts', 'block_comments_pages', 'block_new_users', 'allow_admin_user_creation', 'allow_woocommerce_registration', 'email_alerts', 'webhook_alerts', 'email_alert_brute_force', 'email_alert_waf', 'email_alert_core_compromise', 'email_alert_suspicious_files', 'scheduled_reports_enabled', 'protect_images', 'protect_text', 'block_context_menu', 'block_image_drag', 'block_copy_shortcuts', 'exclude_admins', 'catalog_disable_store', 'catalog_mode_admins', 'catalog_hide_variations', 'delete_data_on_uninstall', 'session_single_login', 'session_new_device_alert', 'monitor_404', 'monitor_404_ignore_bots' );
 		foreach ( $checkboxes as $key ) {
 			$clean[ $key ] = empty( $value[ $key ] ) ? 0 : 1;
 		}
@@ -5124,6 +5676,20 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				'label'   => __( 'Vigilancia de administradores no autorizados (Rogue Admin)', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['watchdog_rogue_admin'] ),
 				'note'    => __( 'Intercepta y neutraliza la creación de administradores sin sesión administrativa autorizada.', 'solutiontech-seguridad-de-acceso' ),
+				'section' => 'users',
+				'target'  => '#st-card-admin-watchdog',
+			),
+			array(
+				'label'   => __( 'Centinela de Administradores Fantasma (Inyección SQL)', 'solutiontech-seguridad-de-acceso' ),
+				'enabled' => ! empty( $settings['ghost_admin_sentinel'] ),
+				'note'    => __( 'Verifica mediante firma criptográfica HMAC que ningún administrador haya sido inyectado directamente en la base de datos.', 'solutiontech-seguridad-de-acceso' ),
+				'section' => 'users',
+				'target'  => '#st-card-admin-watchdog',
+			),
+			array(
+				'label'   => __( 'Escudo de Opciones Críticas de WordPress (default_role / siteurl)', 'solutiontech-seguridad-de-acceso' ),
+				'enabled' => ! empty( $settings['protect_critical_options'] ),
+				'note'    => __( 'Bloquea y revierte modificaciones no autorizadas en default_role, users_can_register, admin_email y siteurl.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'users',
 				'target'  => '#st-card-admin-watchdog',
 			),
@@ -5696,6 +6262,11 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				$stats['brute_force']++;
 				$category  = __( 'Sonda wp-login.php', 'solutiontech-seguridad-de-acceso' );
 				$severity  = 'medium';
+				$is_threat = true;
+			} elseif ( 'rogue_admin_blocked' === $event || 'critical_option_tamper' === $event || 'malware_detected' === $event ) {
+				$stats['waf']++;
+				$category  = __( 'Intrusión Crítica / Sabotaje BD', 'solutiontech-seguridad-de-acceso' );
+				$severity  = 'high';
 				$is_threat = true;
 			}
 
@@ -6773,6 +7344,9 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				);
 			}
 		}
+
+		// 3. Ejecutar el Centinela de Integridad de Base de Datos (Ghost Admin & Opciones Críticas)
+		$this->run_database_integrity_sentinel( true );
 	}
 
 	public function dispatch_scheduled_executive_report( $is_test = false ) {
@@ -7473,6 +8047,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( '¡Informe ejecutivo de prueba enviado!', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'El reporte de ciberseguridad con diseño ejecutivo en HTML fue despachado exitosamente a las direcciones de correo configuradas.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
 			<?php elseif ( 'scheduled_report_test_error' === $st_notice ) : ?>
 				<div class="notice notice-error is-dismissible inline"><p><strong><?php esc_html_e( 'Error al enviar informe ejecutivo.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php echo esc_html( ! empty( $st_msg ) ? $st_msg : __( 'No fue posible despachar el correo del informe ejecutivo.', 'solutiontech-seguridad-de-acceso' ) ); ?></p></div>
+			<?php elseif ( 'db_sentinel_resynced' === $st_notice ) : ?>
+				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( '¡Firma Criptográfica de Base de Datos resincronizada!', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'La lista oficial de administradores legítimos y las 5 opciones críticas de WordPress han sido selladas con una nueva firma HMAC-SHA256.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
 			<?php endif; ?>
 
 			<div class="st-panel-stack" data-st-panel="overview">
@@ -8116,10 +8692,12 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 							<span class="st-badge st-ok"><?php esc_html_e( 'Defensa Activa', 'solutiontech-seguridad-de-acceso' ); ?></span>
 						</div>
 						<?php $this->toggle( 'watchdog_rogue_admin', __( 'Activar Vigilancia y Cuarentena de Administradores Rebeldes (Rogue Admin Watchdog)', 'solutiontech-seguridad-de-acceso' ), __( 'Si un plugin o tema vulnerable es explotado para registrar o ascender un administrador sin una sesión administrativa legítima activa, el rol se revoca al instante, la cuenta pasa a cuarentena de seguridad y la IP atacante es bloqueada en la lista negra.', 'solutiontech-seguridad-de-acceso' ), $settings['watchdog_rogue_admin'] ); ?>
+						<?php $this->toggle( 'ghost_admin_sentinel', __( 'Centinela de Administradores Fantasma por Inyección SQL (Ghost Admin Sentinel)', 'solutiontech-seguridad-de-acceso' ), __( 'Mantiene una lista sellada con firma criptográfica HMAC-SHA256 de los IDs de administradores legítimos. Si un atacante inyecta un administrador directamente en la tabla wp_usermeta mediante SQL Injection (saltándose los hooks de WordPress), el Centinela lo detecta, lo degrada a Suscriptor y lo pone en cuarentena automáticamente.', 'solutiontech-seguridad-de-acceso' ), $settings['ghost_admin_sentinel'] ); ?>
+						<?php $this->toggle( 'protect_critical_options', __( 'Escudo de Opciones Críticas de WordPress (default_role / users_can_register / siteurl)', 'solutiontech-seguridad-de-acceso' ), __( 'Impide que exploits o inyecciones SQL cambien el rol por defecto de nuevos usuarios a Administrador (default_role), habiliten el registro público sin permiso (users_can_register) o secuestren las URLs y el correo maestro del sitio (siteurl, home, admin_email). Revierte cualquier sabotaje al instante.', 'solutiontech-seguridad-de-acceso' ), $settings['protect_critical_options'] ); ?>
 						<?php $this->toggle( 'email_alert_admin_created', __( 'Alerta inmediata por correo ante creación de CUALQUIER Administrador', 'solutiontech-seguridad-de-acceso' ), __( 'Despacha un correo urgente y notificación por webhook cada vez que un usuario reciba rol de Administrador en el sitio web (incluso si fue creado por un administrador legítimo), indicando usuario, fecha e IP de origen.', 'solutiontech-seguridad-de-acceso' ), $settings['email_alert_admin_created'] ); ?>
 						<div class="st-notice-soft">
-							<strong><?php esc_html_e( 'Protección contra vulnerabilidades de terceros (CVEs):', 'solutiontech-seguridad-de-acceso' ); ?></strong>
-							<?php esc_html_e( 'La mayoría de intrusiones en WordPress se producen mediante fallas de escalada de privilegios en plugins o temas desactualizados a través de peticiones directas REST/AJAX. Rogue Admin Watchdog neutraliza el exploit en el momento exacto en que se intenta conceder el rol de Administrador.', 'solutiontech-seguridad-de-acceso' ); ?>
+							<strong><?php esc_html_e( 'Protección multicapa (Hooks de PHP + Integridad Criptográfica SQL):', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+							<?php esc_html_e( 'Mientras el Rogue Admin Watchdog intercepta exploits en tiempo real a nivel de PHP/REST, el Centinela de Base de Datos verifica en cada inicio de sesión, carga administrativa y tarea programada que la base de datos no haya sido alterada por inyección SQL directa.', 'solutiontech-seguridad-de-acceso' ); ?>
 						</div>
 					</section>
 
@@ -8449,6 +9027,74 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						</ul>
 					</div>
 				<?php endif; ?>
+			</section>
+
+			<?php $db_sentinel = $this->get_db_sentinel_status(); ?>
+			<section id="st-card-db-sentinel" class="st-card st-logs-card" data-st-panel="diagnostics">
+				<div class="st-card-head">
+					<div>
+						<h2><?php esc_html_e( 'Centinela de Integridad de Base de Datos (Ghost Admin & Opciones Críticas)', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+						<p><?php esc_html_e( 'Auditoría criptográfica HMAC-SHA256 contra inyección directa de administradores en wp_usermeta y sabotaje de opciones críticas en wp_options.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					</div>
+					<span class="st-badge <?php echo ( empty( $db_sentinel['ghost_ids'] ) && $db_sentinel['admin_sig_valid'] && $db_sentinel['opts_sig_valid'] ) ? 'st-ok' : ''; ?>">
+						<?php echo ( empty( $db_sentinel['ghost_ids'] ) && $db_sentinel['admin_sig_valid'] && $db_sentinel['opts_sig_valid'] ) ? esc_html__( 'Firma Criptográfica Íntegra', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Atención Requerida', 'solutiontech-seguridad-de-acceso' ); ?>
+					</span>
+				</div>
+				<div class="st-diagnostics-grid">
+					<div class="st-diagnostic-item">
+						<span class="dashicons dashicons-admin-users" aria-hidden="true"></span>
+						<div class="st-diagnostic-copy">
+							<strong><?php esc_html_e( 'Administradores Sellados Criptográficamente (HMAC-SHA256)', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+							<p>
+								<?php
+								echo esc_html(
+									sprintf(
+										/* translators: %s: comma-separated list of administrator user IDs */
+										__( 'IDs autorizados en línea base: %s', 'solutiontech-seguridad-de-acceso' ),
+										! empty( $db_sentinel['sealed_admin_ids'] ) ? '#' . implode( ', #', $db_sentinel['sealed_admin_ids'] ) : '—'
+									)
+								);
+								?>
+							</p>
+						</div>
+						<span class="st-diagnostic-value st-badge st-ok">
+							<?php
+							echo esc_html(
+								sprintf(
+									/* translators: %d: count of sealed administrator accounts */
+									__( '%d sellado(s)', 'solutiontech-seguridad-de-acceso' ),
+									count( $db_sentinel['sealed_admin_ids'] )
+								)
+							);
+							?>
+						</span>
+					</div>
+					<div class="st-diagnostic-item">
+						<span class="dashicons dashicons-lock" aria-hidden="true"></span>
+						<div class="st-diagnostic-copy">
+							<strong><?php esc_html_e( 'Opciones Críticas Protegidas (wp_options)', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+							<p>
+								<code>default_role=<?php echo esc_html( $db_sentinel['current_options']['default_role'] ); ?></code> ·
+								<code>users_can_register=<?php echo esc_html( $db_sentinel['current_options']['users_can_register'] ); ?></code> ·
+								<code>admin_email=<?php echo esc_html( $db_sentinel['current_options']['admin_email'] ); ?></code>
+							</p>
+						</div>
+						<span class="st-diagnostic-value st-badge <?php echo $db_sentinel['opts_sig_valid'] ? 'st-ok' : ''; ?>">
+							<?php echo $db_sentinel['opts_sig_valid'] ? esc_html__( 'Blindadas', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Desincronizadas', 'solutiontech-seguridad-de-acceso' ); ?>
+						</span>
+					</div>
+				</div>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+					<input type="hidden" name="action" value="solutiontech_seguridad_acceso_resync_db_sentinel">
+					<?php wp_nonce_field( 'solutiontech_seguridad_acceso_resync_db_sentinel' ); ?>
+					<span style="font-size: 12.5px; color: #64748b;">
+						<?php esc_html_e( 'Si realizaste una migración manual por phpMyAdmin o importaste usuarios legítimos por base de datos, puedes resellar la firma criptográfica actual aquí:', 'solutiontech-seguridad-de-acceso' ); ?>
+					</span>
+					<button type="submit" class="button button-secondary">
+						<span class="dashicons dashicons-update" style="vertical-align: middle; margin-top: -2px;"></span>
+						<?php esc_html_e( 'Resincronizar Firma Criptográfica Base', 'solutiontech-seguridad-de-acceso' ); ?>
+					</button>
+				</form>
 			</section>
 
 			<section id="st-card-environment" class="st-card st-logs-card" data-st-panel="diagnostics">
@@ -9394,6 +10040,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'email_alert_admin_created'     => 1,
 					'disallow_file_mods'            => 0,
 					'scan_mu_plugins'               => 1,
+					'ghost_admin_sentinel'          => 1,
+					'protect_critical_options'      => 1,
 				),
 			),
 			'recommended' => array(
@@ -9444,6 +10092,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'email_alert_admin_created'     => 1,
 					'disallow_file_mods'            => 0,
 					'scan_mu_plugins'               => 1,
+					'ghost_admin_sentinel'          => 1,
+					'protect_critical_options'      => 1,
 				),
 			),
 			'ecommerce'   => array(
@@ -9503,6 +10153,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'email_alert_admin_created'      => 1,
 					'disallow_file_mods'             => 0,
 					'scan_mu_plugins'                => 1,
+					'ghost_admin_sentinel'           => 1,
+					'protect_critical_options'       => 1,
 				),
 			),
 			'lockdown'    => array(
@@ -9566,6 +10218,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'email_alert_admin_created'     => 1,
 					'disallow_file_mods'            => 1,
 					'scan_mu_plugins'               => 1,
+					'ghost_admin_sentinel'          => 1,
+					'protect_critical_options'      => 1,
 				),
 			),
 		);
@@ -9695,6 +10349,10 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		$tests['direct']['solutiontech_cve_vulnerabilities'] = array(
 			'label' => __( 'Escáner de Vulnerabilidades Conocidas (CVE)', 'solutiontech-seguridad-de-acceso' ),
 			'test'  => array( $this, 'site_health_test_cve_vulnerabilities' ),
+		);
+		$tests['direct']['solutiontech_db_sentinel'] = array(
+			'label' => __( 'Centinela de Integridad de Base de Datos (Ghost Admin & Opciones Críticas)', 'solutiontech-seguridad-de-acceso' ),
+			'test'  => array( $this, 'site_health_test_db_sentinel' ),
 		);
 		return $tests;
 	}
@@ -9981,6 +10639,55 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				__( 'Inspeccionar amenazas en MU-Plugins', 'solutiontech-seguridad-de-acceso' )
 			),
 			'test'        => 'solutiontech_mu_plugins',
+		);
+	}
+
+	public function site_health_test_db_sentinel() {
+		$settings    = $this->get_settings();
+		$db_sentinel = $this->get_db_sentinel_status();
+
+		if ( ! empty( $settings['ghost_admin_sentinel'] ) && ! empty( $settings['protect_critical_options'] ) && empty( $db_sentinel['ghost_ids'] ) && $db_sentinel['admin_sig_valid'] && $db_sentinel['opts_sig_valid'] ) {
+			return array(
+				'label'       => sprintf(
+					/* translators: %d: count of sealed administrator accounts */
+					__( 'El Centinela de Integridad de Base de Datos está activo (%d administrador(es) sellado(s) con firma HMAC)', 'solutiontech-seguridad-de-acceso' ),
+					count( $db_sentinel['sealed_admin_ids'] )
+				),
+				'status'      => 'good',
+				'badge'       => array(
+					'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+					'color' => 'blue',
+				),
+				'description' => sprintf(
+					'<p>%s</p>',
+					__( 'La lista de administradores legítimos y las 5 opciones críticas de WordPress (default_role, users_can_register, admin_email, siteurl, home) están protegidas con firma criptográfica HMAC-SHA256 contra inyección SQL directa.', 'solutiontech-seguridad-de-acceso' )
+				),
+				'actions'     => sprintf(
+					'<p><a href="%s">%s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#st-card-db-sentinel' ) ),
+					__( 'Ver auditoría del Centinela de Base de Datos', 'solutiontech-seguridad-de-acceso' )
+				),
+				'test'        => 'solutiontech_db_sentinel',
+			);
+		}
+
+		return array(
+			'label'       => __( 'El Centinela de Integridad de Base de Datos requiere activación o resincronización', 'solutiontech-seguridad-de-acceso' ),
+			'status'      => 'recommended',
+			'badge'       => array(
+				'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+				'color' => 'orange',
+			),
+			'description' => sprintf(
+				'<p>%s</p>',
+				__( 'Activar el Centinela de Administradores Fantasma y el Escudo de Opciones Críticas protege tu sitio contra ataques de inyección SQL directa sobre wp_usermeta y wp_options.', 'solutiontech-seguridad-de-acceso' )
+			),
+			'actions'     => sprintf(
+				'<p><a href="%s">%s</a></p>',
+				esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#st-card-admin-watchdog' ) ),
+				__( 'Configurar Centinela de Base de Datos', 'solutiontech-seguridad-de-acceso' )
+			),
+			'test'        => 'solutiontech_db_sentinel',
 		);
 	}
 

@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,8 @@ Seguridad de acceso por Solutiontech protects WordPress access and reduces unnec
 
 Main features:
 
+* Centinela de Integridad de Base de Datos (Ghost Admin Sentinel): Mantiene una firma criptográfica HMAC-SHA256 de los IDs de administradores legítimos para detectar, degradar a Suscriptor y poner en cuarentena cuentas administradoras fantasma inyectadas directamente en `wp_usermeta` por ataques de inyección SQL.
+* Escudo de Opciones Críticas de WordPress (`default_role`, `users_can_register`, `admin_email`, `siteurl`, `home`): Bloquea y revierte automáticamente cualquier intento de sabotaje o alteración por SQL Injection sobre las opciones maestras de registro, rol por defecto y URLs del sitio.
 * Vigilancia y Cuarentena de Administradores Rebeldes (Rogue Admin Watchdog): Neutraliza automáticamente cuentas de administrador creadas mediante exploits o inyecciones en plugins de terceros, bloqueando la IP y revocando privilegios de inmediato.
 * Bloqueo Estricto de Instalación y Modificación de Plugins y Temas (DISALLOW_FILE_MODS): Bloquea la subida de extensiones y edición de código desde wp-admin para prevenir la instalación de extensiones maliciosas.
 * Inspección de Plugins Must-Use (MU-Plugins Shield): Escaneo de webshells, ofuscación eval/base64 y puertas traseras en /wp-content/mu-plugins/ con alertas automáticas.
@@ -224,6 +226,12 @@ The plugin does not send telemetry to Solutiontech. Optional security modules st
 4. Interactive Live Forensic Audit Log with instant search, category filtering, and CSV export.
 
 == Changelog ==
+
+= 2.6.0 =
+* Centinela de Administradores Fantasma por Inyección SQL (Ghost Admin Sentinel): Mantiene una línea base sellada con firma criptográfica HMAC-SHA256 de los IDs de administradores legítimos. Detecta cuentas con privilegios de Administrador inyectadas directamente en la base de datos (`wp_usermeta`) mediante SQL Injection que se hayan saltado los hooks de PHP, degradándolas automáticamente a Suscriptor, destruyendo sus sesiones y aislándolas en cuarentena de seguridad.
+* Escudo de Opciones Críticas de WordPress (`default_role`, `users_can_register`, `admin_email`, `siteurl`, `home`): Intercepta en tiempo real mediante filtros `pre_update_option_*` y verifica mediante firma criptográfica en base de datos cualquier intento no autorizado de cambiar el rol por defecto a Administrador, abrir el registro público o secuestrar las URLs y correo maestro del sitio, revirtiendo el sabotaje al instante.
+* Tarjeta de Diagnóstico y Resincronización Criptográfica en 1 Clic: Nuevo panel en la pestaña Diagnóstico que muestra los IDs de administradores sellados, el estado de las opciones críticas protegidas y un botón de resincronización manual para migraciones legítimas.
+* Nueva Verificación Oficial en Salud del Sitio: Incorporación de la prueba "Centinela de Integridad de Base de Datos (Ghost Admin & Opciones Críticas)" en Herramientas > Salud del Sitio de WordPress.
 
 = 2.5.0 =
 * Vigilancia y Cuarentena de Administradores Rebeldes (Rogue Admin Watchdog): Intercepta en tiempo real cualquier creación o elevación de cuentas a rol de Administrador que se ejecute sin una sesión administrativa legítima activa (por ejemplo, a través de vulnerabilidades en plugins de terceros o inyecciones REST/AJAX no autenticadas). Revoca automáticamente los privilegios de administrador, degrada la cuenta a suscriptor en cuarentena, bloquea el inicio de sesión del atacante, añade la IP hostil a la lista negra permanente y despacha alertas urgentes por correo y webhooks.

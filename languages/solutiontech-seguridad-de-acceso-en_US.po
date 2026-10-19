@@ -4559,3 +4559,123 @@ msgstr "Critical alert! Scripts with webshell or malware signatures were detecte
 
 msgid "¡Alerta de Seguridad! Se detectaron %d firma(s) de webshell o backdoor en /wp-content/mu-plugins/"
 msgstr "Security Alert! %d webshell or backdoor signature(s) detected in /wp-content/mu-plugins/"
+
+msgid "%d sellado(s)"
+msgstr "%d sealed"
+
+msgid "<p style=\"color:#b91c1c;font-weight:700;\">El Centinela de Integridad de Base de Datos de Solutiontech ha detectado y neutralizado un Administrador Fantasma (“Ghost Admin”) inyectado directamente en la base de datos.</p><p>Se encontró una cuenta con privilegios de <strong>Administrador</strong> que no poseía firma criptográfica de creación legítima (típico de ataques de Inyección SQL o puertas traseras a nivel de base de datos):</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Usuario interceptado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code> (ID: %3$d)</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Correo electrónico:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%2$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Vector detectado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">Modificación directa en tabla <code>wp_usermeta</code> (Sin firma HMAC)</td></tr></table><p><strong>Acción automática ejecutada:</strong></p><ul><li>El usuario fue degradado inmediatamente al rol <code>subscriber</code> (Suscriptor).</li><li>Sus sesiones activas fueron destruidas y la cuenta quedó en <strong>Cuarentena de Seguridad</strong>.</li></ul>"
+msgstr "<p style=\"color:#b91c1c;font-weight:700;\">Solutiontech Database Integrity Sentinel has detected and neutralized a Ghost Administrator injected directly into the database.</p><p>An account with <strong>Administrator</strong> privileges was found without a legitimate cryptographic creation signature (typical of SQL Injection attacks or database-level backdoors):</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Intercepted user:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code> (ID: %3$d)</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Email address:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%2$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Detected vector:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">Direct modification in <code>wp_usermeta</code> table (Missing HMAC signature)</td></tr></table><p><strong>Automated response executed:</strong></p><ul><li>The user was immediately demoted to the <code>subscriber</code> role.</li><li>Active sessions were destroyed and the account was placed in <strong>Security Quarantine</strong>.</li></ul>"
+
+msgid "<p style=\"color:#b91c1c;font-weight:700;\">El Centinela de Integridad de Base de Datos detectó que una opción crítica de WordPress fue modificada directamente en la tabla <code>wp_options</code> sin firma de autorización.</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Opción comprometida:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Valor inyectado (revertido):</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%2$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Valor legítimo restaurado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%3$s</code></td></tr></table>"
+msgstr "<p style=\"color:#b91c1c;font-weight:700;\">The Database Integrity Sentinel detected that a critical WordPress option was modified directly in the <code>wp_options</code> table without an authorization signature.</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Compromised option:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Injected value (reverted):</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%2$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Restored legitimate value:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%3$s</code></td></tr></table>"
+
+msgid "<p style=\"color:#b91c1c;font-weight:700;\">El Escudo de Opciones Críticas de Solutiontech ha bloqueado un intento no autorizado de alterar una configuración crítica de WordPress.</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Opción protegida:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Valor malicioso bloqueado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%2$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Valor legítimo preservado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%3$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">IP de origen:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%4$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">URI solicitada:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%5$s</code></td></tr></table>"
+msgstr "<p style=\"color:#b91c1c;font-weight:700;\">Solutiontech Critical Options Shield blocked an unauthorized attempt to alter a critical WordPress setting.</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Protected option:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Blocked malicious value:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%2$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Preserved legitimate value:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%3$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Source IP:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%4$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Requested URI:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%5$s</code></td></tr></table>"
+
+msgid "ALERTA CRÍTICA (Ghost Admin Sentinel): Se detectó y neutralizó la cuenta administradora fantasma “%1$s” (ID #%2$d, %3$s) inyectada directamente en la base de datos sin firma criptográfica válida. El usuario fue degradado a Suscriptor y puesto en cuarentena."
+msgstr "CRITICAL ALERT (Ghost Admin Sentinel): Detected and neutralized ghost administrator account “%1$s” (ID #%2$d, %3$s) injected directly into the database without a valid cryptographic signature. User demoted to Subscriber and quarantined."
+
+msgid "Activar el Centinela de Administradores Fantasma y el Escudo de Opciones Críticas protege tu sitio contra ataques de inyección SQL directa sobre wp_usermeta y wp_options."
+msgstr "Enabling the Ghost Admin Sentinel and Critical Options Shield protects your site against direct SQL injection attacks targeting wp_usermeta and wp_options."
+
+msgid "Administradores Sellados Criptográficamente (HMAC-SHA256)"
+msgstr "Cryptographically Sealed Administrators (HMAC-SHA256)"
+
+msgid "Auditoría criptográfica HMAC-SHA256 contra inyección directa de administradores en wp_usermeta y sabotaje de opciones críticas en wp_options."
+msgstr "HMAC-SHA256 cryptographic audit against direct administrator injection in wp_usermeta and critical option tampering in wp_options."
+
+msgid "Blindadas"
+msgstr "Shielded"
+
+msgid "Bloquea y revierte modificaciones no autorizadas en default_role, users_can_register, admin_email y siteurl."
+msgstr "Blocks and reverts unauthorized modifications to default_role, users_can_register, admin_email, and siteurl."
+
+msgid "CENTINELA DE BASE DE DATOS: Se detectó y revirtió una modificación directa en base de datos sobre la opción crítica “%1$s” (valor inyectado: “%2$s” → restaurado a: “%3$s”)."
+msgstr "DATABASE SENTINEL: Detected and reverted a direct database modification on critical option “%1$s” (injected value: “%2$s” → restored to: “%3$s”)."
+
+msgid "Centinela de Administradores Fantasma (Inyección SQL)"
+msgstr "Ghost Administrator Sentinel (SQL Injection)"
+
+msgid "Centinela de Administradores Fantasma por Inyección SQL (Ghost Admin Sentinel)"
+msgstr "SQL Injection Ghost Administrator Sentinel (Ghost Admin Sentinel)"
+
+msgid "Centinela de Integridad de Base de Datos (Ghost Admin & Opciones Críticas)"
+msgstr "Database Integrity Sentinel (Ghost Admin & Critical Options)"
+
+msgid "Configurar Centinela de Base de Datos"
+msgstr "Configure Database Sentinel"
+
+msgid "Desincronizadas"
+msgstr "Out of sync"
+
+msgid "ESCUDO DE OPCIONES CRÍTICAS: Se bloqueó un intento no autorizado de alterar la opción crítica “%1$s” al valor “%2$s” (se mantuvo “%3$s”) desde la IP %4$s."
+msgstr "CRITICAL OPTIONS SHIELD: Blocked an unauthorized attempt to alter critical option “%1$s” to “%2$s” (kept “%3$s”) from IP %4$s."
+
+msgid "El Centinela de Integridad de Base de Datos está activo (%d administrador(es) sellado(s) con firma HMAC)"
+msgstr "Database Integrity Sentinel is active (%d administrator(s) sealed with HMAC signature)"
+
+msgid "El Centinela de Integridad de Base de Datos requiere activación o resincronización"
+msgstr "Database Integrity Sentinel requires activation or resynchronization"
+
+msgid "Escudo de Opciones Críticas de WordPress (default_role / siteurl)"
+msgstr "WordPress Critical Options Shield (default_role / siteurl)"
+
+msgid "Escudo de Opciones Críticas de WordPress (default_role / users_can_register / siteurl)"
+msgstr "WordPress Critical Options Shield (default_role / users_can_register / siteurl)"
+
+msgid "Firma Criptográfica Íntegra"
+msgstr "Cryptographic Signature Intact"
+
+msgid "IDs autorizados en línea base: %s"
+msgstr "Authorized baseline IDs: %s"
+
+msgid "Impide que exploits o inyecciones SQL cambien el rol por defecto de nuevos usuarios a Administrador (default_role), habiliten el registro público sin permiso (users_can_register) o secuestren las URLs y el correo maestro del sitio (siteurl, home, admin_email). Revierte cualquier sabotaje al instante."
+msgstr "Prevents exploits or SQL injections from changing the default new user role to Administrator (default_role), enabling unauthorized public registration (users_can_register), or hijacking site URLs and master email (siteurl, home, admin_email). Instantly reverts any tampering."
+
+msgid "Intrusión Crítica / Sabotaje BD"
+msgstr "Critical Intrusion / DB Tampering"
+
+msgid "La lista de administradores legítimos y las 5 opciones críticas de WordPress (default_role, users_can_register, admin_email, siteurl, home) están protegidas con firma criptográfica HMAC-SHA256 contra inyección SQL directa."
+msgstr "The list of legitimate administrators and the 5 critical WordPress options (default_role, users_can_register, admin_email, siteurl, home) are protected with an HMAC-SHA256 cryptographic signature against direct SQL injection."
+
+msgid "La lista oficial de administradores legítimos y las 5 opciones críticas de WordPress han sido selladas con una nueva firma HMAC-SHA256."
+msgstr "The official list of legitimate administrators and the 5 critical WordPress options have been sealed with a new HMAC-SHA256 signature."
+
+msgid "Mantiene una lista sellada con firma criptográfica HMAC-SHA256 de los IDs de administradores legítimos. Si un atacante inyecta un administrador directamente en la tabla wp_usermeta mediante SQL Injection (saltándose los hooks de WordPress), el Centinela lo detecta, lo degrada a Suscriptor y lo pone en cuarentena automáticamente."
+msgstr "Maintains an HMAC-SHA256 cryptographically signed list of legitimate administrator IDs. If an attacker injects an administrator directly into the wp_usermeta table via SQL Injection (bypassing WordPress hooks), the Sentinel detects it, demotes it to Subscriber, and quarantines it automatically."
+
+msgid "Mientras el Rogue Admin Watchdog intercepta exploits en tiempo real a nivel de PHP/REST, el Centinela de Base de Datos verifica en cada inicio de sesión, carga administrativa y tarea programada que la base de datos no haya sido alterada por inyección SQL directa."
+msgstr "While the Rogue Admin Watchdog intercepts exploits in real time at the PHP/REST layer, the Database Sentinel verifies on every login, admin page load, and scheduled cron task that the database has not been altered via direct SQL injection."
+
+msgid "Opciones Críticas Protegidas (wp_options)"
+msgstr "Protected Critical Options (wp_options)"
+
+msgid "Protección multicapa (Hooks de PHP + Integridad Criptográfica SQL):"
+msgstr "Multi-layer protection (PHP Hooks + SQL Cryptographic Integrity):"
+
+msgid "Resincronizar Firma Criptográfica Base"
+msgstr "Resync Baseline Cryptographic Signature"
+
+msgid "Resincronizó manualmente la firma criptográfica del Centinela de Base de Datos (%d administradores sellados y 5 opciones críticas protegidas)."
+msgstr "Manually resynchronized the Database Sentinel cryptographic signature (%d sealed administrators and 5 protected critical options)."
+
+msgid "Si realizaste una migración manual por phpMyAdmin o importaste usuarios legítimos por base de datos, puedes resellar la firma criptográfica actual aquí:"
+msgstr "If you performed a manual migration via phpMyAdmin or imported legitimate users directly into the database, you can reseal the current cryptographic signature here:"
+
+msgid "Ver auditoría del Centinela de Base de Datos"
+msgstr "View Database Sentinel audit"
+
+msgid "Verifica mediante firma criptográfica HMAC que ningún administrador haya sido inyectado directamente en la base de datos."
+msgstr "Verifies via HMAC cryptographic signature that no administrator has been injected directly into the database."
+
+msgid "¡Firma Criptográfica de Base de Datos resincronizada!"
+msgstr "Database Cryptographic Signature resynchronized!"
+
+msgid "🚨 ALERTA CRÍTICA: Administrador Fantasma (SQLi) neutralizado en tu sitio"
+msgstr "🚨 CRITICAL ALERT: Ghost Administrator (SQLi) neutralized on your site"
+
+msgid "🚨 ALERTA CRÍTICA: Intento de sabotaje de opción crítica (%s) bloqueado"
+msgstr "🚨 CRITICAL ALERT: Critical option tampering attempt (%s) blocked"
+
+msgid "🚨 ALERTA CRÍTICA: Sabotaje SQL en opción crítica (%s) revertido automáticamente"
+msgstr "🚨 CRITICAL ALERT: SQL tampering on critical option (%s) automatically reverted"

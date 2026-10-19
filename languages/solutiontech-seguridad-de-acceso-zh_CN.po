@@ -4559,3 +4559,123 @@ msgstr "严重警告！在 mu-plugins 中检测到带有 Webshell 或恶意软�
 
 msgid "¡Alerta de Seguridad! Se detectaron %d firma(s) de webshell o backdoor en /wp-content/mu-plugins/"
 msgstr "安全警报！在 /wp-content/mu-plugins/ 中检测到 %d 个 Webshell 或后门特征"
+
+msgid "%d sellado(s)"
+msgstr "已签名锁定 %d 个"
+
+msgid "<p style=\"color:#b91c1c;font-weight:700;\">El Centinela de Integridad de Base de Datos de Solutiontech ha detectado y neutralizado un Administrador Fantasma (“Ghost Admin”) inyectado directamente en la base de datos.</p><p>Se encontró una cuenta con privilegios de <strong>Administrador</strong> que no poseía firma criptográfica de creación legítima (típico de ataques de Inyección SQL o puertas traseras a nivel de base de datos):</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Usuario interceptado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code> (ID: %3$d)</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Correo electrónico:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%2$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Vector detectado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">Modificación directa en tabla <code>wp_usermeta</code> (Sin firma HMAC)</td></tr></table><p><strong>Acción automática ejecutada:</strong></p><ul><li>El usuario fue degradado inmediatamente al rol <code>subscriber</code> (Suscriptor).</li><li>Sus sesiones activas fueron destruidas y la cuenta quedó en <strong>Cuarentena de Seguridad</strong>.</li></ul>"
+msgstr "<p style=\"color:#b91c1c;font-weight:700;\">Solutiontech 数据库完整性哨兵已检测并清除直接注入数据库的幽灵管理员（“Ghost Admin”）。</p><p>发现一个具有<strong>管理员</strong>权限但缺少合法加密创建签名的账户（常见于 SQL 注入攻击或数据库级后门）：</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">已拦截用户：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code> (ID: %3$d)</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">电子邮箱：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%2$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">检测到的攻击向量：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">直接修改 <code>wp_usermeta</code> 表（无 HMAC 签名）</td></tr></table><p><strong>已自动执行的防御措施：</strong></p><ul><li>该用户已立即降级为 <code>subscriber</code>（订阅者）角色。</li><li>其活动会话已全部销毁，账户已被置于<strong>安全隔离区</strong>。</li></ul>"
+
+msgid "<p style=\"color:#b91c1c;font-weight:700;\">El Centinela de Integridad de Base de Datos detectó que una opción crítica de WordPress fue modificada directamente en la tabla <code>wp_options</code> sin firma de autorización.</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Opción comprometida:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Valor inyectado (revertido):</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%2$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Valor legítimo restaurado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%3$s</code></td></tr></table>"
+msgstr "<p style=\"color:#b91c1c;font-weight:700;\">数据库完整性哨兵检测到 WordPress 关键选项在未获授权签名的情况下在 <code>wp_options</code> 表中被直接篡改。</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">受影响选项：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">注入值（已回滚）：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%2$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">已恢复合法值：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%3$s</code></td></tr></table>"
+
+msgid "<p style=\"color:#b91c1c;font-weight:700;\">El Escudo de Opciones Críticas de Solutiontech ha bloqueado un intento no autorizado de alterar una configuración crítica de WordPress.</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Opción protegida:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Valor malicioso bloqueado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%2$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">Valor legítimo preservado:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%3$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">IP de origen:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%4$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">URI solicitada:</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%5$s</code></td></tr></table>"
+msgstr "<p style=\"color:#b91c1c;font-weight:700;\">Solutiontech 关键选项护盾已拦截未经授权篡改 WordPress 关键设置的企图。</p><table style=\"width:100%%;border-collapse:collapse;margin:15px 0;\"><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">受保护选项：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%1$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">已拦截的恶意值：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%2$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">保留的合法值：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%3$s</code></td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">来源 IP：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\">%4$s</td></tr><tr><td style=\"padding:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;\">请求 URI：</td><td style=\"padding:6px;border:1px solid #e2e8f0;\"><code>%5$s</code></td></tr></table>"
+
+msgid "ALERTA CRÍTICA (Ghost Admin Sentinel): Se detectó y neutralizó la cuenta administradora fantasma “%1$s” (ID #%2$d, %3$s) inyectada directamente en la base de datos sin firma criptográfica válida. El usuario fue degradado a Suscriptor y puesto en cuarentena."
+msgstr "严重警报 (Ghost Admin Sentinel)：检测并清除了未经有效加密签名直接注入数据库的幽灵管理员账户“%1$s”（ID #%2$d，%3$s）。该用户已降级为订阅者并隔离。"
+
+msgid "Activar el Centinela de Administradores Fantasma y el Escudo de Opciones Críticas protege tu sitio contra ataques de inyección SQL directa sobre wp_usermeta y wp_options."
+msgstr "启用幽灵管理员哨兵和关键选项护盾可保护您的站点免受针对 wp_usermeta 和 wp_options 的直接 SQL 注入攻击。"
+
+msgid "Administradores Sellados Criptográficamente (HMAC-SHA256)"
+msgstr "已加密签名锁定的管理员 (HMAC-SHA256)"
+
+msgid "Auditoría criptográfica HMAC-SHA256 contra inyección directa de administradores en wp_usermeta y sabotaje de opciones críticas en wp_options."
+msgstr "针对 wp_usermeta 直接注入管理员及 wp_options 关键选项篡改的 HMAC-SHA256 加密审计。"
+
+msgid "Blindadas"
+msgstr "已防护"
+
+msgid "Bloquea y revierte modificaciones no autorizadas en default_role, users_can_register, admin_email y siteurl."
+msgstr "拦截并回滚对 default_role、users_can_register、admin_email 和 siteurl 的未授权篡改。"
+
+msgid "CENTINELA DE BASE DE DATOS: Se detectó y revirtió una modificación directa en base de datos sobre la opción crítica “%1$s” (valor inyectado: “%2$s” → restaurado a: “%3$s”)."
+msgstr "数据库哨兵：检测到针对关键选项“%1$s”的数据库直接篡改并已自动回滚（注入值：“%2$s” → 已恢复为：“%3$s”）。"
+
+msgid "Centinela de Administradores Fantasma (Inyección SQL)"
+msgstr "幽灵管理员哨兵（防 SQL 注入）"
+
+msgid "Centinela de Administradores Fantasma por Inyección SQL (Ghost Admin Sentinel)"
+msgstr "防 SQL 注入幽灵管理员哨兵 (Ghost Admin Sentinel)"
+
+msgid "Centinela de Integridad de Base de Datos (Ghost Admin & Opciones Críticas)"
+msgstr "数据库完整性哨兵（幽灵管理员与关键选项防护）"
+
+msgid "Configurar Centinela de Base de Datos"
+msgstr "配置数据库哨兵"
+
+msgid "Desincronizadas"
+msgstr "未同步"
+
+msgid "ESCUDO DE OPCIONES CRÍTICAS: Se bloqueó un intento no autorizado de alterar la opción crítica “%1$s” al valor “%2$s” (se mantuvo “%3$s”) desde la IP %4$s."
+msgstr "关键选项护盾：已拦截来自 IP %4$s 将关键选项“%1$s”篡改为“%2$s”的未授权企图（已保留“%3$s”）。"
+
+msgid "El Centinela de Integridad de Base de Datos está activo (%d administrador(es) sellado(s) con firma HMAC)"
+msgstr "数据库完整性哨兵已激活（%d 个管理员账户已通过 HMAC 签名锁定）"
+
+msgid "El Centinela de Integridad de Base de Datos requiere activación o resincronización"
+msgstr "数据库完整性哨兵需要启用或重新同步"
+
+msgid "Escudo de Opciones Críticas de WordPress (default_role / siteurl)"
+msgstr "WordPress 关键选项护盾 (default_role / siteurl)"
+
+msgid "Escudo de Opciones Críticas de WordPress (default_role / users_can_register / siteurl)"
+msgstr "WordPress 关键选项护盾 (default_role / users_can_register / siteurl)"
+
+msgid "Firma Criptográfica Íntegra"
+msgstr "加密签名完好"
+
+msgid "IDs autorizados en línea base: %s"
+msgstr "基线授权 ID：%s"
+
+msgid "Impide que exploits o inyecciones SQL cambien el rol por defecto de nuevos usuarios a Administrador (default_role), habiliten el registro público sin permiso (users_can_register) o secuestren las URLs y el correo maestro del sitio (siteurl, home, admin_email). Revierte cualquier sabotaje al instante."
+msgstr "防止漏洞利用或 SQL 注入将新用户默认角色篡改为管理员 (default_role)、擅自开启公开注册 (users_can_register) 或劫持站点 URL 与主邮箱 (siteurl, home, admin_email)。任何破坏均会被立即回滚。"
+
+msgid "Intrusión Crítica / Sabotaje BD"
+msgstr "严重入侵 / 数据库篡改"
+
+msgid "La lista de administradores legítimos y las 5 opciones críticas de WordPress (default_role, users_can_register, admin_email, siteurl, home) están protegidas con firma criptográfica HMAC-SHA256 contra inyección SQL directa."
+msgstr "合法管理员列表及 WordPress 的 5 项关键设置（default_role、users_can_register、admin_email、siteurl、home）均受 HMAC-SHA256 加密签名保护，抵御直接 SQL 注入。"
+
+msgid "La lista oficial de administradores legítimos y las 5 opciones críticas de WordPress han sido selladas con una nueva firma HMAC-SHA256."
+msgstr "合法管理员官方列表与 5 项 WordPress 关键设置已使用全新的 HMAC-SHA256 签名锁定。"
+
+msgid "Mantiene una lista sellada con firma criptográfica HMAC-SHA256 de los IDs de administradores legítimos. Si un atacante inyecta un administrador directamente en la tabla wp_usermeta mediante SQL Injection (saltándose los hooks de WordPress), el Centinela lo detecta, lo degrada a Suscriptor y lo pone en cuarentena automáticamente."
+msgstr "维护一份经 HMAC-SHA256 加密签名锁定的合法管理员 ID 列表。如果攻击者通过 SQL 注入直接在 wp_usermeta 表中插入管理员（绕过 WordPress 钩子），哨兵会自动检测、将其降级为订阅者并置于安全隔离区。"
+
+msgid "Mientras el Rogue Admin Watchdog intercepta exploits en tiempo real a nivel de PHP/REST, el Centinela de Base de Datos verifica en cada inicio de sesión, carga administrativa y tarea programada que la base de datos no haya sido alterada por inyección SQL directa."
+msgstr "Rogue Admin Watchdog 负责在 PHP/REST 层实时拦截漏洞利用，而数据库哨兵则在每次登录、后台加载及计划任务执行时校验数据库是否遭受了直接 SQL 注入篡改。"
+
+msgid "Opciones Críticas Protegidas (wp_options)"
+msgstr "受保护的关键选项 (wp_options)"
+
+msgid "Protección multicapa (Hooks de PHP + Integridad Criptográfica SQL):"
+msgstr "多层防御（PHP 钩子 + SQL 加密完整性）："
+
+msgid "Resincronizar Firma Criptográfica Base"
+msgstr "重新同步基线加密签名"
+
+msgid "Resincronizó manualmente la firma criptográfica del Centinela de Base de Datos (%d administradores sellados y 5 opciones críticas protegidas)."
+msgstr "已手动重新同步数据库哨兵的加密签名（已签名锁定 %d 个管理员并保护 5 项关键设置）。"
+
+msgid "Si realizaste una migración manual por phpMyAdmin o importaste usuarios legítimos por base de datos, puedes resellar la firma criptográfica actual aquí:"
+msgstr "如果您通过 phpMyAdmin 进行了手动迁移或直接在数据库中导入了合法用户，可在此重新生成当前加密签名："
+
+msgid "Ver auditoría del Centinela de Base de Datos"
+msgstr "查看数据库哨兵审计"
+
+msgid "Verifica mediante firma criptográfica HMAC que ningún administrador haya sido inyectado directamente en la base de datos."
+msgstr "通过 HMAC 加密签名校验是否有管理员被直接注入到数据库中。"
+
+msgid "¡Firma Criptográfica de Base de Datos resincronizada!"
+msgstr "数据库加密签名已重新同步！"
+
+msgid "🚨 ALERTA CRÍTICA: Administrador Fantasma (SQLi) neutralizado en tu sitio"
+msgstr "🚨 严重警报：已在您的网站上清除幽灵管理员 (SQLi)"
+
+msgid "🚨 ALERTA CRÍTICA: Intento de sabotaje de opción crítica (%s) bloqueado"
+msgstr "🚨 严重警报：已拦截篡改关键选项 (%s) 的企图"
+
+msgid "🚨 ALERTA CRÍTICA: Sabotaje SQL en opción crítica (%s) revertido automáticamente"
+msgstr "🚨 严重警报：针对关键选项 (%s) 的 SQL 篡改已自动回滚"

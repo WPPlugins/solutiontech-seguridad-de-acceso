@@ -22,6 +22,8 @@ $solutiontech_seguridad_acceso_delete_site_data = static function () {
 	delete_option( 'solutiontech_seguridad_acceso_agency_data' );
 	delete_option( 'solutiontech_seguridad_acceso_agency_hub_data' );
 	delete_option( 'solutiontech_seguridad_acceso_cve_data' );
+	delete_option( 'solutiontech_seguridad_acceso_admin_snapshot' );
+	delete_option( 'solutiontech_seguridad_acceso_critical_opts' );
 	delete_transient( 'solutiontech_seguridad_acceso_cve_results' );
 	delete_metadata( 'user', 0, 'solutiontech_seguridad_acceso_totp_secret', '', true );
 	delete_metadata( 'user', 0, 'solutiontech_seguridad_acceso_totp_enabled', '', true );
@@ -34,6 +36,7 @@ $solutiontech_seguridad_acceso_delete_site_data = static function () {
 	wp_clear_scheduled_hook( 'solutiontech_seguridad_acceso_daily_cleanup' );
 	wp_clear_scheduled_hook( 'solutiontech_seguridad_acceso_agency_sync' );
 	wp_clear_scheduled_hook( 'solutiontech_seguridad_acceso_daily_cve_scan' );
+	wp_clear_scheduled_hook( 'solutiontech_seguridad_acceso_scheduled_report' );
 };
 
 if ( is_multisite() && function_exists( 'get_sites' ) ) {
