@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Protects WordPress access with a custom login URL, rate limiting, session controls, redirects, auditing, and optional content protection.
- * Version:           2.6.0
+ * Version:           2.7.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -29,7 +29,7 @@ require_once __DIR__ . '/includes/class-cve-scanner.php';
 require_once __DIR__ . '/includes/class-agency-network.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                          = '2.6.0';
+	const VERSION                          = '2.7.0';
 	const OPTION_SLUG                      = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS                  = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS                      = 'solutiontech_seguridad_acceso_logs';
@@ -410,6 +410,7 @@ final class Solutiontech_Seguridad_Acceso {
 			'waf_block_xss'          => 1,
 			'waf_block_lfi'             => 1,
 			'waf_block_scanners'        => 1,
+			'waf_block_php2shell'       => 1,
 			'waf_auto_blacklist'        => 1,
 			'force_autoupdate_plugins'  => 0,
 			'force_autoupdate_themes'   => 0,
@@ -1146,6 +1147,77 @@ final class Solutiontech_Seguridad_Acceso {
 				$this->maybe_auto_blacklist_ip( $ip, __( 'Intento de inclusión de archivos / ejecución remota de comandos (LFI/RCE)', 'solutiontech-seguridad-de-acceso' ) );
 				wp_die(
 					esc_html__( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro LFI / RCE).', 'solutiontech-seguridad-de-acceso' ),
+					esc_html__( 'Solicitud Bloqueada por WAF (403)', 'solutiontech-seguridad-de-acceso' ),
+					array( 'response' => 403 )
+				);
+			}
+		}
+
+		// 3.5. Escudo Activo PHP2Shell (CVE-2026-109618 y CVE-2026-109619)
+		if ( ! empty( $settings['waf_block_php2shell'] ) ) {
+			$upload_progress_name = function_exists( 'ini_get' ) ? (string) ini_get( 'session.upload_progress.name' ) : 'PHP_SESSION_UPLOAD_PROGRESS';
+			if ( '' === $upload_progress_name ) {
+				$upload_progress_name = 'PHP_SESSION_UPLOAD_PROGRESS';
+			}
+
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$has_upload_progress = false;
+			if ( isset( $_POST[ $upload_progress_name ] ) || isset( $_GET[ $upload_progress_name ] ) || isset( $_REQUEST[ $upload_progress_name ] ) ) {
+				$has_upload_progress = true;
+			} elseif ( 'PHP_SESSION_UPLOAD_PROGRESS' !== $upload_progress_name && ( isset( $_POST['PHP_SESSION_UPLOAD_PROGRESS'] ) || isset( $_GET['PHP_SESSION_UPLOAD_PROGRESS'] ) || isset( $_REQUEST['PHP_SESSION_UPLOAD_PROGRESS'] ) ) ) {
+				$has_upload_progress = true;
+			} elseif ( false !== stripos( $payload, 'PHP_SESSION_UPLOAD_PROGRESS' ) || ( 'PHP_SESSION_UPLOAD_PROGRESS' !== $upload_progress_name && false !== stripos( $payload, $upload_progress_name ) ) ) {
+				$has_upload_progress = true;
+			}
+
+			// Verificación de anomalías en cabecera multipart/form-data (corrupción de punteros / desbordamiento)
+			$raw_content_type  = isset( $_SERVER['CONTENT_TYPE'] ) && is_string( $_SERVER['CONTENT_TYPE'] ) ? (string) wp_unslash( $_SERVER['CONTENT_TYPE'] ) : '';
+			$multipart_anomaly = false;
+			if ( false !== stripos( $raw_content_type, 'multipart/form-data' ) ) {
+				if ( preg_match( '/[\x00\r\n]|(?:\.\.\/|\.\.\\\\)/', $raw_content_type ) ) {
+					$multipart_anomaly = true;
+				} elseif ( preg_match( '/boundary\s*=\s*([^\s;]+)/i', $raw_content_type, $bm ) ) {
+					$boundary = trim( $bm[1], '"\' ' );
+					if ( strlen( $boundary ) > 200 || preg_match( '/[\x00\r\n]/', $boundary ) ) {
+						$multipart_anomaly = true;
+					}
+				}
+			}
+			// phpcs:enable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+			if ( $has_upload_progress || $multipart_anomaly ) {
+				if ( ! empty( $settings['activity_log'] ) ) {
+					$this->append_audit_event(
+						'waf_blocked_request',
+						__( 'Firewall (WAF): intento de explotación PHP2Shell (CVE-2026-109618 / CVE-2026-109619) neutralizado.', 'solutiontech-seguridad-de-acceso' ),
+						'anonymous'
+					);
+				}
+				if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
+					/* translators: 1: Description, 2: IP Label, 3: IP value, 4: Route label, 5: Route value, 6: Vector label, 7: Vector value, 8: Date label, 9: Date value */
+					$alert_body = sprintf(
+						'<p>%1$s</p><ul><li><strong>%2$s:</strong> %3$s</li><li><strong>%4$s:</strong> %5$s</li><li><strong>%6$s:</strong> %7$s</li><li><strong>%8$s:</strong> %9$s</li></ul>',
+						esc_html__( 'El Firewall de Aplicación Web (Micro-WAF) ha neutralizado una solicitud con firma de ataque PHP2Shell (manipulación maliciosa de progreso de carga multipart / punteros de memoria).', 'solutiontech-seguridad-de-acceso' ),
+						esc_html__( 'Dirección IP', 'solutiontech-seguridad-de-acceso' ),
+						esc_html( $ip ),
+						esc_html__( 'Ruta solicitada', 'solutiontech-seguridad-de-acceso' ),
+						esc_html( $uri ),
+						esc_html__( 'Vector detectado', 'solutiontech-seguridad-de-acceso' ),
+						$has_upload_progress ? 'PHP_SESSION_UPLOAD_PROGRESS abuse' : 'Multipart boundary anomaly',
+						esc_html__( 'Fecha / Hora', 'solutiontech-seguridad-de-acceso' ),
+						esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
+					);
+					$this->send_security_alert_email(
+						'waf_blocked',
+						__( 'Alerta Crítica: Intento de PHP2Shell (RCE) bloqueado por el WAF', 'solutiontech-seguridad-de-acceso' ),
+						$alert_body,
+						$ip . '_php2shell',
+						'CRITICA'
+					);
+				}
+				$this->maybe_auto_blacklist_ip( $ip, __( 'Intento de explotación PHP2Shell RCE (CVE-2026-109618 / CVE-2026-109619)', 'solutiontech-seguridad-de-acceso' ) );
+				wp_die(
+					esc_html__( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Escudo Activo PHP2Shell CVE-2026-109618/19).', 'solutiontech-seguridad-de-acceso' ),
 					esc_html__( 'Solicitud Bloqueada por WAF (403)', 'solutiontech-seguridad-de-acceso' ),
 					array( 'response' => 403 )
 				);
@@ -4141,6 +4213,27 @@ final class Solutiontech_Seguridad_Acceso {
 		exit;
 	}
 
+	/**
+	 * Obtiene el estado de diagnóstico frente a PHP2Shell (CVE-2026-109618 y CVE-2026-109619).
+	 *
+	 * @return array
+	 */
+	public function get_php2shell_status() {
+		if ( class_exists( 'Solutiontech_Seguridad_Acceso_CVE_Scanner' ) ) {
+			return Solutiontech_Seguridad_Acceso_CVE_Scanner::instance()->evaluate_php2shell_status();
+		}
+		$clean_ver = preg_replace( '/^(\d+\.\d+\.\d+).*$/', '$1', PHP_VERSION );
+		return array(
+			'php_version'             => PHP_VERSION,
+			'clean_version'           => $clean_ver,
+			'branch'                  => '8.0',
+			'is_vulnerable'           => false,
+			'patched_version'         => 'N/A',
+			'upload_progress_enabled' => false,
+			'fatal_bt_enabled'        => false,
+		);
+	}
+
 	private function get_allowed_new_user_roles( $settings ) {
 		$roles = isset( $settings['allowed_new_user_roles'] ) && is_array( $settings['allowed_new_user_roles'] )
 			? $settings['allowed_new_user_roles']
@@ -5254,7 +5347,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		$value    = is_array( $value ) ? $value : array();
 		$defaults = self::defaults();
 		$clean    = $defaults;
-		$checkboxes = array( 'enable_login_protection', 'limit_attempts', 'progressive_lockout', 'generic_errors', 'instant_lockout_forbidden_usernames', 'recaptcha_v3_enable', 'recaptcha_v3_lostpassword', 'turnstile_enable', 'turnstile_lostpassword', 'two_factor_enabled', 'enforce_strong_passwords', 'block_pwned_passwords', 'waf_enabled', 'waf_block_sqli', 'waf_block_xss', 'waf_block_lfi', 'waf_block_scanners', 'waf_auto_blacklist', 'force_autoupdate_plugins', 'force_autoupdate_themes', 'force_autoupdate_core', 'geoip_enabled', 'security_headers_enabled', 'header_x_content_type_options', 'header_hsts', 'block_enumeration', 'protect_rest_users', 'disable_xmlrpc', 'hide_wp_version', 'remove_discovery_tags', 'disable_file_edit', 'disallow_file_mods', 'watchdog_rogue_admin', 'email_alert_admin_created', 'scan_mu_plugins', 'ghost_admin_sentinel', 'protect_critical_options', 'honeypot_protection', 'disable_pingbacks', 'honeypot_time_gate', 'activity_log', 'block_comments_posts', 'block_comments_pages', 'block_new_users', 'allow_admin_user_creation', 'allow_woocommerce_registration', 'email_alerts', 'webhook_alerts', 'email_alert_brute_force', 'email_alert_waf', 'email_alert_core_compromise', 'email_alert_suspicious_files', 'scheduled_reports_enabled', 'protect_images', 'protect_text', 'block_context_menu', 'block_image_drag', 'block_copy_shortcuts', 'exclude_admins', 'catalog_disable_store', 'catalog_mode_admins', 'catalog_hide_variations', 'delete_data_on_uninstall', 'session_single_login', 'session_new_device_alert', 'monitor_404', 'monitor_404_ignore_bots' );
+		$checkboxes = array( 'enable_login_protection', 'limit_attempts', 'progressive_lockout', 'generic_errors', 'instant_lockout_forbidden_usernames', 'recaptcha_v3_enable', 'recaptcha_v3_lostpassword', 'turnstile_enable', 'turnstile_lostpassword', 'two_factor_enabled', 'enforce_strong_passwords', 'block_pwned_passwords', 'waf_enabled', 'waf_block_sqli', 'waf_block_xss', 'waf_block_lfi', 'waf_block_scanners', 'waf_block_php2shell', 'waf_auto_blacklist', 'force_autoupdate_plugins', 'force_autoupdate_themes', 'force_autoupdate_core', 'geoip_enabled', 'security_headers_enabled', 'header_x_content_type_options', 'header_hsts', 'block_enumeration', 'protect_rest_users', 'disable_xmlrpc', 'hide_wp_version', 'remove_discovery_tags', 'disable_file_edit', 'disallow_file_mods', 'watchdog_rogue_admin', 'email_alert_admin_created', 'scan_mu_plugins', 'ghost_admin_sentinel', 'protect_critical_options', 'honeypot_protection', 'disable_pingbacks', 'honeypot_time_gate', 'activity_log', 'block_comments_posts', 'block_comments_pages', 'block_new_users', 'allow_admin_user_creation', 'allow_woocommerce_registration', 'email_alerts', 'webhook_alerts', 'email_alert_brute_force', 'email_alert_waf', 'email_alert_core_compromise', 'email_alert_suspicious_files', 'scheduled_reports_enabled', 'protect_images', 'protect_text', 'block_context_menu', 'block_image_drag', 'block_copy_shortcuts', 'exclude_admins', 'catalog_disable_store', 'catalog_mode_admins', 'catalog_hide_variations', 'delete_data_on_uninstall', 'session_single_login', 'session_new_device_alert', 'monitor_404', 'monitor_404_ignore_bots' );
 		foreach ( $checkboxes as $key ) {
 			$clean[ $key ] = empty( $value[ $key ] ) ? 0 : 1;
 		}
@@ -8381,6 +8474,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<?php $this->toggle( 'waf_block_xss', __( 'Filtro de Cross-Site Scripting (XSS)', 'solutiontech-seguridad-de-acceso' ), __( 'Bloquea inyecciones de código HTML/JavaScript malicioso en parámetros públicos.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_block_xss'] ); ?>
 						<?php $this->toggle( 'waf_block_lfi', __( 'Filtro de Inclusión de Archivos y Ejecución (LFI / Path Traversal / RCE)', 'solutiontech-seguridad-de-acceso' ), __( 'Impide la navegación entre directorios del servidor (../) y llamadas a funciones de sistema en peticiones.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_block_lfi'] ); ?>
 						<?php $this->toggle( 'waf_block_scanners', __( 'Bloquear herramientas de escaneo y bots maliciosos', 'solutiontech-seguridad-de-acceso' ), __( 'Detecta y bloquea User-Agents de escáneres automáticos conocidos como SQLMap, WPScan, Nikto y Acunetix.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_block_scanners'] ); ?>
+						<?php $this->toggle( 'waf_block_php2shell', __( 'Escudo Activo PHP2Shell (CVE-2026-109618 y CVE-2026-109619)', 'solutiontech-seguridad-de-acceso' ), __( 'Intercepta vectores de ataque contra el motor PHP: manipulación de progreso de carga (session.upload_progress) y anomalías en peticiones multipart/form-data antes de su procesamiento.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_block_php2shell'] ); ?>
 						<?php $this->toggle( 'waf_auto_blacklist', __( 'Lista Negra automática ante ataques críticos (SQLi / RCE / Scanners)', 'solutiontech-seguridad-de-acceso' ), __( 'Añade automáticamente a la Lista Negra permanente la dirección IP atacante cuando se detecta un intento de Inyección SQL, Path Traversal / RCE o herramientas automatizadas.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_auto_blacklist'] ); ?>
 
 						<div class="st-section-divider" style="margin: 24px 0 16px; border-top: 1px solid #e2e8f0;"></div>
@@ -9095,6 +9189,114 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<?php esc_html_e( 'Resincronizar Firma Criptográfica Base', 'solutiontech-seguridad-de-acceso' ); ?>
 					</button>
 				</form>
+			</section>
+
+			<?php
+			$php2shell  = $this->get_php2shell_status();
+			$waf_shield = ! empty( $settings['waf_enabled'] ) && ! empty( $settings['waf_block_php2shell'] );
+			?>
+			<section id="st-card-php2shell" class="st-card st-logs-card" data-st-panel="diagnostics">
+				<div class="st-card-head">
+					<div>
+						<h2><?php esc_html_e( 'Diagnóstico y Mitigación PHP2Shell (CVE-2026-109618 / CVE-2026-109619)', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+						<p><?php esc_html_e( 'Evaluación en tiempo real del motor PHP, directivas de memoria y estado del escudo activo Micro-WAF.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					</div>
+					<span class="st-badge <?php echo ! $php2shell['is_vulnerable'] ? 'st-ok' : ( $waf_shield ? 'st-mid' : 'st-danger' ); ?>">
+						<?php
+						if ( ! $php2shell['is_vulnerable'] ) {
+							esc_html_e( 'Seguro / Parcheado', 'solutiontech-seguridad-de-acceso' );
+						} elseif ( $waf_shield ) {
+							esc_html_e( 'Mitigado por Micro-WAF', 'solutiontech-seguridad-de-acceso' );
+						} else {
+							esc_html_e( 'Vulnerable - Acción Urgente', 'solutiontech-seguridad-de-acceso' );
+						}
+						?>
+					</span>
+				</div>
+				<div class="st-diagnostics-grid">
+					<div class="st-diagnostic-item">
+						<span class="dashicons <?php echo ! $php2shell['is_vulnerable'] ? 'dashicons-yes-alt' : 'dashicons-warning'; ?>" style="color: <?php echo ! $php2shell['is_vulnerable'] ? '#10b981' : '#f59e0b'; ?>;" aria-hidden="true"></span>
+						<div class="st-diagnostic-copy">
+							<strong><?php esc_html_e( 'Versión de PHP en ejecución', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+							<p>
+								<?php
+								if ( $php2shell['is_vulnerable'] ) {
+									echo esc_html(
+										sprintf(
+											/* translators: %s: target patched PHP version */
+											__( 'Vulnerable a PHP2Shell (RCE, CVSS 9.2). Requiere actualización a PHP %s.', 'solutiontech-seguridad-de-acceso' ),
+											$php2shell['patched_version']
+										)
+									);
+								} else {
+									esc_html_e( 'Versión segura o parcheada contra la vulnerabilidad PHP2Shell.', 'solutiontech-seguridad-de-acceso' );
+								}
+								?>
+							</p>
+						</div>
+						<span class="st-diagnostic-value <?php echo ! $php2shell['is_vulnerable'] ? 'st-badge st-ok' : 'st-badge'; ?>" style="<?php echo $php2shell['is_vulnerable'] ? 'background:#fee2e2;color:#991b1b;' : ''; ?>">
+							PHP <?php echo esc_html( $php2shell['clean_version'] ); ?>
+						</span>
+					</div>
+
+					<div class="st-diagnostic-item">
+						<span class="dashicons <?php echo ! $php2shell['upload_progress_enabled'] ? 'dashicons-yes-alt' : 'dashicons-info-outline'; ?>" style="color: <?php echo ! $php2shell['upload_progress_enabled'] ? '#10b981' : '#ef4444'; ?>;" aria-hidden="true"></span>
+						<div class="st-diagnostic-copy">
+							<strong>session.upload_progress.enabled</strong>
+							<p>
+								<?php
+								if ( $php2shell['upload_progress_enabled'] ) {
+									esc_html_e( 'Directiva activa en php.ini. Es el vector primario de secuestro de memoria en PHP2Shell.', 'solutiontech-seguridad-de-acceso' );
+								} else {
+									esc_html_e( 'Deshabilitada en el servidor. La superficie de explotación de PHP2Shell queda neutralizada.', 'solutiontech-seguridad-de-acceso' );
+								}
+								?>
+							</p>
+						</div>
+						<span class="st-diagnostic-value st-badge <?php echo ! $php2shell['upload_progress_enabled'] ? 'st-ok' : ''; ?>" style="<?php echo $php2shell['upload_progress_enabled'] ? 'background:#fee2e2;color:#991b1b;' : ''; ?>">
+							<?php echo $php2shell['upload_progress_enabled'] ? esc_html__( 'Activo (Riesgo)', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Deshabilitado (Seguro)', 'solutiontech-seguridad-de-acceso' ); ?>
+						</span>
+					</div>
+
+					<div class="st-diagnostic-item">
+						<span class="dashicons <?php echo $waf_shield ? 'dashicons-shield-alt' : 'dashicons-warning'; ?>" style="color: <?php echo $waf_shield ? '#10b981' : '#ef4444'; ?>;" aria-hidden="true"></span>
+						<div class="st-diagnostic-copy">
+							<strong><?php esc_html_e( 'Escudo Activo Micro-WAF Solutiontech', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+							<p>
+								<?php
+								if ( $waf_shield ) {
+									esc_html_e( 'Inspección de peticiones activada: bloquea cargas con PHP_SESSION_UPLOAD_PROGRESS y cabeceras multipart corruptas.', 'solutiontech-seguridad-de-acceso' );
+								} else {
+									esc_html_e( 'El escudo activo está desactivado en la pestaña Protección del sitio.', 'solutiontech-seguridad-de-acceso' );
+								}
+								?>
+							</p>
+						</div>
+						<span class="st-diagnostic-value st-badge <?php echo $waf_shield ? 'st-ok' : ''; ?>">
+							<?php echo $waf_shield ? esc_html__( 'Protegiendo', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Inactivo', 'solutiontech-seguridad-de-acceso' ); ?>
+						</span>
+					</div>
+				</div>
+
+				<div class="st-notice-soft" style="margin-top: 14px; font-size: 13px; line-height: 1.5;">
+					<strong><?php esc_html_e( 'Guía de Mitigación Inmediata en el Servidor:', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+					<p style="margin: 6px 0 10px;">
+						<?php esc_html_e( 'Si tu hosting o servidor no dispone de PHP parcheado (8.2.35+, 8.3.36+, 8.4.27+, 8.5.12+), puedes neutralizar la vulnerabilidad deshabilitando la directiva de progreso de carga en tu configuración web:', 'solutiontech-seguridad-de-acceso' ); ?>
+					</p>
+					<div style="background: #0f172a; color: #f8fafc; padding: 12px 16px; border-radius: 6px; font-family: monospace; font-size: 12px; overflow-x: auto; margin-bottom: 8px;">
+						<div style="color: #94a3b8; margin-bottom: 4px;"># 1. En php.ini o pool de PHP-FPM (/etc/php/.../php.ini):</div>
+						session.upload_progress.enabled = 0<br><br>
+						<div style="color: #94a3b8; margin-bottom: 4px;"># 2. En servidores Apache (.htaccess):</div>
+						&lt;IfModule mod_php.c&gt;<br>
+						&nbsp;&nbsp;php_flag session.upload_progress.enabled Off<br>
+						&lt;/IfModule&gt;<br><br>
+						<div style="color: #94a3b8; margin-bottom: 4px;"># 3. En servidores Nginx (dentro del bloque location ~ \.php$):</div>
+						fastcgi_param PHP_VALUE &quot;session.upload_progress.enabled=0&quot;;
+					</div>
+					<p style="margin: 0; font-size: 12px; color: #64748b;">
+						<?php esc_html_e( 'Nota: El Escudo Activo Micro-WAF de Solutiontech mitiga automáticamente los intentos de ataque entrantes sin necesidad de reiniciar servicios.', 'solutiontech-seguridad-de-acceso' ); ?>
+					</p>
+				</div>
 			</section>
 
 			<section id="st-card-environment" class="st-card st-logs-card" data-st-panel="diagnostics">
@@ -10026,6 +10228,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'waf_block_xss'                 => 1,
 					'waf_block_lfi'                 => 1,
 					'waf_block_scanners'            => 0,
+					'waf_block_php2shell'           => 1,
 					'waf_auto_blacklist'            => 0,
 					'honeypot_protection'           => 1,
 					'hide_wp_version'               => 1,
@@ -10063,6 +10266,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'waf_block_xss'                 => 1,
 					'waf_block_lfi'                 => 1,
 					'waf_block_scanners'            => 1,
+					'waf_block_php2shell'           => 1,
 					'waf_auto_blacklist'            => 1,
 					'disable_xmlrpc'                => 1,
 					'disable_pingbacks'             => 1,
@@ -10115,6 +10319,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'waf_block_xss'                  => 1,
 					'waf_block_lfi'                  => 1,
 					'waf_block_scanners'             => 1,
+					'waf_block_php2shell'            => 1,
 					'waf_auto_blacklist'             => 1,
 					'disable_xmlrpc'                 => 1,
 					'disable_pingbacks'              => 1,
@@ -10176,6 +10381,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'waf_block_xss'                 => 1,
 					'waf_block_lfi'                 => 1,
 					'waf_block_scanners'            => 1,
+					'waf_block_php2shell'           => 1,
 					'waf_auto_blacklist'            => 1,
 					'disable_xmlrpc'                => 1,
 					'disable_pingbacks'             => 1,
@@ -10353,6 +10559,10 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		$tests['direct']['solutiontech_db_sentinel'] = array(
 			'label' => __( 'Centinela de Integridad de Base de Datos (Ghost Admin & Opciones Críticas)', 'solutiontech-seguridad-de-acceso' ),
 			'test'  => array( $this, 'site_health_test_db_sentinel' ),
+		);
+		$tests['direct']['solutiontech_php2shell'] = array(
+			'label' => __( 'Protección del Servidor frente a PHP2Shell (CVE-2026-109618 / 19)', 'solutiontech-seguridad-de-acceso' ),
+			'test'  => array( $this, 'site_health_test_php2shell' ),
 		);
 		return $tests;
 	}
@@ -10796,6 +11006,85 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		);
 	}
 
+	public function site_health_test_php2shell() {
+		$status_info = $this->get_php2shell_status();
+		$settings    = $this->get_settings();
+		$waf_active  = ! empty( $settings['waf_enabled'] ) && ! empty( $settings['waf_block_php2shell'] );
+
+		if ( ! $status_info['is_vulnerable'] ) {
+			return array(
+				'label'       => sprintf(
+					/* translators: %s: PHP Version */
+					__( 'El motor PHP del servidor (%s) cuenta con parche contra PHP2Shell (CVE-2026-109618 / 19)', 'solutiontech-seguridad-de-acceso' ),
+					$status_info['clean_version']
+				),
+				'status'      => 'good',
+				'badge'       => array(
+					'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+					'color' => 'blue',
+				),
+				'description' => sprintf(
+					'<p>%s</p>',
+					__( 'Tu servidor ejecuta una versión de PHP segura o parcheada contra las vulnerabilidades críticas de corrupción de memoria y uso de estado obsoleto en session.upload_progress (PHP2Shell).', 'solutiontech-seguridad-de-acceso' )
+				),
+				'actions'     => sprintf(
+					'<p><a href="%s">%s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#st-card-php2shell' ) ),
+					__( 'Ver detalles de mitigación en Diagnóstico', 'solutiontech-seguridad-de-acceso' )
+				),
+				'test'        => 'solutiontech_php2shell',
+			);
+		}
+
+		$status = $waf_active ? 'recommended' : 'critical';
+		$color  = $waf_active ? 'orange' : 'red';
+
+		$desc_text = sprintf(
+			/* translators: 1: Current PHP version, 2: Patched PHP version */
+			__( 'Tu versión de PHP (%1$s) es vulnerable a PHP2Shell (CVE-2026-109618 y CVE-2026-109619, CVSS 9.2). Se recomienda actualizar a PHP %2$s o deshabilitar session.upload_progress.enabled en php.ini.', 'solutiontech-seguridad-de-acceso' ),
+			'<code>' . esc_html( $status_info['clean_version'] ) . '</code>',
+			'<code>' . esc_html( $status_info['patched_version'] ) . '</code>'
+		);
+		$desc = '<p>' . $desc_text . '</p>';
+
+		if ( $waf_active ) {
+			$desc .= sprintf(
+				'<p><strong>%s</strong> %s</p>',
+				__( 'Mitigación Activa:', 'solutiontech-seguridad-de-acceso' ),
+				__( 'El Escudo Activo PHP2Shell del Micro-WAF de Solutiontech está bloqueando activamente los vectores de ataque en las solicitudes entrantes.', 'solutiontech-seguridad-de-acceso' )
+			);
+		} else {
+			$desc .= sprintf(
+				'<p><strong><span style="color:#d63638;">%s</span></strong> %s</p>',
+				__( 'Riesgo Crítico Inmediato:', 'solutiontech-seguridad-de-acceso' ),
+				__( 'El filtro Micro-WAF PHP2Shell no está habilitado. Actívalo de inmediato en el panel de Firewall o desactiva session.upload_progress en el servidor.', 'solutiontech-seguridad-de-acceso' )
+			);
+		}
+
+		return array(
+			'label'       => sprintf(
+				/* translators: 1: PHP version, 2: Protection status */
+				__( 'Alerta PHP2Shell: PHP %1$s es vulnerable (%2$s)', 'solutiontech-seguridad-de-acceso' ),
+				$status_info['clean_version'],
+				$waf_active ? __( 'Mitigado por Micro-WAF', 'solutiontech-seguridad-de-acceso' ) : __( 'Sin mitigación activa', 'solutiontech-seguridad-de-acceso' )
+			),
+			'status'      => $status,
+			'badge'       => array(
+				'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+				'color' => $color,
+			),
+			'description' => $desc,
+			'actions'     => sprintf(
+				'<p><a href="%s" class="button button-primary">%s</a> <a href="%s" class="button">%s</a></p>',
+				esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#st-card-php2shell' ) ),
+				__( 'Ver Mitigación del Servidor', 'solutiontech-seguridad-de-acceso' ),
+				esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#waf' ) ),
+				__( 'Configurar Micro-WAF', 'solutiontech-seguridad-de-acceso' )
+			),
+			'test'        => 'solutiontech_php2shell',
+		);
+	}
+
 	public function handle_run_cve_scan() {
 		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_run_cve_scan' );
 		Solutiontech_Seguridad_Acceso_CVE_Scanner::instance()->perform_scan();
@@ -11019,12 +11308,19 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 										<?php echo esc_html( $v_desc ); ?>
 									</td>
 									<td style="min-width: 150px;">
-										<?php if ( $v_fixed && ! empty( $v_fixed ) && false === strpos( $v_fixed, 'No especificado' ) ) : ?>
+										<?php if ( 'php' === $v_type ) : ?>
+											<span style="display: block; font-size: 12px; color: #166534; font-weight: 600; margin-bottom: 6px;">
+												✓ <?php echo esc_html( sprintf( /* translators: %s: fixed version number */ __( 'Parche: PHP %s', 'solutiontech-seguridad-de-acceso' ), $v_fixed ) ); ?>
+											</span>
+											<a href="#st-card-php2shell" class="button button-small button-primary st-tab-link" data-tab="diagnostics">
+												<?php esc_html_e( 'Ver Mitigación PHP2Shell', 'solutiontech-seguridad-de-acceso' ); ?>
+											</a>
+										<?php elseif ( $v_fixed && ! empty( $v_fixed ) && false === strpos( $v_fixed, 'No especificado' ) ) : ?>
 											<span style="display: block; font-size: 12px; color: #166534; font-weight: 600; margin-bottom: 6px;">
 												✓ <?php echo esc_html( sprintf( /* translators: %s: fixed version number */ __( 'Parche en v%s', 'solutiontech-seguridad-de-acceso' ), $v_fixed ) ); ?>
 											</span>
-											<a href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>" class="button button-small button-primary">
-												<?php esc_html_e( 'Ir a Plugins', 'solutiontech-seguridad-de-acceso' ); ?>
+											<a href="<?php echo esc_url( 'theme' === $v_type ? admin_url( 'themes.php' ) : ( 'core' === $v_type ? admin_url( 'update-core.php' ) : admin_url( 'plugins.php' ) ) ); ?>" class="button button-small button-primary">
+												<?php echo esc_html( 'theme' === $v_type ? __( 'Ir a Temas', 'solutiontech-seguridad-de-acceso' ) : ( 'core' === $v_type ? __( 'Ir a Actualizaciones', 'solutiontech-seguridad-de-acceso' ) : __( 'Ir a Plugins', 'solutiontech-seguridad-de-acceso' ) ) ); ?>
 											</a>
 										<?php else : ?>
 											<span style="color: #dc2626; font-size: 11px; font-weight: 600;">

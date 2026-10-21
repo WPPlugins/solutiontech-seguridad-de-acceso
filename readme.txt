@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.6.0
+Stable tag: 2.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,7 @@ Seguridad de acceso por Solutiontech protects WordPress access and reduces unnec
 
 Main features:
 
+* Escudo Activo Micro-WAF y Detección PHP2Shell (CVE-2026-109618 y CVE-2026-109619): Inspección y bloqueo en tiempo real de vectores de ejecución remota de código (RCE) contra el motor PHP basados en manipulación de `PHP_SESSION_UPLOAD_PROGRESS` y anomalías de cabecera en peticiones `multipart/form-data`, con incorporación inmediata a la lista negra permanente y evaluación dinámica en el Escáner CVE.
 * Centinela de Integridad de Base de Datos (Ghost Admin Sentinel): Mantiene una firma criptográfica HMAC-SHA256 de los IDs de administradores legítimos para detectar, degradar a Suscriptor y poner en cuarentena cuentas administradoras fantasma inyectadas directamente en `wp_usermeta` por ataques de inyección SQL.
 * Escudo de Opciones Críticas de WordPress (`default_role`, `users_can_register`, `admin_email`, `siteurl`, `home`): Bloquea y revierte automáticamente cualquier intento de sabotaje o alteración por SQL Injection sobre las opciones maestras de registro, rol por defecto y URLs del sitio.
 * Vigilancia y Cuarentena de Administradores Rebeldes (Rogue Admin Watchdog): Neutraliza automáticamente cuentas de administrador creadas mediante exploits o inyecciones en plugins de terceros, bloqueando la IP y revocando privilegios de inmediato.
@@ -226,6 +227,13 @@ The plugin does not send telemetry to Solutiontech. Optional security modules st
 4. Interactive Live Forensic Audit Log with instant search, category filtering, and CSV export.
 
 == Changelog ==
+
+= 2.7.0 =
+* Escudo Activo Micro-WAF contra PHP2Shell (CVE-2026-109618 y CVE-2026-109619): Inspección y neutralización en tiempo real de peticiones maliciosas que intentan explotar las fallas de corrupción de memoria OOM (`longjmp`) y estado global obsoleto / use-after-free en procesos worker PHP mediante manipulación de `PHP_SESSION_UPLOAD_PROGRESS` y desbordamiento/inyección de bytes nulos en cabeceras `multipart/form-data`. Auto-bloqueo e incorporación de la IP hostil a la lista negra permanente con alerta crítica.
+* Detección Heurística y Auditoría en Escáner CVE: Integración nativa de la auditoría del motor PHP del servidor (`php-runtime`) evaluando la versión en ejecución frente a las ramas parcheadas oficiales (PHP 8.2.35+, 8.3.36+, 8.4.27+, 8.5.12+) y el estado de la directiva `session.upload_progress.enabled`.
+* Tarjeta de Diagnóstico y Guía de Mitigación del Servidor: Nuevo panel interactivo `#st-card-php2shell` en Diagnóstico con visualización de estado en tiempo real, versión PHP actual, directivas activas y comandos de mitigación inmediata para `php.ini`, Apache (`.htaccess`) y Nginx FastCGI.
+* Nueva Verificación Oficial en Salud del Sitio: Incorporación de la prueba "Protección del Servidor frente a PHP2Shell (CVE-2026-109618 / 19)" en Herramientas > Salud del Sitio de WordPress, reportando advertencias calibradas y estado de mitigación WAF.
+* Integración en Perfiles de Blindaje: Habilitación por defecto de `waf_block_php2shell` en los 4 perfiles preestablecidos de seguridad (Básico, Recomendado, Tienda / WooCommerce y Blindaje Total).
 
 = 2.6.0 =
 * Centinela de Administradores Fantasma por Inyección SQL (Ghost Admin Sentinel): Mantiene una línea base sellada con firma criptográfica HMAC-SHA256 de los IDs de administradores legítimos. Detecta cuentas con privilegios de Administrador inyectadas directamente en la base de datos (`wp_usermeta`) mediante SQL Injection que se hayan saltado los hooks de PHP, degradándolas automáticamente a Suscriptor, destruyendo sus sesiones y aislándolas en cuarentena de seguridad.
