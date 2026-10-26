@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.7.0
+Stable tag: 2.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,7 +59,7 @@ Main features:
 * Individual session revocation, single-session policy, and optional inactivity timeout.
 * Optional alerts when a user signs in from a new device.
 * 404 monitor with retention, entry limits, and direct conversion to a redirect rule.
-* Same-site redirect manager supporting 301, 302, 307, and 308 responses.
+* Redirect manager supporting internal and external 301, 302, 307, and 308 destinations.
 * Optional custom login URL and random URL regeneration.
 * Protection against direct access to wp-login.php and wp-admin for visitors.
 * Configurable login attempt limiting by IP address using WordPress transients.
@@ -172,7 +172,7 @@ The plugin includes diagnostics and dedicated handling for these environments. O
 
 = Which redirect types are supported? =
 
-The redirect manager supports 301, 302, 307, and 308. The source and destination must belong to the current site's domain. External hosts, duplicates, loops, and critical WordPress routes are rejected.
+The redirect manager supports 301, 302, 307, and 308 status codes. The source path must belong to the current site, while destinations can be internal routes or external URLs. Loops, duplicates, and critical WordPress routes are protected.
 
 = How does session management work? =
 
@@ -227,6 +227,10 @@ The plugin does not send telemetry to Solutiontech. Optional security modules st
 4. Interactive Live Forensic Audit Log with instant search, category filtering, and CSV export.
 
 == Changelog ==
+
+= 2.7.1 =
+* Redirecciones hacia URLs Externas: Soporte completo para redirigir desde cualquier ruta de origen de este sitio hacia destinos externos absolutos (`http://` y `https://`), manteniendo la protección estricta del origen local y neutralizando bucles o accesos a funciones reservadas.
+* Mensajes y Ayudas Actualizados: Clarificación del aviso de validación de destino en el formulario y panel de redirecciones para reflejar el soporte de destinos internos y enlaces externos hacia otros dominios.
 
 = 2.7.0 =
 * Escudo Activo Micro-WAF contra PHP2Shell (CVE-2026-109618 y CVE-2026-109619): Inspección y neutralización en tiempo real de peticiones maliciosas que intentan explotar las fallas de corrupción de memoria OOM (`longjmp`) y estado global obsoleto / use-after-free en procesos worker PHP mediante manipulación de `PHP_SESSION_UPLOAD_PROGRESS` y desbordamiento/inyección de bytes nulos en cabeceras `multipart/form-data`. Auto-bloqueo e incorporación de la IP hostil a la lista negra permanente con alerta crítica.

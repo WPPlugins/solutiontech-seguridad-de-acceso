@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Protects WordPress access with a custom login URL, rate limiting, session controls, redirects, auditing, and optional content protection.
- * Version:           2.7.0
+ * Version:           2.7.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -29,7 +29,7 @@ require_once __DIR__ . '/includes/class-cve-scanner.php';
 require_once __DIR__ . '/includes/class-agency-network.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                          = '2.7.0';
+	const VERSION                          = '2.7.1';
 	const OPTION_SLUG                      = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS                  = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS                      = 'solutiontech_seguridad_acceso_logs';
@@ -4726,18 +4726,6 @@ final class Solutiontech_Seguridad_Acceso {
 			return new WP_Error( 'invalid_redirect_destination', __( 'El destino no puede incluir credenciales en la URL.', 'solutiontech-seguridad-de-acceso' ) );
 		}
 
-		$home_parts  = wp_parse_url( home_url( '/' ) );
-		$home_host   = is_array( $home_parts ) && isset( $home_parts['host'] ) ? strtolower( $home_parts['host'] ) : '';
-		$home_scheme = is_array( $home_parts ) && isset( $home_parts['scheme'] ) ? strtolower( $home_parts['scheme'] ) : 'https';
-		$target_host = strtolower( $parts['host'] );
-		$target_scheme = strtolower( $parts['scheme'] );
-		$home_port   = isset( $home_parts['port'] ) ? absint( $home_parts['port'] ) : ( 'https' === $home_scheme ? 443 : 80 );
-		$target_port = isset( $parts['port'] ) ? absint( $parts['port'] ) : ( 'https' === $target_scheme ? 443 : 80 );
-		$default_web_ports = in_array( $home_port, array( 80, 443 ), true ) && in_array( $target_port, array( 80, 443 ), true );
-		if ( '' === $home_host || $home_host !== $target_host || ( $home_port !== $target_port && ! $default_web_ports ) ) {
-			return new WP_Error( 'external_redirect_destination', __( 'La URL de destino debe pertenecer al dominio de este sitio WordPress.', 'solutiontech-seguridad-de-acceso' ) );
-		}
-
 		return $url;
 	}
 
@@ -5954,7 +5942,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			'deleted'             => array( 'success', __( 'La redirección fue eliminada.', 'solutiontech-seguridad-de-acceso' ) ),
 			'toggled'             => array( 'success', __( 'El estado de la redirección fue actualizado.', 'solutiontech-seguridad-de-acceso' ) ),
 			'invalid_source'      => array( 'error', __( 'No fue posible guardar la regla: revisa la URL de origen.', 'solutiontech-seguridad-de-acceso' ) ),
-			'invalid_destination' => array( 'error', __( 'No fue posible guardar la regla: el destino debe pertenecer al dominio de este sitio.', 'solutiontech-seguridad-de-acceso' ) ),
+			'invalid_destination' => array( 'error', __( 'No fue posible guardar la regla: revisa la URL de destino.', 'solutiontech-seguridad-de-acceso' ) ),
 			'duplicate'           => array( 'error', __( 'Ya existe una redirección para esa ruta de origen.', 'solutiontech-seguridad-de-acceso' ) ),
 			'cycle'               => array( 'error', __( 'La regla produciría un bucle de redirecciones y no fue guardada.', 'solutiontech-seguridad-de-acceso' ) ),
 			'limit'               => array( 'error', __( 'Se alcanzó el máximo de 100 redirecciones.', 'solutiontech-seguridad-de-acceso' ) ),
@@ -5969,7 +5957,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			<div class="st-redirect-builder">
 				<div class="st-redirect-builder-head">
 					<span class="dashicons dashicons-admin-links" aria-hidden="true"></span>
-					<div><h2><?php echo $edit_rule ? esc_html__( 'Editar redirección', 'solutiontech-seguridad-de-acceso' ) : ( $source_404_id ? esc_html__( 'Resolver error 404', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Añadir una redirección', 'solutiontech-seguridad-de-acceso' ) ); ?></h2><p><?php echo $source_404_id ? esc_html__( 'Elige una URL de destino para que la ruta deje de responder con un error 404.', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Envía una ruta específica hacia otra URL del mismo sitio.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+					<div><h2><?php echo $edit_rule ? esc_html__( 'Editar redirección', 'solutiontech-seguridad-de-acceso' ) : ( $source_404_id ? esc_html__( 'Resolver error 404', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Añadir una redirección', 'solutiontech-seguridad-de-acceso' ) ); ?></h2><p><?php echo $source_404_id ? esc_html__( 'Elige una URL de destino para que la ruta deje de responder con un error 404.', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Envía una ruta específica hacia otra URL interna o externa.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
 				</div>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="solutiontech_seguridad_acceso_save_redirect">
@@ -5981,7 +5969,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<span class="st-redirect-arrow dashicons dashicons-arrow-right-alt" aria-hidden="true"></span>
 						<label><span><?php esc_html_e( '…a una URL específica:', 'solutiontech-seguridad-de-acceso' ); ?></span><input type="text" name="redirect_destination" value="<?php echo esc_attr( $form_rule['destination'] ); ?>" placeholder="https://ejemplo.cl/nueva-pagina/" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="2048" required></label>
 					</div>
-					<p class="description st-redirect-help"><?php esc_html_e( 'El origen y el destino deben pertenecer al dominio actual. El origen se compara por su ruta, sin distinguir la barra final.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					<p class="description st-redirect-help"><?php esc_html_e( 'El origen debe pertenecer al dominio actual. El destino puede ser una ruta interna o una URL externa completa. El origen se compara por su ruta, sin distinguir la barra final.', 'solutiontech-seguridad-de-acceso' ); ?></p>
 					<details class="st-redirect-advanced" <?php echo $edit_rule ? 'open' : ''; ?>>
 						<summary><?php esc_html_e( 'Mostrar opciones avanzadas', 'solutiontech-seguridad-de-acceso' ); ?></summary>
 						<div class="st-redirect-advanced-grid">

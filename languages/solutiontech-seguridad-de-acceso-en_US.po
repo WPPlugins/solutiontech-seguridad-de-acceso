@@ -14,6 +14,7 @@ msgstr ""
 "X-Generator: Solutiontech i18n Engine\n"
 
 #: generated
+#: generated
 msgid " en toda la red"
 msgstr " network-wide"
 
@@ -843,7 +844,7 @@ msgstr "No client API keys have been issued on this Hub server yet."
 
 #: generated
 msgid "Aún no se han recibido ataques neutralizados desde sitios clientes ni se han detectado incidentes en este servidor. Cuando un sitio conectado bloquee un ataque (WAF, Honeypot o Fuerza Bruta) aparecerá aquí de inmediato. Puedes pulsar el botón «Simular Amenaza de Prueba» para verificar el funcionamiento."
-msgstr "No neutralized attacks have been received from client sites nor have incidents been detected on this server yet. When a connected site blocks an attack (WAF, Honeypot, or Brute Force) it will appear here immediately. You can click the \\\\"
+msgstr "No neutralized attacks have been received from client sites nor have incidents been detected on this server yet. When a connected site blocks an attack (WAF, Honeypot, or Brute Force) it will appear here immediately. You can click the \\\\\\\\"
 
 #: generated
 msgid "BLOQUEOS WAF (FIREWALL)"
@@ -2114,12 +2115,12 @@ msgid "El motor PHP del servidor (%s) cuenta con parche contra PHP2Shell (CVE-20
 msgstr "Server PHP runtime (%s) is patched against PHP2Shell (CVE-2026-109618 / 19)"
 
 #: generated
-msgid "El origen debe ser una URL HTTP(S) del sitio actual o una ruta relativa."
-msgstr "The source must be an HTTP(S) URL of the current site or a relative path."
+msgid "El origen debe pertenecer al dominio actual. El destino puede ser una ruta interna o una URL externa completa. El origen se compara por su ruta, sin distinguir la barra final."
+msgstr "The source must belong to the current domain. The destination can be an internal path or a full external URL. The source is matched by its path, ignoring trailing slashes."
 
 #: generated
-msgid "El origen y el destino deben pertenecer al dominio actual. El origen se compara por su ruta, sin distinguir la barra final."
-msgstr "The source and destination must belong to the current domain. The source is compared by its path, ignoring the trailing slash."
+msgid "El origen debe ser una URL HTTP(S) del sitio actual o una ruta relativa."
+msgstr "The source must be an HTTP(S) URL of the current site or a relative path."
 
 #: generated
 msgid "El perfil de configuración seleccionado no es válido."
@@ -2290,8 +2291,8 @@ msgid "Envía un código de confirmación por correo para iniciar sesión."
 msgstr "Sends a confirmation code by email to log in."
 
 #: generated
-msgid "Envía una ruta específica hacia otra URL del mismo sitio."
-msgstr "Sends a specific path to another URL on the same site."
+msgid "Envía una ruta específica hacia otra URL interna o externa."
+msgstr "Sends a specific path to another internal or external URL."
 
 #: generated
 msgid "Equilibrio óptimo para sitios de empresas y producción. Añade bloqueo de escáneres, lista negra automática, 2FA para administradores, contraseñas robustas (12+ caracteres), bloqueo XML-RPC y cabeceras HSTS."
@@ -2955,7 +2956,7 @@ msgstr "To:"
 
 #: generated
 msgid "Haz clic en el botón «Escanear ahora» para contrastar la versión de tu núcleo de WordPress, plugins y temas con la base de datos pública global de seguridad."
-msgstr "Click the \\\\"
+msgstr "Click the \\\\\\\\"
 
 #: generated
 msgid "Haz clic en «Actualizar perfil» abajo para guardar y completar la vinculación."
@@ -3416,10 +3417,6 @@ msgstr "The Cyber Defense Network managed by %1$s actively monitors and protects
 #: generated
 msgid "La URL de acceso no está protegida (wp-login.php expuesto)"
 msgstr "The login URL is not protected (wp-login.php exposed)"
-
-#: generated
-msgid "La URL de destino debe pertenecer al dominio de este sitio WordPress."
-msgstr "The destination URL must belong to this WordPress site's domain."
 
 #: generated
 msgid "La URL de origen debe pertenecer a este sitio WordPress."
@@ -4030,8 +4027,8 @@ msgid "No fue posible generar el archivo de configuración."
 msgstr "Could not generate the configuration file."
 
 #: generated
-msgid "No fue posible guardar la regla: el destino debe pertenecer al dominio de este sitio."
-msgstr "Could not save the rule: the destination must belong to this site's domain."
+msgid "No fue posible guardar la regla: revisa la URL de destino."
+msgstr "Could not save rule: check the destination URL."
 
 #: generated
 msgid "No fue posible guardar la regla: revisa la URL de origen."

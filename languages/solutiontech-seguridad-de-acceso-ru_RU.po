@@ -14,6 +14,7 @@ msgstr ""
 "X-Generator: Solutiontech i18n Engine\n"
 
 #: generated
+#: generated
 msgid " en toda la red"
 msgstr " по всей сети"
 
@@ -2114,12 +2115,12 @@ msgid "El motor PHP del servidor (%s) cuenta con parche contra PHP2Shell (CVE-20
 msgstr "Среда выполнения PHP сервера (%s) защищена исправлением от PHP2Shell (CVE-2026-109618 / 19)"
 
 #: generated
-msgid "El origen debe ser una URL HTTP(S) del sitio actual o una ruta relativa."
-msgstr "Исходный адрес должен быть URL HTTP(S) текущего сайта или относительным путём."
+msgid "El origen debe pertenecer al dominio actual. El destino puede ser una ruta interna o una URL externa completa. El origen se compara por su ruta, sin distinguir la barra final."
+msgstr "Источник должен принадлежать текущему домену. Назначение может быть внутренним путем или полным внешним URL. Источник сопоставляется по пути без учета завершающего слэша."
 
 #: generated
-msgid "El origen y el destino deben pertenecer al dominio actual. El origen se compara por su ruta, sin distinguir la barra final."
-msgstr "Исходный и целевой адреса должны принадлежать текущему домену. Исходный адрес сопоставляется по его пути без учёта замыкающего слэша."
+msgid "El origen debe ser una URL HTTP(S) del sitio actual o una ruta relativa."
+msgstr "Исходный адрес должен быть URL HTTP(S) текущего сайта или относительным путём."
 
 #: generated
 msgid "El perfil de configuración seleccionado no es válido."
@@ -2290,8 +2291,8 @@ msgid "Envía un código de confirmación por correo para iniciar sesión."
 msgstr "Отправляет код подтверждения по эл. почте для входа в систему."
 
 #: generated
-msgid "Envía una ruta específica hacia otra URL del mismo sitio."
-msgstr "Перенаправляет определённый путь на другой URL того же сайта."
+msgid "Envía una ruta específica hacia otra URL interna o externa."
+msgstr "Перенаправляет определенный путь на другой внутренний или внешний URL."
 
 #: generated
 msgid "Equilibrio óptimo para sitios de empresas y producción. Añade bloqueo de escáneres, lista negra automática, 2FA para administradores, contraseñas robustas (12+ caracteres), bloqueo XML-RPC y cabeceras HSTS."
@@ -3418,10 +3419,6 @@ msgid "La URL de acceso no está protegida (wp-login.php expuesto)"
 msgstr "URL-адрес входа не защищен (wp-login.php открыт)"
 
 #: generated
-msgid "La URL de destino debe pertenecer al dominio de este sitio WordPress."
-msgstr "URL назначения должен принадлежать домену этого сайта WordPress."
-
-#: generated
 msgid "La URL de origen debe pertenecer a este sitio WordPress."
 msgstr "Исходный URL должен принадлежать этому сайту WordPress."
 
@@ -4030,8 +4027,8 @@ msgid "No fue posible generar el archivo de configuración."
 msgstr "Не удалось создать файл конфигурации."
 
 #: generated
-msgid "No fue posible guardar la regla: el destino debe pertenecer al dominio de este sitio."
-msgstr "Не удалось сохранить правило: назначение должно принадлежать домену этого сайта."
+msgid "No fue posible guardar la regla: revisa la URL de destino."
+msgstr "Не удалось сохранить правило: проверьте целевой URL."
 
 #: generated
 msgid "No fue posible guardar la regla: revisa la URL de origen."

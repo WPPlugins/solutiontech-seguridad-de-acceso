@@ -14,6 +14,7 @@ msgstr ""
 "X-Generator: Solutiontech i18n Engine\n"
 
 #: generated
+#: generated
 msgid " en toda la red"
 msgstr " sur tout le réseau"
 
@@ -2114,12 +2115,12 @@ msgid "El motor PHP del servidor (%s) cuenta con parche contra PHP2Shell (CVE-20
 msgstr "Le moteur PHP du serveur (%s) est corrigé contre PHP2Shell (CVE-2026-109618 / 19)"
 
 #: generated
-msgid "El origen debe ser una URL HTTP(S) del sitio actual o una ruta relativa."
-msgstr "La source doit être une URL HTTP(S) du site actuel ou un chemin relatif."
+msgid "El origen debe pertenecer al dominio actual. El destino puede ser una ruta interna o una URL externa completa. El origen se compara por su ruta, sin distinguir la barra final."
+msgstr "La source doit appartenir au domaine actuel. La destination peut être un chemin interne ou une URL externe complète. La source est comparée par son chemin, sans distinguer la barre oblique finale."
 
 #: generated
-msgid "El origen y el destino deben pertenecer al dominio actual. El origen se compara por su ruta, sin distinguir la barra final."
-msgstr "La source et la destination doivent appartenir au domaine actuel. La source est comparée selon son chemin, sans distinction de barre oblique finale."
+msgid "El origen debe ser una URL HTTP(S) del sitio actual o una ruta relativa."
+msgstr "La source doit être une URL HTTP(S) du site actuel ou un chemin relatif."
 
 #: generated
 msgid "El perfil de configuración seleccionado no es válido."
@@ -2290,8 +2291,8 @@ msgid "Envía un código de confirmación por correo para iniciar sesión."
 msgstr "Envoie un code de confirmation par e-mail pour se connecter."
 
 #: generated
-msgid "Envía una ruta específica hacia otra URL del mismo sitio."
-msgstr "Redirige un chemin spécifique vers une autre URL du même site."
+msgid "Envía una ruta específica hacia otra URL interna o externa."
+msgstr "Redirige un chemin spécifique vers une autre URL interne ou externe."
 
 #: generated
 msgid "Equilibrio óptimo para sitios de empresas y producción. Añade bloqueo de escáneres, lista negra automática, 2FA para administradores, contraseñas robustas (12+ caracteres), bloqueo XML-RPC y cabeceras HSTS."
@@ -3418,10 +3419,6 @@ msgid "La URL de acceso no está protegida (wp-login.php expuesto)"
 msgstr "L’URL de connexion n’est pas protégée (wp-login.php exposé)"
 
 #: generated
-msgid "La URL de destino debe pertenecer al dominio de este sitio WordPress."
-msgstr "L’URL de destination doit appartenir au domaine de ce site WordPress."
-
-#: generated
 msgid "La URL de origen debe pertenecer a este sitio WordPress."
 msgstr "L’URL d’origine doit appartenir à ce site WordPress."
 
@@ -4030,8 +4027,8 @@ msgid "No fue posible generar el archivo de configuración."
 msgstr "Impossible de générer le fichier de configuration."
 
 #: generated
-msgid "No fue posible guardar la regla: el destino debe pertenecer al dominio de este sitio."
-msgstr "Impossible d’enregistrer la règle : la destination doit appartenir au domaine de ce site."
+msgid "No fue posible guardar la regla: revisa la URL de destino."
+msgstr "Impossible d’enregistrer la règle : vérifiez l’URL de destination."
 
 #: generated
 msgid "No fue posible guardar la regla: revisa la URL de origen."

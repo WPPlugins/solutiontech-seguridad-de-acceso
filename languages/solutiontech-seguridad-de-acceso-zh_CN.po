@@ -14,6 +14,7 @@ msgstr ""
 "X-Generator: Solutiontech i18n Engine\n"
 
 #: generated
+#: generated
 msgid " en toda la red"
 msgstr " 在整个网络中"
 
@@ -2114,12 +2115,12 @@ msgid "El motor PHP del servidor (%s) cuenta con parche contra PHP2Shell (CVE-20
 msgstr "服务器 PHP 运行环境 (%s) 已打上抵御 PHP2Shell (CVE-2026-109618 / 19) 的安全补丁"
 
 #: generated
-msgid "El origen debe ser una URL HTTP(S) del sitio actual o una ruta relativa."
-msgstr "来源必须是当前站点的 HTTP(S) URL 或相对路径。"
+msgid "El origen debe pertenecer al dominio actual. El destino puede ser una ruta interna o una URL externa completa. El origen se compara por su ruta, sin distinguir la barra final."
+msgstr "来源必须属于当前域名。目标可以是内部路径或完整的外部 URL。来源按路径进行匹配，忽略末尾斜杠。"
 
 #: generated
-msgid "El origen y el destino deben pertenecer al dominio actual. El origen se compara por su ruta, sin distinguir la barra final."
-msgstr "来源和目标必须属于当前域名。来源按路径进行比对，不区分末尾斜杠。"
+msgid "El origen debe ser una URL HTTP(S) del sitio actual o una ruta relativa."
+msgstr "来源必须是当前站点的 HTTP(S) URL 或相对路径。"
 
 #: generated
 msgid "El perfil de configuración seleccionado no es válido."
@@ -2290,8 +2291,8 @@ msgid "Envía un código de confirmación por correo para iniciar sesión."
 msgstr "通过邮件发送用于登录的确认验证码。"
 
 #: generated
-msgid "Envía una ruta específica hacia otra URL del mismo sitio."
-msgstr "将特定路径重定向到同站点的另一个 URL。"
+msgid "Envía una ruta específica hacia otra URL interna o externa."
+msgstr "将特定路径重定向到其他内部或外部 URL。"
 
 #: generated
 msgid "Equilibrio óptimo para sitios de empresas y producción. Añade bloqueo de escáneres, lista negra automática, 2FA para administradores, contraseñas robustas (12+ caracteres), bloqueo XML-RPC y cabeceras HSTS."
@@ -3418,10 +3419,6 @@ msgid "La URL de acceso no está protegida (wp-login.php expuesto)"
 msgstr "登录 URL 未受保护（wp-login.php 已暴露）"
 
 #: generated
-msgid "La URL de destino debe pertenecer al dominio de este sitio WordPress."
-msgstr "目标 URL 必须属于此 WordPress 站点的域名。"
-
-#: generated
 msgid "La URL de origen debe pertenecer a este sitio WordPress."
 msgstr "源 URL 必须属于此 WordPress 站点。"
 
@@ -4030,8 +4027,8 @@ msgid "No fue posible generar el archivo de configuración."
 msgstr "无法生成配置文件。"
 
 #: generated
-msgid "No fue posible guardar la regla: el destino debe pertenecer al dominio de este sitio."
-msgstr "无法保存规则：目标必须属于此站点的域名。"
+msgid "No fue posible guardar la regla: revisa la URL de destino."
+msgstr "无法保存规则：请检查目标 URL。"
 
 #: generated
 msgid "No fue posible guardar la regla: revisa la URL de origen."
