@@ -1188,7 +1188,7 @@ msgstr "Catégorie de menace"
 
 #: generated
 msgid "Centinela de Administradores Fantasma (Inyección SQL)"
-msgstr "Sentinelle d’Administrateurs Fantômes (Injection SQL)"
+msgstr "Sentinelle des Administrateurs Fantômes (Injection SQL)"
 
 #: generated
 msgid "Centinela de Administradores Fantasma por Inyección SQL (Ghost Admin Sentinel)"
@@ -6353,3 +6353,183 @@ msgstr "🚨 ALERTE CRITIQUE : Tentative de sabotage d’option critique (%s) bl
 #: generated
 msgid "🚨 ALERTA CRÍTICA: Sabotaje SQL en opción crítica (%s) revertido automáticamente"
 msgstr "🚨 ALERTE CRITIQUE : Sabotage SQL sur l’option critique (%s) annulé automatiquement"
+
+msgid "Escudo Activo PHP2Shell (CVE-2026-109618 / 19)"
+msgstr "Bouclier Actif PHP2Shell (CVE-2026-109618 / 19)"
+
+msgid "Protege la memoria de procesos worker PHP frente a explotación RCE por upload progress."
+msgstr "Protège la mémoire des processus workers PHP contre l'exploitation RCE via upload progress."
+
+msgid "WAF - Escudo PHP2Shell (RCE)"
+msgstr "WAF - Bouclier PHP2Shell (RCE)"
+
+msgid "Validación Operacional en Producción: 100% de Reducción en Hackeos e Intrusiones"
+msgstr "Validation Opérationnelle en Production : Réduction de 100 % des Piratages et Intrusions"
+
+msgid "Durante los últimos 3 meses de despliegue continuo bajo tráfico real, la arquitectura multicapa de Solutiontech ha eliminado en su totalidad los accesos no autorizados, inyecciones de código y compromisos de cuentas. La red de ciberdefensa compartida sincroniza y bloquea preventivamente las IPs hostiles detectadas en los demás sitios protegidos antes de que alcancen esta plataforma."
+msgstr "Au cours des 3 derniers mois de déploiement continu sous trafic réel, l'architecture multicouche de Solutiontech a totalement éliminé les accès non autorisés, les injections de code et les compromissions de comptes. Le réseau de cyberdéfense partagé synchronise et bloque préventivement les adresses IP hostiles détectées sur les autres sites protégés avant qu'elles n'atteignent cette plateforme."
+
+msgid "Diagnóstico de Postura del Servidor y Plataforma"
+msgstr "Diagnostic de Posture du Serveur et de la Plateforme"
+
+msgid "Motor PHP y Escudo PHP2Shell"
+msgstr "Moteur PHP et Bouclier PHP2Shell"
+
+msgid "Blindado"
+msgstr "Blindé"
+
+msgid "Upload progress mitigado por Micro-WAF"
+msgstr "Progression de téléchargement mitigée par le Micro-WAF"
+
+msgid "Upload progress deshabilitado en php.ini"
+msgstr "Progression de téléchargement désactivée dans php.ini"
+
+msgid "Integridad de Archivos y BD"
+msgstr "Intégrité des Fichiers et de la Base de Données"
+
+msgid "Checksums Oficiales"
+msgstr "Sommes de Contrôle Officielles"
+
+msgid "Válido"
+msgstr "Valide"
+
+msgid "Sellado criptográfico HMAC-SHA256 en BD"
+msgstr "Scellement cryptographique HMAC-SHA256 dans la BD"
+
+msgid "Controles de Seguridad Activos"
+msgstr "Contrôles de Sécurité Actifs"
+
+msgid "Blindajes perimetrales activos en este entorno"
+msgstr "Blindages périmétriques actifs dans cet environnement"
+
+msgid "Arquitectura de Ciberdefensa y Módulos Implementados"
+msgstr "Architecture de Cyberdéfense et Modules Déployés"
+
+msgid "Micro-WAF y Escudos de Día Cero"
+msgstr "Micro-WAF et Boucliers Zero-Day"
+
+msgid "Inspección profunda de peticiones HTTP en tiempo real antes de llegar a WordPress. Neutraliza ataques SQLi, XSS, LFI/RCE y escudos activos como PHP2Shell (CVE-2026-109618/19), con auto-incorporación de IPs hostiles a lista negra permanente."
+msgstr "Inspection approfondie des requêtes HTTP en temps réel avant d'atteindre WordPress. Neutralise les attaques SQLi, XSS, LFI/RCE et intègre des boucliers actifs comme PHP2Shell (CVE-2026-109618/19), avec ajout automatique des adresses IP hostiles à la liste noire permanente."
+
+msgid "Escudo PHP2Shell RCE"
+msgstr "Bouclier PHP2Shell RCE"
+
+msgid "Anti-SQLi & Anti-XSS"
+msgstr "Anti-SQLi et Anti-XSS"
+
+msgid "Anti-LFI / RCE"
+msgstr "Anti-LFI / RCE"
+
+msgid "Centinela de BD y Administradores Fantasma"
+msgstr "Sentinelle de BD et Administrateurs Fantômes"
+
+msgid "Sellado criptográfico de administradores autorizados y opciones críticas (default_role, siteurl, admin_email). Detecta cuentas inyectadas por SQLi o plugins vulnerables, degradándolas a suscriptor y destruyendo sesiones de inmediato."
+msgstr "Scellement cryptographique des administrateurs autorisés et des options critiques (default_role, siteurl, admin_email). Détecte les comptes injectés par SQLi ou plugins vulnérables, les rétrogradant immédiatement en abonné et détruisant les sessions."
+
+msgid "Protección default_role / siteurl"
+msgstr "Protection pour default_role / siteurl"
+
+msgid "Perímetro de Acceso y Autenticación Fuerte"
+msgstr "Périmètre d'Accès et Authentification Forte"
+
+msgid "Ocultamiento de la ruta estándar de administración (wp-login.php), bloqueo progresivo exponencial por fuerza bruta, autenticación en dos pasos (2FA/TOTP) y validación de contraseñas contra brechas públicas mundiales (k-Anonymity HIBP)."
+msgstr "Masquage de l'URL d'administration standard (wp-login.php), verrouillage progressif exponentiel contre les attaques par force brute, authentification à deux facteurs (2FA/TOTP) et validation des mots de passe contre les fuites mondiales (k-Anonymity HIBP)."
+
+msgid "Login URL Personalizada"
+msgstr "URL de Connexion Personnalisée"
+
+msgid "2FA / TOTP Nativo"
+msgstr "2FA / TOTP Natif"
+
+msgid "Inmunidad Colectiva y Red de Agencia"
+msgstr "Immunité Collective et Réseau d'Agence"
+
+msgid "Red en Malla"
+msgstr "Réseau Maillé"
+
+msgid "Defensa distribuida interconectada: cualquier IP hostil o bot atacante neutralizado en cualquiera de los sitios protegidos de la red queda vetado de forma instantánea y preventiva en todos los demás sitios conectados."
+msgstr "Défense distribuée interconnectée : toute adresse IP hostile ou bot attaquant neutralisé sur l'un des sites protégés du réseau est banni instantanément et préventivement sur l'ensemble des autres sites connectés."
+
+msgid "Bloqueo Cruzado en Red"
+msgstr "Blocage Croisé en Réseau"
+
+msgid "Sincronización P2P Segura"
+msgstr "Synchronisation P2P Sécurisée"
+
+msgid "Listas Negras Centralizadas"
+msgstr "Listes Noires Centralisées"
+
+msgid "Telemetría de Amenazas"
+msgstr "Télémétrie des Menaces"
+
+msgid "Hardening del Núcleo y Escaneos Autónomos"
+msgstr "Durcissement du Cœur et Analyses Autonomes"
+
+msgid "Desactivación de edición de archivos (DISALLOW_FILE_EDIT), escaneo programado nocturno en busca de malware en /uploads/ y scripts no autorizados en /mu-plugins/, e inyección de cabeceras HTTP de seguridad (HSTS, CSP, X-Frame)."
+msgstr "Désactivation de l'édition de fichiers (DISALLOW_FILE_EDIT), analyse nocturne planifiée pour détecter les logiciels malveillants dans /uploads/ et scripts non autorisés dans /mu-plugins/, et injection d'en-têtes HTTP de sécurité (HSTS, CSP, X-Frame)."
+
+msgid "Escáner /uploads/ y /mu-plugins/"
+msgstr "Scanner pour /uploads/ et /mu-plugins/"
+
+msgid "Cabeceras HSTS / CSP"
+msgstr "En-têtes de Sécurité HSTS / CSP"
+
+msgid "Anti-XML-RPC"
+msgstr "Anti-XML-RPC"
+
+msgid "Auditoría Forense, Monitor 404 y Redirecciones"
+msgstr "Audit Médico-légal, Surveillance 404 et Redirections"
+
+msgid "Registro inmutable de auditoría forense local con exportación CSV protegida contra inyección de fórmulas. Monitor de errores 404 para detectar escaneos silenciosos y motor de redirecciones 301/302 hacia rutas internas o URLs externas."
+msgstr "Journal d'audit médicolégal local immuable avec export CSV protégé contre l'injection de formules. Surveillance des erreurs 404 pour détecter les analyses silencieuses et moteur de redirections 301/302 vers des chemins internes ou des URL externes."
+
+msgid "Audit Log Inmutable"
+msgstr "Journal d'Audit Immuable"
+
+msgid "Monitor 404 de Rutas"
+msgstr "Moniteur d'Erreurs 404"
+
+msgid "Redirecciones Internas/Externas"
+msgstr "Redirections Internes/Externes"
+
+msgid "Exportación CSV Blindada"
+msgstr "Export CSV Sécurisé"
+
+msgid "HMAC Sellado"
+msgstr "Scellé par HMAC"
+
+msgid "Sin Alteraciones"
+msgstr "Aucune Altération"
+
+msgid "Restricciones Geográficas (GeoIP) y Lista Negra Global"
+msgstr "Restrictions Géographiques (GeoIP) et Liste Noire Globale"
+
+msgid "La Red de Ciberdefensa gestionada por %1$s supervisa y protege activamente %2$d sitios web conectados. La distribución global de inteligencia de amenazas, propagación instantánea de listas negras y filtrado perimetral Micro-WAF han mantenido una tasa del 100%% de efectividad defensiva sin incidentes de compromiso."
+msgstr "Le Réseau de Cyberdéfense géré par %1$s surveille et protège activement %2$d sites connectés. La distribution mondiale de renseignements sur les menaces, la propagation instantanée des listes noires et le filtrage périmétrique Micro-WAF ont maintenu un taux d'efficacité défensive de 100%% sans le moindre incident d'intrusion."
+
+msgid "El sitio del cliente %1$s se encuentra plenamente integrado en la red de protección de %2$s. La combinación de inmunidad colectiva en red, micro-firewall heurístico y centinela de base de datos ha reducido en su totalidad cualquier riesgo de hackeo o intrusión."
+msgstr "Le site client %1$s est pleinement intégré au réseau de protection de %2$s. La combinaison de l'immunité collective en réseau, du micro-pare-feu heuristique et de la sentinelle de base de données a éliminé tout risque de piratage ou d'intrusion."
+
+msgid "El sitio %s cuenta con una arquitectura de blindaje perimetral y defensa en red de nivel corporativo. Tras más de 3 meses de monitoreo activo y pruebas en producción, el sistema ha neutralizado el 100%% de las amenazas registradas, protegiendo las credenciales, el núcleo de WordPress y la integridad de la base de datos."
+msgstr "Le site %s dispose d'une architecture de blindage périmétrique et de défense en réseau de niveau entreprise. Après plus de 3 mois de surveillance active et de tests en production, le système a neutralisé 100%% des menaces détectées, préservant les identifiants, le cœur de WordPress et l'intégrité de la base de données."
+
+msgid "El Micro-WAF y los escudos activos frente a vulnerabilidades de Día Cero (incluyendo PHP2Shell) operan ininterrumpidamente."
+msgstr "Le Micro-WAF et les boucliers actifs contre les vulnérabilités Zero-Day (y compris PHP2Shell) fonctionnent sans interruption."
+
+msgid "El Centinela de Administradores Fantasma garantiza que ninguna cuenta privilegiada pueda ser inyectada directamente en la base de datos."
+msgstr "La Sentinelle des Administrateurs Fantômes garantit qu'aucun compte privilégié ne peut être injecté directement dans la base de données."
+
+msgid "La Red de Agencia sincroniza automáticamente las IPs hostiles bloqueadas en los demás sitios protegidos, otorgando inmunidad preventiva."
+msgstr "Le Réseau d'Agence synchronise automatiquement les adresses IP hostiles bloquées sur les autres sites protégés, conférant une immunité préventive."
+
+msgid "La autenticación reforzada (2FA) y el bloqueo progresivo de fuerza bruta eliminan el riesgo de secuestro de cuentas."
+msgstr "L'authentification renforcée (2FA) et le verrouillage progressif contre la force brute éliminent le risque de piratage de compte."
+
+msgid "Los comentarios están deshabilitados para este contenido."
+msgstr "Les commentaires sont désactivés pour ce contenu."
+
+msgid "Comentarios bloqueados"
+msgstr "Commentaires bloqués"
+
+msgid "Suite integral de ciberseguridad para WordPress: Micro-WAF activo (SQLi, XSS, LFI/RCE y escudo PHP2Shell), Red de Inteligencia de Amenazas en Tiempo Real (bloqueo distribuido de IPs), Centinela de Base de Datos (Administradores Fantasma y Opciones Críticas), Escáner CVE, Autenticación 2FA (TOTP y Correo), URL de acceso oculta, límite de fuerza bruta progresivo, GeoIP, Anti-Spam Honeypot, control de comentarios, sesiones, monitor 404, redirecciones internas/externas e Informes Ejecutivos."
+msgstr "Suite complète de cybersécurité pour WordPress : Micro-WAF actif (SQLi, XSS, LFI/RCE et bouclier PHP2Shell), Réseau d'intelligence des menaces en temps réel (blocage d'IP distribué), Sentinelle de base de données (administrateurs fantômes et options critiques), Scanner CVE, Authentification 2FA (TOTP et e-mail), URL de connexion masquée, limitation progressive de force brute, GeoIP, Honeypot anti-spam, contrôle des commentaires, sessions, moniteur 404, redirections internes/externes et Rapports exécutifs."

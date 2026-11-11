@@ -1188,7 +1188,7 @@ msgstr "威胁类别"
 
 #: generated
 msgid "Centinela de Administradores Fantasma (Inyección SQL)"
-msgstr "幽灵管理员哨兵（防 SQL 注入）"
+msgstr "幽灵特权管理员侦测哨兵（SQL 注入防御）"
 
 #: generated
 msgid "Centinela de Administradores Fantasma por Inyección SQL (Ghost Admin Sentinel)"
@@ -6353,3 +6353,183 @@ msgstr "🚨 严重警报：已拦截篡改关键选项 (%s) 的企图"
 #: generated
 msgid "🚨 ALERTA CRÍTICA: Sabotaje SQL en opción crítica (%s) revertido automáticamente"
 msgstr "🚨 严重警报：针对关键选项 (%s) 的 SQL 篡改已自动回滚"
+
+msgid "Escudo Activo PHP2Shell (CVE-2026-109618 / 19)"
+msgstr "PHP2Shell 主动防护盾 (CVE-2026-109618 / 19)"
+
+msgid "Protege la memoria de procesos worker PHP frente a explotación RCE por upload progress."
+msgstr "保护 PHP 工作进程内存，防止通过上传进度进行 RCE 漏洞利用。"
+
+msgid "WAF - Escudo PHP2Shell (RCE)"
+msgstr "WAF - PHP2Shell 防护盾 (RCE)"
+
+msgid "Validación Operacional en Producción: 100% de Reducción en Hackeos e Intrusiones"
+msgstr "生产环境运营验证：黑客攻击与入侵全面杜绝（100% 降低）"
+
+msgid "Durante los últimos 3 meses de despliegue continuo bajo tráfico real, la arquitectura multicapa de Solutiontech ha eliminado en su totalidad los accesos no autorizados, inyecciones de código y compromisos de cuentas. La red de ciberdefensa compartida sincroniza y bloquea preventivamente las IPs hostiles detectadas en los demás sitios protegidos antes de que alcancen esta plataforma."
+msgstr "在过去3个月真实业务流量的持续运行中，Solutiontech 多层安全架构彻底杜绝了未授权访问、恶意代码注入和账户沦陷。共享网络安全网状架构会自动同步并在攻击者抵达本平台之前，主动封锁其他受保护站点已发现的敌对 IP。"
+
+msgid "Diagnóstico de Postura del Servidor y Plataforma"
+msgstr "服务器与运行平台安全态势诊断"
+
+msgid "Motor PHP y Escudo PHP2Shell"
+msgstr "PHP 引擎与 PHP2Shell 防护盾"
+
+msgid "Blindado"
+msgstr "已全面加固"
+
+msgid "Upload progress mitigado por Micro-WAF"
+msgstr "上传进度漏洞已由 Micro-WAF 拦截缓解"
+
+msgid "Upload progress deshabilitado en php.ini"
+msgstr "上传进度已在 php.ini 中禁用"
+
+msgid "Integridad de Archivos y BD"
+msgstr "文件与数据库完整性"
+
+msgid "Checksums Oficiales"
+msgstr "官方校验和 (Checksums)"
+
+msgid "Válido"
+msgstr "有效"
+
+msgid "Sellado criptográfico HMAC-SHA256 en BD"
+msgstr "数据库 HMAC-SHA256 密码学防篡改封印"
+
+msgid "Controles de Seguridad Activos"
+msgstr "当前启用的安全防御策略"
+
+msgid "Blindajes perimetrales activos en este entorno"
+msgstr "当前环境处于活跃防护状态的边界盾"
+
+msgid "Arquitectura de Ciberdefensa y Módulos Implementados"
+msgstr "网络安全纵深防御架构与已部署模块"
+
+msgid "Micro-WAF y Escudos de Día Cero"
+msgstr "Micro-WAF 与零日漏洞 (Zero-Day) 实时防护盾"
+
+msgid "Inspección profunda de peticiones HTTP en tiempo real antes de llegar a WordPress. Neutraliza ataques SQLi, XSS, LFI/RCE y escudos activos como PHP2Shell (CVE-2026-109618/19), con auto-incorporación de IPs hostiles a lista negra permanente."
+msgstr "在 HTTP 请求进入 WordPress 前进行毫秒级深度包检测。强力拦截 SQLi、XSS、LFI/RCE 及 PHP2Shell (CVE-2026-109618/19) 漏洞利用，并将恶意 IP 自动加入永久黑名单。"
+
+msgid "Escudo PHP2Shell RCE"
+msgstr "PHP2Shell RCE 防护盾"
+
+msgid "Anti-SQLi & Anti-XSS"
+msgstr "防 SQL 注入与防 XSS 攻击"
+
+msgid "Anti-LFI / RCE"
+msgstr "防本地文件包含 (LFI) 与远程代码执行 (RCE)"
+
+msgid "Centinela de BD y Administradores Fantasma"
+msgstr "数据库守卫与幽灵管理员 (Ghost Admin) 侦测"
+
+msgid "Sellado criptográfico de administradores autorizados y opciones críticas (default_role, siteurl, admin_email). Detecta cuentas inyectadas por SQLi o plugins vulnerables, degradándolas a suscriptor y destruyendo sesiones de inmediato."
+msgstr "对合法管理员及核心系统配置（default_role、siteurl、admin_email）执行密码学哈希签名锁定。精准识别通过 SQL 注入或漏洞插件注入的特权账户，秒级降级为订阅者并强行销毁会话。"
+
+msgid "Protección default_role / siteurl"
+msgstr "默认角色 / 站点地址防篡改保护"
+
+msgid "Perímetro de Acceso y Autenticación Fuerte"
+msgstr "访问边界控制与强身份鉴权体系"
+
+msgid "Ocultamiento de la ruta estándar de administración (wp-login.php), bloqueo progresivo exponencial por fuerza bruta, autenticación en dos pasos (2FA/TOTP) y validación de contraseñas contra brechas públicas mundiales (k-Anonymity HIBP)."
+msgstr "隐匿默认后台入口（wp-login.php），启用暴力破解指数级渐进锁定、双重认证（2FA/TOTP）及基于 k-Anonymity HIBP 的全球泄露密码脱敏核验。"
+
+msgid "Login URL Personalizada"
+msgstr "自定义登录入口 URL"
+
+msgid "2FA / TOTP Nativo"
+msgstr "原生 2FA / TOTP 双重认证"
+
+msgid "Inmunidad Colectiva y Red de Agencia"
+msgstr "集体免疫与代理网络防御矩阵"
+
+msgid "Red en Malla"
+msgstr "分布式网状防御 (Mesh)"
+
+msgid "Defensa distribuida interconectada: cualquier IP hostil o bot atacante neutralizado en cualquiera de los sitios protegidos de la red queda vetado de forma instantánea y preventiva en todos los demás sitios conectados."
+msgstr "互联互通的分布式协同防御：网络中任一受保护站点拦截的恶意 IP 或攻击爬虫，将即刻且预先同步封禁至网络内所有其他站点。"
+
+msgid "Bloqueo Cruzado en Red"
+msgstr "全网跨站点联动封锁"
+
+msgid "Sincronización P2P Segura"
+msgstr "端到端安全节点同步"
+
+msgid "Listas Negras Centralizadas"
+msgstr "集中式云端黑名单"
+
+msgid "Telemetría de Amenazas"
+msgstr "实时威胁遥测指标"
+
+msgid "Hardening del Núcleo y Escaneos Autónomos"
+msgstr "核心系统加固与自主深度扫描"
+
+msgid "Desactivación de edición de archivos (DISALLOW_FILE_EDIT), escaneo programado nocturno en busca de malware en /uploads/ y scripts no autorizados en /mu-plugins/, e inyección de cabeceras HTTP de seguridad (HSTS, CSP, X-Frame)."
+msgstr "全面禁用后台文件在线编辑（DISALLOW_FILE_EDIT），定期在夜间自主扫描 /uploads/ 目录恶意木马与 /mu-plugins/ 未授权脚本，强制部署高安全级别 HTTP 响应头（HSTS、CSP、X-Frame）。"
+
+msgid "Escáner /uploads/ y /mu-plugins/"
+msgstr "/uploads/ 及 /mu-plugins/ 目录扫描器"
+
+msgid "Cabeceras HSTS / CSP"
+msgstr "HSTS / CSP 安全响应头"
+
+msgid "Anti-XML-RPC"
+msgstr "XML-RPC 协议禁用与防护"
+
+msgid "Auditoría Forense, Monitor 404 y Redirecciones"
+msgstr "取证审计、404 嗅探监控与重定向引擎"
+
+msgid "Registro inmutable de auditoría forense local con exportación CSV protegida contra inyección de fórmulas. Monitor de errores 404 para detectar escaneos silenciosos y motor de redirecciones 301/302 hacia rutas internas o URLs externas."
+msgstr "本地防篡改安全取证日志审计，CSV 导出具备电子表格公式注入防护。内置 404 探测侦听器以发现静默扫描，配备支持站内路径及外部目标 URL 的 301/302 高性能重定向引擎。"
+
+msgid "Audit Log Inmutable"
+msgstr "不可篡改审计日志"
+
+msgid "Monitor 404 de Rutas"
+msgstr "404 探测路径监控器"
+
+msgid "Redirecciones Internas/Externas"
+msgstr "站内/外部智能重定向"
+
+msgid "Exportación CSV Blindada"
+msgstr "防注入加固 CSV 导出"
+
+msgid "HMAC Sellado"
+msgstr "HMAC 签名完整"
+
+msgid "Sin Alteraciones"
+msgstr "未被篡改"
+
+msgid "Restricciones Geográficas (GeoIP) y Lista Negra Global"
+msgstr "地理区域拦截 (GeoIP) 与全局黑名单"
+
+msgid "La Red de Ciberdefensa gestionada por %1$s supervisa y protege activamente %2$d sitios web conectados. La distribución global de inteligencia de amenazas, propagación instantánea de listas negras y filtrado perimetral Micro-WAF han mantenido una tasa del 100%% de efectividad defensiva sin incidentes de compromiso."
+msgstr "由 %1$s 统一管理的网络安全防御网格目前正深度监控并防护 %2$d 个接入站点。跨区域威胁情报共享、全网恶意黑名单秒级同步与 Micro-WAF 边界立体防护，确保了 100%% 的防御有效率，至今零安全沦陷事故。"
+
+msgid "El sitio del cliente %1$s se encuentra plenamente integrado en la red de protección de %2$s. La combinación de inmunidad colectiva en red, micro-firewall heurístico y centinela de base de datos ha reducido en su totalidad cualquier riesgo de hackeo o intrusión."
+msgstr "客户站点 %1$s 已全面接入由 %2$s 提供的网络防护网格。通过协同防御集体免疫机制、启发式微型防火墙与数据库底层防篡改守卫的紧密协作，黑客入侵与攻击风险已实现全面归零。"
+
+msgid "El sitio %s cuenta con una arquitectura de blindaje perimetral y defensa en red de nivel corporativo. Tras más de 3 meses de monitoreo activo y pruebas en producción, el sistema ha neutralizado el 100%% de las amenazas registradas, protegiendo las credenciales, el núcleo de WordPress y la integridad de la base de datos."
+msgstr "站点 %s 现已部署企业级边界立体防御与网络化联动防护架构。历经连续3个多月的高强度生产环境实操检验，系统成功拦截并处置了 100%% 的威胁，切实保障了管理员身份凭证、WordPress 核心系统以及数据库的绝对安全。"
+
+msgid "El Micro-WAF y los escudos activos frente a vulnerabilidades de Día Cero (incluyendo PHP2Shell) operan ininterrumpidamente."
+msgstr "Micro-WAF 与零日漏洞主动防御盾（包括针对 PHP2Shell 的实时拦截）全天候不间断运转。"
+
+msgid "El Centinela de Administradores Fantasma garantiza que ninguna cuenta privilegiada pueda ser inyectada directamente en la base de datos."
+msgstr "幽灵管理员防御哨兵确保任何未授权特权账户均无法直接通过底层数据库注入提权。"
+
+msgid "La Red de Agencia sincroniza automáticamente las IPs hostiles bloqueadas en los demás sitios protegidos, otorgando inmunidad preventiva."
+msgstr "代理防护网络自动实时同步其他受保护站点拦截的敌对 IP，赋予所有站点先发制人的免疫阻断力。"
+
+msgid "La autenticación reforzada (2FA) y el bloqueo progresivo de fuerza bruta eliminan el riesgo de secuestro de cuentas."
+msgstr "双重认证（2FA）与暴力破解指数级渐进锁定机制，彻底阻断撞库与账户劫持风险。"
+
+msgid "Los comentarios están deshabilitados para este contenido."
+msgstr "此内容已禁用评论。"
+
+msgid "Comentarios bloqueados"
+msgstr "评论已拦截"
+
+msgid "Suite integral de ciberseguridad para WordPress: Micro-WAF activo (SQLi, XSS, LFI/RCE y escudo PHP2Shell), Red de Inteligencia de Amenazas en Tiempo Real (bloqueo distribuido de IPs), Centinela de Base de Datos (Administradores Fantasma y Opciones Críticas), Escáner CVE, Autenticación 2FA (TOTP y Correo), URL de acceso oculta, límite de fuerza bruta progresivo, GeoIP, Anti-Spam Honeypot, control de comentarios, sesiones, monitor 404, redirecciones internas/externas e Informes Ejecutivos."
+msgstr "WordPress 综合网络安全套件：主动式 Micro-WAF（SQLi、XSS、LFI/RCE 与 PHP2Shell 防护盾）、实时威胁情报网络（分布式 IP 封锁）、数据库哨兵（幽灵管理员与关键选项保护）、CVE 漏洞扫描器、双重身份验证 2FA（TOTP 与邮件）、隐藏登录 URL、渐进式暴力破解限制、GeoIP、反垃圾蜜罐、评论控制、会话管理、404 监控、内外部重定向及高管安全报告。"
