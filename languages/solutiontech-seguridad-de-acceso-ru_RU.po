@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Seguridad de Acceso por Solutiontech 2.3.0\n"
 "Report-Msgid-Bugs-To: https://solutiontech.cl/\n"
-"POT-Creation-Date: 2026-11-19 21:57-0300\n"
+"POT-Creation-Date: 2026-11-20 09:31-0300\n"
 "PO-Revision-Date: 2026-09-28T14:22:00+00:00\n"
 "Last-Translator: Solutiontech Security Team <soporte@solutiontech.cl>\n"
 "Language-Team: Solutiontech Security Team\n"
@@ -83,9 +83,9 @@ msgstr "Веб-файрвол приложений (Micro-WAF) заблокир�
 #: solutiontech-seguridad-de-acceso.php:7037
 #: solutiontech-seguridad-de-acceso.php:7506
 #: solutiontech-seguridad-de-acceso.php:7665
-#: solutiontech-seguridad-de-acceso.php:10278
-#: solutiontech-seguridad-de-acceso.php:12024
-#: solutiontech-seguridad-de-acceso.php:12060
+#: solutiontech-seguridad-de-acceso.php:10288
+#: solutiontech-seguridad-de-acceso.php:12034
+#: solutiontech-seguridad-de-acceso.php:12070
 msgid "Dirección IP"
 msgstr "IP-адрес"
 
@@ -101,9 +101,9 @@ msgstr "User-Agent"
 #: solutiontech-seguridad-de-acceso.php:1379
 #: solutiontech-seguridad-de-acceso.php:1497
 #: solutiontech-seguridad-de-acceso.php:4897
-#: solutiontech-seguridad-de-acceso.php:10778
-#: solutiontech-seguridad-de-acceso.php:12676
-#: solutiontech-seguridad-de-acceso.php:13201 includes/class-reports.php:924
+#: solutiontech-seguridad-de-acceso.php:10788
+#: solutiontech-seguridad-de-acceso.php:12686
+#: solutiontech-seguridad-de-acceso.php:13211 includes/class-reports.php:924
 msgid "Fecha / Hora"
 msgstr "Дата / Время"
 
@@ -543,7 +543,7 @@ msgid "Registrada: %s"
 msgstr ""
 
 #: solutiontech-seguridad-de-acceso.php:2522
-#: solutiontech-seguridad-de-acceso.php:12283
+#: solutiontech-seguridad-de-acceso.php:12293
 msgid "Revocar"
 msgstr "Отозвать"
 
@@ -553,6 +553,46 @@ msgstr ""
 
 #: solutiontech-seguridad-de-acceso.php:2556
 msgid "Esperando verificación biométrica o llave FIDO2..."
+msgstr ""
+
+#. translators: %s: Username.
+#: solutiontech-seguridad-de-acceso.php:2665
+#, php-format
+msgid "App Authenticator (TOTP) desvinculada para el usuario “%s”."
+msgstr ""
+
+#. translators: %s: Username.
+#: solutiontech-seguridad-de-acceso.php:2693
+#, php-format
+msgid "Se generó un nuevo lote de 8 códigos de recuperación 2FA para el usuario “%s”."
+msgstr ""
+
+#. translators: %s: Username.
+#: solutiontech-seguridad-de-acceso.php:2723
+#, php-format
+msgid "App Authenticator (TOTP) vinculada exitosamente para el usuario “%s”."
+msgstr ""
+
+#: solutiontech-seguridad-de-acceso.php:2777
+msgid "Generado automáticamente por el plugin Seguridad de Acceso por Solutiontech."
+msgstr ""
+
+#. translators: 1: Country code, 2: Mode ('allow_list' or 'block_list').
+#: solutiontech-seguridad-de-acceso.php:2989
+#, php-format
+msgid "Acceso bloqueado por restricción geográfica GeoIP (País detectado: %1$s, Modo: %2$s)."
+msgstr ""
+
+#: solutiontech-seguridad-de-acceso.php:3000
+msgid "Acceso denegado: las políticas de seguridad de este sitio restringen el acceso desde tu país o región geográfica."
+msgstr ""
+
+#: solutiontech-seguridad-de-acceso.php:3001
+msgid "Acceso Restringido por GeoIP (403)"
+msgstr ""
+
+#: solutiontech-seguridad-de-acceso.php:3017
+msgid "Seguridad de Acceso por Solutiontech"
 msgstr ""
 
 #. translators: 1: Enabled count, 2: Total count
@@ -1336,7 +1376,7 @@ msgstr "Невидимая защита от ботов на основе оце
 
 #: solutiontech-seguridad-de-acceso.php:6149
 #: solutiontech-seguridad-de-acceso.php:8149
-#: solutiontech-seguridad-de-acceso.php:9592
+#: solutiontech-seguridad-de-acceso.php:9602
 msgid "Cloudflare Turnstile"
 msgstr "Cloudflare Turnstile"
 
@@ -1467,7 +1507,7 @@ msgstr "Конфиденциально проверяет через HaveIBeenPw
 
 #: solutiontech-seguridad-de-acceso.php:6261
 #: solutiontech-seguridad-de-acceso.php:8221
-#: solutiontech-seguridad-de-acceso.php:10808
+#: solutiontech-seguridad-de-acceso.php:10818
 msgid "Firewall de Aplicación Web (Micro-WAF)"
 msgstr "Веб-файрвол приложений (Micro-WAF)"
 
@@ -1705,11 +1745,11 @@ msgid "Todavía no hay redirecciones. Añade la primera con el formulario superi
 msgstr "Перенаправлений пока нет. Добавьте первое с помощью формы выше."
 
 #: solutiontech-seguridad-de-acceso.php:6462
-#: solutiontech-seguridad-de-acceso.php:9500
-#: solutiontech-seguridad-de-acceso.php:12025
-#: solutiontech-seguridad-de-acceso.php:12061
-#: solutiontech-seguridad-de-acceso.php:12204
-#: solutiontech-seguridad-de-acceso.php:13127 includes/class-reports.php:862
+#: solutiontech-seguridad-de-acceso.php:9510
+#: solutiontech-seguridad-de-acceso.php:12035
+#: solutiontech-seguridad-de-acceso.php:12071
+#: solutiontech-seguridad-de-acceso.php:12214
+#: solutiontech-seguridad-de-acceso.php:13137 includes/class-reports.php:862
 msgid "Estado"
 msgstr "Статус"
 
@@ -1727,7 +1767,7 @@ msgstr "Добавлено"
 
 #: solutiontech-seguridad-de-acceso.php:6462
 #: solutiontech-seguridad-de-acceso.php:9368
-#: solutiontech-seguridad-de-acceso.php:11629
+#: solutiontech-seguridad-de-acceso.php:11639
 msgid "Tipo"
 msgstr "Тип"
 
@@ -1745,7 +1785,7 @@ msgstr "Использовано"
 #: solutiontech-seguridad-de-acceso.php:8969
 #: solutiontech-seguridad-de-acceso.php:9052
 #: solutiontech-seguridad-de-acceso.php:9410
-#: solutiontech-seguridad-de-acceso.php:12207
+#: solutiontech-seguridad-de-acceso.php:12217
 msgid "Acciones"
 msgstr "Действия"
 
@@ -1809,7 +1849,7 @@ msgid "Usa “Resolver permanentemente” para crear una redirección 301. Borra
 msgstr "Используйте «Устранить навсегда», чтобы создать перенаправление 301. Удаление лишь убирает строку из истории и не исправляет URL."
 
 #: solutiontech-seguridad-de-acceso.php:6519
-#: solutiontech-seguridad-de-acceso.php:9573
+#: solutiontech-seguridad-de-acceso.php:9583
 msgid "Exportar CSV"
 msgstr "Экспорт в CSV"
 
@@ -1977,9 +2017,9 @@ msgstr "Активных сеансов для вашей учётной зап�
 #: solutiontech-seguridad-de-acceso.php:6681
 #: solutiontech-seguridad-de-acceso.php:6699
 #: solutiontech-seguridad-de-acceso.php:6701
-#: solutiontech-seguridad-de-acceso.php:9596
-#: solutiontech-seguridad-de-acceso.php:12474
-#: solutiontech-seguridad-de-acceso.php:12537
+#: solutiontech-seguridad-de-acceso.php:9606
+#: solutiontech-seguridad-de-acceso.php:12484
+#: solutiontech-seguridad-de-acceso.php:12547
 msgid "IP"
 msgstr "IP"
 
@@ -1987,7 +2027,7 @@ msgstr "IP"
 #: solutiontech-seguridad-de-acceso.php:6681
 #: solutiontech-seguridad-de-acceso.php:6699
 #: solutiontech-seguridad-de-acceso.php:6701
-#: solutiontech-seguridad-de-acceso.php:13193
+#: solutiontech-seguridad-de-acceso.php:13203
 msgid "Inicio"
 msgstr "Главная"
 
@@ -1999,7 +2039,7 @@ msgid "Expira"
 msgstr "Истекает"
 
 #: solutiontech-seguridad-de-acceso.php:6681
-#: solutiontech-seguridad-de-acceso.php:9487
+#: solutiontech-seguridad-de-acceso.php:9497
 msgid "Sesión actual"
 msgstr "Текущий сеанс"
 
@@ -2146,19 +2186,19 @@ msgid "Añadida manualmente desde el Centro de Amenazas"
 msgstr "Добавлено вручную из Центра угроз"
 
 #: solutiontech-seguridad-de-acceso.php:7028
-#: solutiontech-seguridad-de-acceso.php:10265
-#: solutiontech-seguridad-de-acceso.php:10332
-#: solutiontech-seguridad-de-acceso.php:13051
+#: solutiontech-seguridad-de-acceso.php:10275
+#: solutiontech-seguridad-de-acceso.php:10342
+#: solutiontech-seguridad-de-acceso.php:13061
 msgid "No fue posible generar el archivo CSV."
 msgstr "Не удалось создать файл CSV."
 
 #: solutiontech-seguridad-de-acceso.php:7035
-#: solutiontech-seguridad-de-acceso.php:10275
+#: solutiontech-seguridad-de-acceso.php:10285
 msgid "Fecha / Hora (UTC)"
 msgstr "Дата / Время (UTC)"
 
 #: solutiontech-seguridad-de-acceso.php:7036
-#: solutiontech-seguridad-de-acceso.php:10276
+#: solutiontech-seguridad-de-acceso.php:10286
 msgid "Fecha / Hora local"
 msgstr "Местная дата / время"
 
@@ -2170,12 +2210,12 @@ msgstr "Категория угрозы"
 #: solutiontech-seguridad-de-acceso.php:7039
 #: solutiontech-seguridad-de-acceso.php:7630
 #: solutiontech-seguridad-de-acceso.php:7667
-#: solutiontech-seguridad-de-acceso.php:11541 includes/class-reports.php:892
+#: solutiontech-seguridad-de-acceso.php:11551 includes/class-reports.php:892
 msgid "Severidad"
 msgstr "Уровень опасности"
 
 #: solutiontech-seguridad-de-acceso.php:7040
-#: solutiontech-seguridad-de-acceso.php:10279
+#: solutiontech-seguridad-de-acceso.php:10289
 msgid "Tipo de Evento"
 msgstr "Тип события"
 
@@ -2403,7 +2443,7 @@ msgid "Último Vector"
 msgstr "Последний вектор"
 
 #: solutiontech-seguridad-de-acceso.php:7509
-#: solutiontech-seguridad-de-acceso.php:12680
+#: solutiontech-seguridad-de-acceso.php:12690
 msgid "Acción Rápida"
 msgstr "Быстрое действие"
 
@@ -2620,7 +2660,7 @@ msgid "Herramientas"
 msgstr "Инструменты"
 
 #: solutiontech-seguridad-de-acceso.php:7748
-#: solutiontech-seguridad-de-acceso.php:9540
+#: solutiontech-seguridad-de-acceso.php:9550
 msgid "Diagnóstico"
 msgstr "Диагностика"
 
@@ -3547,9 +3587,9 @@ msgstr "Проверяемое значение"
 
 #: solutiontech-seguridad-de-acceso.php:8254
 #: solutiontech-seguridad-de-acceso.php:9368
-#: solutiontech-seguridad-de-acceso.php:9471
-#: solutiontech-seguridad-de-acceso.php:12477
-#: solutiontech-seguridad-de-acceso.php:12540
+#: solutiontech-seguridad-de-acceso.php:9481
+#: solutiontech-seguridad-de-acceso.php:12487
+#: solutiontech-seguridad-de-acceso.php:12550
 msgid "Acción"
 msgstr "Действие"
 
@@ -3594,9 +3634,9 @@ msgid "¿Deseas eliminar esta regla personalizada de firewall?"
 msgstr "Вы действительно хотите удалить это пользовательское правило фаервола?"
 
 #: solutiontech-seguridad-de-acceso.php:8296
-#: solutiontech-seguridad-de-acceso.php:12292
-#: solutiontech-seguridad-de-acceso.php:12496
-#: solutiontech-seguridad-de-acceso.php:12559
+#: solutiontech-seguridad-de-acceso.php:12302
+#: solutiontech-seguridad-de-acceso.php:12506
+#: solutiontech-seguridad-de-acceso.php:12569
 msgid "Eliminar"
 msgstr "Удалить"
 
@@ -3893,7 +3933,7 @@ msgstr "Скрывает конфиденциальную информацию �
 #: solutiontech-seguridad-de-acceso.php:8473
 #: solutiontech-seguridad-de-acceso.php:8481
 #: solutiontech-seguridad-de-acceso.php:8493
-#: solutiontech-seguridad-de-acceso.php:10507
+#: solutiontech-seguridad-de-acceso.php:10517
 msgid "Recomendado"
 msgstr "Рекомендуется"
 
@@ -4093,9 +4133,9 @@ msgstr ""
 
 #: solutiontech-seguridad-de-acceso.php:8584
 #: solutiontech-seguridad-de-acceso.php:9410
-#: solutiontech-seguridad-de-acceso.php:9596
-#: solutiontech-seguridad-de-acceso.php:12476
-#: solutiontech-seguridad-de-acceso.php:12539
+#: solutiontech-seguridad-de-acceso.php:9606
+#: solutiontech-seguridad-de-acceso.php:12486
+#: solutiontech-seguridad-de-acceso.php:12549
 msgid "Fecha"
 msgstr "Дата"
 
@@ -4870,7 +4910,7 @@ msgid "¿Mover este MU-Plugin a la Bóveda de Cuarentena segura?"
 msgstr ""
 
 #: solutiontech-seguridad-de-acceso.php:9085
-#: solutiontech-seguridad-de-acceso.php:10836
+#: solutiontech-seguridad-de-acceso.php:10846
 msgid "Centinela de Integridad de Base de Datos (Ghost Admin & Opciones Críticas)"
 msgstr "Страж целостности базы данных (Ghost Admin и критические настройки)"
 
@@ -4936,7 +4976,7 @@ msgid "Seguro / Parcheado"
 msgstr "Безопасно / Исправлено"
 
 #: solutiontech-seguridad-de-acceso.php:9165
-#: solutiontech-seguridad-de-acceso.php:11345
+#: solutiontech-seguridad-de-acceso.php:11355
 msgid "Mitigado por Micro-WAF"
 msgstr "Смягчено с помощью Micro-WAF"
 
@@ -5112,7 +5152,7 @@ msgid "Ruta original"
 msgstr ""
 
 #: solutiontech-seguridad-de-acceso.php:9410
-#: solutiontech-seguridad-de-acceso.php:12475
+#: solutiontech-seguridad-de-acceso.php:12485
 msgid "Motivo"
 msgstr "Причина"
 
@@ -5140,1775 +5180,1775 @@ msgstr ""
 msgid "Cumplimiento"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9468
+#: solutiontech-seguridad-de-acceso.php:9478
 msgid "Cuentas de Administrador inactivas detectadas:"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9471
-#: solutiontech-seguridad-de-acceso.php:9596
+#: solutiontech-seguridad-de-acceso.php:9481
+#: solutiontech-seguridad-de-acceso.php:9606
 msgid "Usuario"
 msgstr "Пользователь"
 
-#: solutiontech-seguridad-de-acceso.php:9471
+#: solutiontech-seguridad-de-acceso.php:9481
 msgid "Correo"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9471
+#: solutiontech-seguridad-de-acceso.php:9481
 msgid "Último acceso"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9477
+#: solutiontech-seguridad-de-acceso.php:9487
 msgid "Sin registro reciente"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9480
+#: solutiontech-seguridad-de-acceso.php:9490
 msgid "¿Degradar este administrador inactivo al rol Suscriptor?"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9484
+#: solutiontech-seguridad-de-acceso.php:9494
 msgid "Degradar a Suscriptor"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9500
+#: solutiontech-seguridad-de-acceso.php:9510
 msgid "Control OWASP / ISO 27001"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9500
+#: solutiontech-seguridad-de-acceso.php:9510
 msgid "Normativa"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9509 includes/class-reports.php:868
+#: solutiontech-seguridad-de-acceso.php:9519 includes/class-reports.php:868
 msgid "Cumple"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9509 includes/class-reports.php:868
+#: solutiontech-seguridad-de-acceso.php:9519 includes/class-reports.php:868
 msgid "Parcial"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9509 includes/class-reports.php:868
+#: solutiontech-seguridad-de-acceso.php:9519 includes/class-reports.php:868
 msgid "Atención"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9526
+#: solutiontech-seguridad-de-acceso.php:9536
 msgid "Motor de Almacenamiento SQL de Alto Rendimiento"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9527
+#: solutiontech-seguridad-de-acceso.php:9537
 msgid "Tablas dedicadas st_audit_logs y st_404_logs para evitar sobrecarga de memoria y autoload en wp_options."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9529
+#: solutiontech-seguridad-de-acceso.php:9539
 msgid "Tablas SQL Activas"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9529
+#: solutiontech-seguridad-de-acceso.php:9539
 msgid "Pendiente"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9534
+#: solutiontech-seguridad-de-acceso.php:9544
 #, php-format
 msgid "Eventos de auditoría indexados en SQL: %d registros."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9535
+#: solutiontech-seguridad-de-acceso.php:9545
 msgid "Verificar / Optimizar Tablas SQL"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9540
+#: solutiontech-seguridad-de-acceso.php:9550
 msgid "Compatibilidad y entorno"
 msgstr "Совместимость и окружение"
 
-#: solutiontech-seguridad-de-acceso.php:9540
+#: solutiontech-seguridad-de-acceso.php:9550
 msgid "Comprobaciones informativas para instalaciones especiales y flujos de acceso."
 msgstr "Информационные проверки для нестандартных установок и процессов входа."
 
-#: solutiontech-seguridad-de-acceso.php:9550
+#: solutiontech-seguridad-de-acceso.php:9560
 msgid "Este diagnóstico no realiza conexiones externas ni modifica la configuración del servidor. Después de cambios de login, prueba siempre acceso, cierre de sesión y recuperación en una ventana privada."
 msgstr "Эта диагностика не выполняет внешних подключений и не изменяет настройки сервера. После изменений настроек входа всегда проверяйте вход, выход и восстановление в приватном окне браузера."
 
-#: solutiontech-seguridad-de-acceso.php:9567
+#: solutiontech-seguridad-de-acceso.php:9577
 msgid "Audit Log reciente"
 msgstr "Последние записи журнала аудита"
 
 #. translators: %d: total SQL log rows
-#: solutiontech-seguridad-de-acceso.php:9567
+#: solutiontech-seguridad-de-acceso.php:9577
 #, php-format
 msgid "Muestra los 50 eventos más recientes de %d registros almacenados en tabla SQL dedicada (retención configurable)."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:9575
+#: solutiontech-seguridad-de-acceso.php:9585
 msgid "¿Vaciar todo el registro de auditoría?"
 msgstr "Очистить весь журнал аудита?"
 
-#: solutiontech-seguridad-de-acceso.php:9578
+#: solutiontech-seguridad-de-acceso.php:9588
 msgid "Vaciar registro"
 msgstr "Очистить журнал"
 
-#: solutiontech-seguridad-de-acceso.php:9582
+#: solutiontech-seguridad-de-acceso.php:9592
 msgid "No hay eventos registrados o el Audit Log está desactivado."
 msgstr "Нет зарегистрированных событий или журнал аудита отключён."
 
-#: solutiontech-seguridad-de-acceso.php:9584
+#: solutiontech-seguridad-de-acceso.php:9594
 msgid "Buscar por usuario, IP o detalle..."
 msgstr "Поиск по пользователю, IP или деталям..."
 
-#: solutiontech-seguridad-de-acceso.php:9586
+#: solutiontech-seguridad-de-acceso.php:9596
 msgid "Todos los tipos de evento"
 msgstr "Все типы событий"
 
-#: solutiontech-seguridad-de-acceso.php:9587
+#: solutiontech-seguridad-de-acceso.php:9597
 msgid "Inicios de sesión y accesos"
 msgstr "Входы в систему и доступы"
 
-#: solutiontech-seguridad-de-acceso.php:9588
+#: solutiontech-seguridad-de-acceso.php:9598
 msgid "Autenticación 2FA"
 msgstr "Аутентификация 2FA"
 
-#: solutiontech-seguridad-de-acceso.php:9589 includes/class-reports.php:728
+#: solutiontech-seguridad-de-acceso.php:9599 includes/class-reports.php:728
 msgid "Bloqueos Micro-WAF"
 msgstr "Блокировки Micro-WAF"
 
-#: solutiontech-seguridad-de-acceso.php:9590
+#: solutiontech-seguridad-de-acceso.php:9600
 msgid "Bloqueos Fuerza Bruta"
 msgstr "Блокировки брутфорса"
 
-#: solutiontech-seguridad-de-acceso.php:9591
+#: solutiontech-seguridad-de-acceso.php:9601
 msgid "Bloqueos GeoIP"
 msgstr "Блокировки GeoIP"
 
-#: solutiontech-seguridad-de-acceso.php:9593
+#: solutiontech-seguridad-de-acceso.php:9603
 msgid "Google reCAPTCHA"
 msgstr "Google reCAPTCHA"
 
-#: solutiontech-seguridad-de-acceso.php:9596
+#: solutiontech-seguridad-de-acceso.php:9606
 msgid "Evento"
 msgstr "Событие"
 
-#: solutiontech-seguridad-de-acceso.php:9596
+#: solutiontech-seguridad-de-acceso.php:9606
 msgid "Detalle"
 msgstr "Подробности"
 
-#: solutiontech-seguridad-de-acceso.php:9613
-#: solutiontech-seguridad-de-acceso.php:10438
+#: solutiontech-seguridad-de-acceso.php:9623
 #: solutiontech-seguridad-de-acceso.php:10448
-#: solutiontech-seguridad-de-acceso.php:10712
-#: solutiontech-seguridad-de-acceso.php:10751
+#: solutiontech-seguridad-de-acceso.php:10458
+#: solutiontech-seguridad-de-acceso.php:10722
+#: solutiontech-seguridad-de-acceso.php:10761
 msgid "No tienes permisos para realizar esta acción."
 msgstr "У вас недостаточно прав для выполнения этого действия."
 
 #. translators: 1: redirect source path, 2: redirect destination URL.
-#: solutiontech-seguridad-de-acceso.php:9702
+#: solutiontech-seguridad-de-acceso.php:9712
 #, php-format
 msgid "Configuró la redirección %1$s hacia %2$s."
 msgstr "Настроил перенаправление %1$s на %2$s."
 
-#: solutiontech-seguridad-de-acceso.php:9726
+#: solutiontech-seguridad-de-acceso.php:9736
 msgid "Cambió el estado de una redirección."
 msgstr "Изменил статус перенаправления."
 
-#: solutiontech-seguridad-de-acceso.php:9750
+#: solutiontech-seguridad-de-acceso.php:9760
 msgid "Eliminó una redirección."
 msgstr "Удалил перенаправление."
 
-#: solutiontech-seguridad-de-acceso.php:9773
+#: solutiontech-seguridad-de-acceso.php:9783
 msgid "Eliminó una URL del monitor de errores 404."
 msgstr "Удалил URL из монитора ошибок 404."
 
-#: solutiontech-seguridad-de-acceso.php:9785
+#: solutiontech-seguridad-de-acceso.php:9795
 msgid "Vació el historial del monitor de errores 404."
 msgstr "Очистил историю мониторинга ошибок 404."
 
 #. translators: %s: username whose individual session was closed.
-#: solutiontech-seguridad-de-acceso.php:9841
+#: solutiontech-seguridad-de-acceso.php:9851
 #, php-format
 msgid "Cerró una sesión individual de la cuenta %s."
 msgstr "Завершил отдельный сеанс учётной записи %s."
 
-#: solutiontech-seguridad-de-acceso.php:9852
+#: solutiontech-seguridad-de-acceso.php:9862
 msgid "Cerró manualmente las demás sesiones de su cuenta."
 msgstr "Вручную завершил остальные сеансы своей учётной записи."
 
 #. translators: %s: username whose sessions were all closed.
-#: solutiontech-seguridad-de-acceso.php:9859
+#: solutiontech-seguridad-de-acceso.php:9869
 #, php-format
 msgid "Cerró todas las sesiones de la cuenta %s."
 msgstr "Завершил все сеансы учётной записи %s."
 
 #. translators: 1: mode (all/others), 2: total user accounts affected
-#: solutiontech-seguridad-de-acceso.php:9919
+#: solutiontech-seguridad-de-acceso.php:9929
 #, php-format
 msgid "Botón de Pánico ejecutado (%1$s): se revocaron las sesiones de %2$d cuenta(s) de usuario."
 msgstr "Кнопка тревоги активирована (%1$s): отозваны сессии для %2$d учётной(ых) записи(ей)."
 
-#: solutiontech-seguridad-de-acceso.php:9920
+#: solutiontech-seguridad-de-acceso.php:9930
 msgid "todo el sitio"
 msgstr "весь сайт"
 
-#: solutiontech-seguridad-de-acceso.php:9920
+#: solutiontech-seguridad-de-acceso.php:9930
 msgid "todos excepto sesión actual"
 msgstr "все, кроме текущей сессии"
 
-#: solutiontech-seguridad-de-acceso.php:9979
+#: solutiontech-seguridad-de-acceso.php:9989
 msgid "La API de WordPress.org no devolvió sumas de verificación para esta versión."
 msgstr "API WordPress.org не вернул контрольные суммы для этой версии."
 
-#: solutiontech-seguridad-de-acceso.php:10028
+#: solutiontech-seguridad-de-acceso.php:10038
 msgid "Alerta Crítica: Archivos del Núcleo de WordPress Alterados"
 msgstr "Критическое оповещение: изменены файлы ядра WordPress"
 
-#: solutiontech-seguridad-de-acceso.php:10031
+#: solutiontech-seguridad-de-acceso.php:10041
 msgid "El verificador criptográfico de integridad ha detectado posibles alteraciones o archivos faltantes en los archivos oficiales del CMS WordPress."
 msgstr "Криптографический модуль проверки целостности обнаружил возможные изменения или недостающие файлы среди официальных файлов CMS WordPress."
 
-#: solutiontech-seguridad-de-acceso.php:10032
+#: solutiontech-seguridad-de-acceso.php:10042
 msgid "Archivos modificados detectados"
 msgstr "Обнаружены изменённые файлы"
 
-#: solutiontech-seguridad-de-acceso.php:10034
+#: solutiontech-seguridad-de-acceso.php:10044
 msgid "Archivos faltantes"
 msgstr "Отсутствующие файлы"
 
-#: solutiontech-seguridad-de-acceso.php:10036
+#: solutiontech-seguridad-de-acceso.php:10046
 msgid "Fecha del análisis"
 msgstr "Дата анализа"
 
-#: solutiontech-seguridad-de-acceso.php:10038
+#: solutiontech-seguridad-de-acceso.php:10048
 msgid "Accede a la sección de Diagnóstico del plugin para ver el desglose de los archivos afectados."
 msgstr "Перейдите в раздел «Диагностика» плагина, чтобы просмотреть подробный список затронутых файлов."
 
 #. translators: 1: Verified count, 2: Modified count, 3: Missing count.
-#: solutiontech-seguridad-de-acceso.php:10050
+#: solutiontech-seguridad-de-acceso.php:10060
 #, php-format
 msgid "Comprobación de integridad del core finalizada: %1$d archivos verificados, %2$d modificados, %3$d faltantes."
 msgstr "Проверка целостности ядра завершена: %1$d файлов проверено, %2$d изменено, %3$d отсутствует."
 
-#: solutiontech-seguridad-de-acceso.php:10127
+#: solutiontech-seguridad-de-acceso.php:10137
 msgid "Código PHP ofuscado con eval/base64"
 msgstr "Обфусцированный PHP-код с eval/base64"
 
-#: solutiontech-seguridad-de-acceso.php:10131
+#: solutiontech-seguridad-de-acceso.php:10141
 msgid "Inyección de comandos vía assert() con entradas externas"
 msgstr "Внедрение команд через assert() с внешними входными данными"
 
-#: solutiontech-seguridad-de-acceso.php:10135
+#: solutiontech-seguridad-de-acceso.php:10145
 msgid "Ejecución de código arbitrario vía preg_replace /e"
 msgstr "Выполнение произвольного кода через preg_replace /e"
 
-#: solutiontech-seguridad-de-acceso.php:10139
+#: solutiontech-seguridad-de-acceso.php:10149
 msgid "Ejecución de comandos del sistema operativo"
 msgstr "Выполнение команд операционной системы"
 
-#: solutiontech-seguridad-de-acceso.php:10143
+#: solutiontech-seguridad-de-acceso.php:10153
 msgid "Llamada a función variable dinámica no sanitizada"
 msgstr "Несанированный вызов динамической переменной функции"
 
-#: solutiontech-seguridad-de-acceso.php:10147
+#: solutiontech-seguridad-de-acceso.php:10157
 msgid "Firma conocida de Webshell pública"
 msgstr "Известная сигнатура публичного веб-шелла"
 
-#: solutiontech-seguridad-de-acceso.php:10151
+#: solutiontech-seguridad-de-acceso.php:10161
 msgid "Backdoor de creación oculta de administradores"
 msgstr "Бэкдор скрытого создания администраторов"
 
-#: solutiontech-seguridad-de-acceso.php:10229
+#: solutiontech-seguridad-de-acceso.php:10239
 msgid "No fue posible generar el archivo de configuración."
 msgstr "Не удалось создать файл конфигурации."
 
-#: solutiontech-seguridad-de-acceso.php:10277
+#: solutiontech-seguridad-de-acceso.php:10287
 msgid "Usuario / Actor"
 msgstr "Пользователь / Инициатор"
 
-#: solutiontech-seguridad-de-acceso.php:10280
+#: solutiontech-seguridad-de-acceso.php:10290
 msgid "Objeto"
 msgstr "Объект"
 
-#: solutiontech-seguridad-de-acceso.php:10281
+#: solutiontech-seguridad-de-acceso.php:10291
 msgid "Detalles"
 msgstr "Подробности"
 
-#: solutiontech-seguridad-de-acceso.php:10342
+#: solutiontech-seguridad-de-acceso.php:10352
 msgid "Ruta 404"
 msgstr "Путь 404"
 
-#: solutiontech-seguridad-de-acceso.php:10343
+#: solutiontech-seguridad-de-acceso.php:10353
 msgid "Origen / Referrer"
 msgstr "Источник / Referrer"
 
-#: solutiontech-seguridad-de-acceso.php:10344
+#: solutiontech-seguridad-de-acceso.php:10354
 msgid "Dispositivo / Navegador"
 msgstr "Устройство / Браузер"
 
-#: solutiontech-seguridad-de-acceso.php:10345
+#: solutiontech-seguridad-de-acceso.php:10355
 msgid "Primera Detección"
 msgstr "Первое обнаружение"
 
-#: solutiontech-seguridad-de-acceso.php:10346
+#: solutiontech-seguridad-de-acceso.php:10356
 msgid "Última Detección"
 msgstr "Последнее обнаружение"
 
-#: solutiontech-seguridad-de-acceso.php:10347
+#: solutiontech-seguridad-de-acceso.php:10357
 msgid "Total Visitas"
 msgstr "Всего посещений"
 
-#: solutiontech-seguridad-de-acceso.php:10419
+#: solutiontech-seguridad-de-acceso.php:10429
 msgid "Importó una configuración del plugin."
 msgstr "Импортировал настройки плагина."
 
-#: solutiontech-seguridad-de-acceso.php:10431
+#: solutiontech-seguridad-de-acceso.php:10441
 msgid "Restableció la configuración del plugin a sus valores predeterminados."
 msgstr "Сбросил настройки плагина до значений по умолчанию."
 
-#: solutiontech-seguridad-de-acceso.php:10467
-#: solutiontech-seguridad-de-acceso.php:12189
+#: solutiontech-seguridad-de-acceso.php:10477
+#: solutiontech-seguridad-de-acceso.php:12199
 #: includes/class-agency-network.php:759
 msgid "Básico"
 msgstr "Базовый"
 
-#: solutiontech-seguridad-de-acceso.php:10468
+#: solutiontech-seguridad-de-acceso.php:10478
 msgid "Sitios Personales / Blogs"
 msgstr "Персональные сайты / Блоги"
 
-#: solutiontech-seguridad-de-acceso.php:10470
+#: solutiontech-seguridad-de-acceso.php:10480
 msgid "Protección esencial sin fricción. Oculta la ruta de login, limita intentos fallidos a 5, activa el Micro-WAF contra SQLi/XSS/LFI y añade cabeceras HTTP nosniff."
 msgstr "Базовая защита без препятствий. Скрывает адрес страницы входа, ограничивает неудачные попытки до 5, включает Micro-WAF против SQLi/XSS/LFI и добавляет HTTP-заголовки nosniff."
 
-#: solutiontech-seguridad-de-acceso.php:10508
+#: solutiontech-seguridad-de-acceso.php:10518
 msgid "⭐ Recomendado"
 msgstr "⭐ Рекомендуется"
 
-#: solutiontech-seguridad-de-acceso.php:10510
+#: solutiontech-seguridad-de-acceso.php:10520
 msgid "Equilibrio óptimo para sitios de empresas y producción. Añade bloqueo de escáneres, lista negra automática, 2FA para administradores, contraseñas robustas (12+ caracteres), bloqueo XML-RPC y cabeceras HSTS."
 msgstr "Оптимальный баланс для корпоративных и рабочих сайтов. Добавляет блокировку сканеров, автоматический чёрный список, 2FA для администраторов, надёжные пароли (12+ символов), блокировку XML-RPC и заголовки HSTS."
 
-#: solutiontech-seguridad-de-acceso.php:10566
+#: solutiontech-seguridad-de-acceso.php:10576
 msgid "Tienda / WooCommerce"
 msgstr "Интернет-магазин / WooCommerce"
 
-#: solutiontech-seguridad-de-acceso.php:10567
+#: solutiontech-seguridad-de-acceso.php:10577
 msgid "E-Commerce / WooCommerce"
 msgstr "Электронная коммерция / WooCommerce"
 
-#: solutiontech-seguridad-de-acceso.php:10569
+#: solutiontech-seguridad-de-acceso.php:10579
 msgid "Seguridad avanzada calibrada para no interferir en ventas ni registros de compradores. Excepciones de WooCommerce activas y sin bloqueos de copia ni arrastre de imágenes."
 msgstr "Расширенная безопасность, настроенная так, чтобы не мешать продажам и регистрации покупателей. Исключения для WooCommerce активны, без блокировки копирования и перетаскивания изображений."
 
-#: solutiontech-seguridad-de-acceso.php:10634
+#: solutiontech-seguridad-de-acceso.php:10644
 msgid "Blindaje Total"
 msgstr "Полная защита"
 
-#: solutiontech-seguridad-de-acceso.php:10635
+#: solutiontech-seguridad-de-acceso.php:10645
 msgid "Alta Seguridad"
 msgstr "Высокая безопасность"
 
-#: solutiontech-seguridad-de-acceso.php:10637
+#: solutiontech-seguridad-de-acceso.php:10647
 msgid "Máxima protección para sitios gubernamentales, financieros o bajo ataque activo. Sesión única concurrente con cierre por inactividad (30 min), caducidad de contraseñas cada 90 días, protección de contenido y actualizaciones automáticas completas."
 msgstr "Максимальная защита для государственных, финансовых сайтов или сайтов под активной атакой. Единственная одновременная сессия с выходом по неактивности (30 мин), смена паролей каждые 90 дней, защита контента и полные автоматические обновления."
 
 #. translators: %s: Preset title
-#: solutiontech-seguridad-de-acceso.php:10735
+#: solutiontech-seguridad-de-acceso.php:10745
 #, php-format
 msgid "Se aplicó el perfil de configuración de seguridad: %s"
 msgstr "Применен профиль конфигурации безопасности: %s"
 
-#: solutiontech-seguridad-de-acceso.php:10770
+#: solutiontech-seguridad-de-acceso.php:10780
 msgid "Notificación de Prueba de Seguridad"
 msgstr "Тестовое уведомление безопасности"
 
-#: solutiontech-seguridad-de-acceso.php:10773
+#: solutiontech-seguridad-de-acceso.php:10783
 msgid "Esta es una notificación de prueba para certificar la conexión con tu canal de alertas instantáneas."
 msgstr "Это тестовое уведомление для подтверждения связи с вашим каналом мгновенных оповещений."
 
-#: solutiontech-seguridad-de-acceso.php:10774
+#: solutiontech-seguridad-de-acceso.php:10784
 msgid "Sitio web"
 msgstr "Веб-сайт"
 
-#: solutiontech-seguridad-de-acceso.php:10776
+#: solutiontech-seguridad-de-acceso.php:10786
 msgid "Plataforma"
 msgstr "Платформа"
 
-#: solutiontech-seguridad-de-acceso.php:10812
+#: solutiontech-seguridad-de-acceso.php:10822
 msgid "Autenticación de Dos Factores (2FA)"
 msgstr "Двухфакторная аутентификация (2FA)"
 
-#: solutiontech-seguridad-de-acceso.php:10816
+#: solutiontech-seguridad-de-acceso.php:10826
 msgid "Integridad Criptográfica del Núcleo de WordPress"
 msgstr "Криптографическая целостность ядра WordPress"
 
-#: solutiontech-seguridad-de-acceso.php:10820
+#: solutiontech-seguridad-de-acceso.php:10830
 msgid "Blindaje de Directorio de Subidas (/uploads/)"
 msgstr "Защита каталога загрузок (/uploads/)"
 
-#: solutiontech-seguridad-de-acceso.php:10824
+#: solutiontech-seguridad-de-acceso.php:10834
 msgid "Inspección de Plugins Must-Use (/wp-content/mu-plugins/)"
 msgstr "Проверка обязательных плагинов Must-Use (/wp-content/mu-plugins/)"
 
-#: solutiontech-seguridad-de-acceso.php:10828
+#: solutiontech-seguridad-de-acceso.php:10838
 msgid "Protección de Ruta de Acceso (wp-login.php)"
 msgstr "Защита пути входа (wp-login.php)"
 
-#: solutiontech-seguridad-de-acceso.php:10832
-#: solutiontech-seguridad-de-acceso.php:11469
+#: solutiontech-seguridad-de-acceso.php:10842
+#: solutiontech-seguridad-de-acceso.php:11479
 msgid "Escáner de Vulnerabilidades Conocidas (CVE)"
 msgstr "Сканер известных уязвимостей (CVE)"
 
-#: solutiontech-seguridad-de-acceso.php:10840
+#: solutiontech-seguridad-de-acceso.php:10850
 msgid "Protección del Motor PHP frente a PHP2Shell, phpAfterShell y Request Smuggling"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:10852
+#: solutiontech-seguridad-de-acceso.php:10862
 msgid "El Micro-WAF está activo y protegiendo el sitio contra inyecciones y escáneres"
 msgstr "Micro-WAF активен и защищает сайт от инъекций и сканеров"
 
-#: solutiontech-seguridad-de-acceso.php:10855
-#: solutiontech-seguridad-de-acceso.php:10875
-#: solutiontech-seguridad-de-acceso.php:10901
-#: solutiontech-seguridad-de-acceso.php:10925
-#: solutiontech-seguridad-de-acceso.php:10951
-#: solutiontech-seguridad-de-acceso.php:10977
-#: solutiontech-seguridad-de-acceso.php:10997
-#: solutiontech-seguridad-de-acceso.php:11021
-#: solutiontech-seguridad-de-acceso.php:11045
-#: solutiontech-seguridad-de-acceso.php:11069
-#: solutiontech-seguridad-de-acceso.php:11090
-#: solutiontech-seguridad-de-acceso.php:11115
-#: solutiontech-seguridad-de-acceso.php:11144
-#: solutiontech-seguridad-de-acceso.php:11164
-#: solutiontech-seguridad-de-acceso.php:11189
-#: solutiontech-seguridad-de-acceso.php:11209
-#: solutiontech-seguridad-de-acceso.php:11236
-#: solutiontech-seguridad-de-acceso.php:11263
-#: solutiontech-seguridad-de-acceso.php:11299
-#: solutiontech-seguridad-de-acceso.php:11349
+#: solutiontech-seguridad-de-acceso.php:10865
+#: solutiontech-seguridad-de-acceso.php:10885
+#: solutiontech-seguridad-de-acceso.php:10911
+#: solutiontech-seguridad-de-acceso.php:10935
+#: solutiontech-seguridad-de-acceso.php:10961
+#: solutiontech-seguridad-de-acceso.php:10987
+#: solutiontech-seguridad-de-acceso.php:11007
+#: solutiontech-seguridad-de-acceso.php:11031
+#: solutiontech-seguridad-de-acceso.php:11055
+#: solutiontech-seguridad-de-acceso.php:11079
+#: solutiontech-seguridad-de-acceso.php:11100
+#: solutiontech-seguridad-de-acceso.php:11125
+#: solutiontech-seguridad-de-acceso.php:11154
+#: solutiontech-seguridad-de-acceso.php:11174
+#: solutiontech-seguridad-de-acceso.php:11199
+#: solutiontech-seguridad-de-acceso.php:11219
+#: solutiontech-seguridad-de-acceso.php:11246
+#: solutiontech-seguridad-de-acceso.php:11273
+#: solutiontech-seguridad-de-acceso.php:11309
+#: solutiontech-seguridad-de-acceso.php:11359
 msgid "Solutiontech"
 msgstr "Solutiontech"
 
-#: solutiontech-seguridad-de-acceso.php:10860
+#: solutiontech-seguridad-de-acceso.php:10870
 msgid "El Firewall de Aplicación Web analiza solicitudes HTTP entrantes y bloquea patrones maliciosos de inyección SQL, Cross-Site Scripting (XSS), inclusión remota de archivos (LFI/RCE) y escáneres automatizados."
 msgstr "Веб-файрвол приложений анализирует входящие HTTP-запросы и блокирует вредоносные шаблоны внедрения SQL, межсайтового скриптинга (XSS), удалённого внедрения файлов (LFI/RCE) и автоматизированных сканеров."
 
-#: solutiontech-seguridad-de-acceso.php:10865
+#: solutiontech-seguridad-de-acceso.php:10875
 msgid "Configurar Firewall"
 msgstr "Настроить файрвол"
 
-#: solutiontech-seguridad-de-acceso.php:10872
+#: solutiontech-seguridad-de-acceso.php:10882
 msgid "El Firewall de Aplicación Web (Micro-WAF) está desactivado"
 msgstr "Веб-файрвол приложений (Micro-WAF) отключён"
 
-#: solutiontech-seguridad-de-acceso.php:10880
+#: solutiontech-seguridad-de-acceso.php:10890
 msgid "Activar el Micro-WAF añade una capa de defensa preventiva frente a vulnerabilidades conocidas y ataques automatizados a WordPress."
 msgstr "Включение Micro-WAF добавляет превентивный уровень защиты от известных уязвимостей и автоматических атак на WordPress."
 
-#: solutiontech-seguridad-de-acceso.php:10885
+#: solutiontech-seguridad-de-acceso.php:10895
 msgid "Activar Micro-WAF"
 msgstr "Включить Micro-WAF"
 
-#: solutiontech-seguridad-de-acceso.php:10898
+#: solutiontech-seguridad-de-acceso.php:10908
 msgid "La autenticación de dos factores (2FA) está activa"
 msgstr "Двухфакторная аутентификация (2FA) активна"
 
 #. translators: %s: Protected roles
-#: solutiontech-seguridad-de-acceso.php:10908
+#: solutiontech-seguridad-de-acceso.php:10918
 #, php-format
 msgid "La autenticación en dos pasos mediante código seguro por correo está activa y exigida para los roles: %s."
 msgstr "Двухфакторная аутентификация с безопасным кодом по электронной почте активна и обязательна для ролей: %s."
 
-#: solutiontech-seguridad-de-acceso.php:10915
+#: solutiontech-seguridad-de-acceso.php:10925
 msgid "Gestionar 2FA"
 msgstr "Управление 2FA"
 
-#: solutiontech-seguridad-de-acceso.php:10922
+#: solutiontech-seguridad-de-acceso.php:10932
 msgid "La autenticación de dos factores (2FA) no está activada"
 msgstr "Двухфакторная аутентификация (2FA) не включена"
 
-#: solutiontech-seguridad-de-acceso.php:10930
+#: solutiontech-seguridad-de-acceso.php:10940
 msgid "Exigir 2FA a las cuentas con privilegios de administrador previene el secuestro de cuentas por credenciales filtradas o ataques de fuerza bruta."
 msgstr "Обязательное использование 2FA для учётных записей с правами администратора предотвращает захват аккаунтов из-за утечки учётных данных или брутфорс-атак."
 
-#: solutiontech-seguridad-de-acceso.php:10935
+#: solutiontech-seguridad-de-acceso.php:10945
 msgid "Activar 2FA para administradores"
 msgstr "Включить 2FA для администраторов"
 
-#: solutiontech-seguridad-de-acceso.php:10948
+#: solutiontech-seguridad-de-acceso.php:10958
 msgid "¡Alerta de Seguridad! Se detectaron archivos alterados en el núcleo de WordPress"
 msgstr "Оповещение безопасности! В ядре WordPress обнаружены измененные файлы"
 
 #. translators: 1: modified files count, 2: missing files count
-#: solutiontech-seguridad-de-acceso.php:10958
+#: solutiontech-seguridad-de-acceso.php:10968
 #, php-format
 msgid "El escáner criptográfico oficial detectó %1$d archivo(s) modificado(s) y %2$d archivo(s) faltante(s) en la instalación base de WordPress. Esto puede ser indicio de una infección por malware o manipulación no autorizada."
 msgstr "Официальный криптографический сканер обнаружил %1$d изменённый(х) файл(ов) и %2$d отсутствующий(х) файл(ов) в базовой установке WordPress. Это может указывать на заражение вредоносным ПО или несанкционированное вмешательство."
 
-#: solutiontech-seguridad-de-acceso.php:10966
+#: solutiontech-seguridad-de-acceso.php:10976
 msgid "Revisar archivos alterados en Diagnóstico"
 msgstr "Проверить измененные файлы в диагностике"
 
-#: solutiontech-seguridad-de-acceso.php:10974
+#: solutiontech-seguridad-de-acceso.php:10984
 msgid "La integridad criptográfica del núcleo de WordPress es 100% auténtica"
 msgstr "Криптографическая целостность ядра WordPress подлинна на 100%"
 
-#: solutiontech-seguridad-de-acceso.php:10982
+#: solutiontech-seguridad-de-acceso.php:10992
 msgid "Todos los archivos oficiales de WordPress coinciden exactamente con los hashes criptográficos MD5 certificados emitidos por WordPress.org."
 msgstr "Все официальные файлы WordPress в точности совпадают с сертифицированными криптографическими хэшами MD5, предоставленными WordPress.org."
 
-#: solutiontech-seguridad-de-acceso.php:10987
+#: solutiontech-seguridad-de-acceso.php:10997
 msgid "Ver detalles en Diagnóstico"
 msgstr "Подробнее в диагностике"
 
-#: solutiontech-seguridad-de-acceso.php:10994
+#: solutiontech-seguridad-de-acceso.php:11004
 msgid "No se ha ejecutado un análisis reciente de integridad del núcleo"
 msgstr "Недавняя проверка целостности ядра не выполнялась"
 
-#: solutiontech-seguridad-de-acceso.php:11002
+#: solutiontech-seguridad-de-acceso.php:11012
 msgid "Puedes verificar si los archivos del núcleo han sido manipulados ejecutando el comprobador criptográfico en la sección Diagnóstico."
 msgstr "Вы можете проверить, были ли изменены файлы ядра, запустив криптографическую проверку в разделе «Диагностика»."
 
-#: solutiontech-seguridad-de-acceso.php:11007
+#: solutiontech-seguridad-de-acceso.php:11017
 msgid "Ejecutar comprobación de integridad"
 msgstr "Запустить проверку целостности"
 
-#: solutiontech-seguridad-de-acceso.php:11018
+#: solutiontech-seguridad-de-acceso.php:11028
 msgid "La carpeta de subidas (/wp-content/uploads/) está libre de scripts PHP ejecutables"
 msgstr "Папка загрузок (/wp-content/uploads/) не содержит исполняемых PHP-скриптов"
 
-#: solutiontech-seguridad-de-acceso.php:11026
+#: solutiontech-seguridad-de-acceso.php:11036
 msgid "No se encontraron scripts ejecutables (.php, .phtml, etc.) en el directorio de subidas multimedia, previniendo la ejecución de puertas traseras (web shells)."
 msgstr "В каталоге загрузок медиафайлов не найдено исполняемых скриптов (.php, .phtml и т. д.), что предотвращает выполнение бэкдоров (веб-шеллов)."
 
-#: solutiontech-seguridad-de-acceso.php:11031
+#: solutiontech-seguridad-de-acceso.php:11041
 msgid "Ver diagnóstico de subidas"
 msgstr "Просмотреть диагностику загрузок"
 
 #. translators: %d: count of suspicious files
-#: solutiontech-seguridad-de-acceso.php:11040
+#: solutiontech-seguridad-de-acceso.php:11050
 #, php-format
 msgid "¡Atención! Se detectaron %d archivo(s) PHP en la carpeta de subidas"
 msgstr "Внимание! В папке загрузок обнаружено файлов PHP: %d"
 
-#: solutiontech-seguridad-de-acceso.php:11050
+#: solutiontech-seguridad-de-acceso.php:11060
 msgid "La presencia de scripts PHP en el directorio de medios es altamente anómala y con frecuencia representa una puerta trasera (backdoor) cargada por un atacante."
 msgstr "Наличие PHP-скриптов в каталоге медиафайлов крайне аномально и чаще всего представляет собой бэкдор (backdoor), загруженный злоумышленником."
 
-#: solutiontech-seguridad-de-acceso.php:11055
+#: solutiontech-seguridad-de-acceso.php:11065
 msgid "Inspeccionar archivos sospechosos"
 msgstr "Проверить подозрительные файлы"
 
-#: solutiontech-seguridad-de-acceso.php:11066
+#: solutiontech-seguridad-de-acceso.php:11076
 msgid "No hay plugins Must-Use instalados (/wp-content/mu-plugins/)"
 msgstr "Обязательные плагины Must-Use не установлены (/wp-content/mu-plugins/)"
 
-#: solutiontech-seguridad-de-acceso.php:11074
+#: solutiontech-seguridad-de-acceso.php:11084
 msgid "El directorio de plugins Must-Use no existe. No hay código persistente que se ejecute forzosamente antes del arranque estándar de plugins."
 msgstr "Каталог обязательных плагинов Must-Use не существует. Отсутствует постоянный код, принудительно исполняемый до стандартной загрузки плагинов."
 
 #. translators: %d: count of scanned mu-plugins files
-#: solutiontech-seguridad-de-acceso.php:11085
+#: solutiontech-seguridad-de-acceso.php:11095
 #, php-format
 msgid "El directorio /wp-content/mu-plugins/ está limpio (%d archivo(s) analizado(s))"
 msgstr "Каталог /wp-content/mu-plugins/ чист (%d проанализировано файлов)"
 
-#: solutiontech-seguridad-de-acceso.php:11095
+#: solutiontech-seguridad-de-acceso.php:11105
 msgid "No se encontraron firmas de webshells, ofuscación eval/base64 ni backdoors de inyección en los plugins Must-Use."
 msgstr "В обязательных плагинах Must-Use не обнаружено сигнатур веб-шеллов, обфускации eval/base64 или бэкдоров."
 
-#: solutiontech-seguridad-de-acceso.php:11100
+#: solutiontech-seguridad-de-acceso.php:11110
 msgid "Ver diagnóstico de MU-Plugins"
 msgstr "Просмотреть диагностику MU-Plugins"
 
 #. translators: %d: count of suspicious files or threats
-#: solutiontech-seguridad-de-acceso.php:11110
+#: solutiontech-seguridad-de-acceso.php:11120
 #, php-format
 msgid "¡Alerta de Seguridad! Se detectaron %d firma(s) de webshell o backdoor en /wp-content/mu-plugins/"
 msgstr "Оповещение безопасности! Обнаружено %d сигнатур веб-шеллов или бэкдоров в /wp-content/mu-plugins/"
 
-#: solutiontech-seguridad-de-acceso.php:11120
+#: solutiontech-seguridad-de-acceso.php:11130
 msgid "Se detectaron scripts con patrones de ejecución maliciosa o puertas traseras en la carpeta de plugins Must-Use. Los atacantes suelen utilizar mu-plugins para mantener persistencia oculta incluso si otros plugins se desactivan."
 msgstr "В папке обязательных плагинов Must-Use обнаружены скрипты с признаками вредоносного исполнения или бэкдоры. Злоумышленники часто используют mu-plugins для сохранения скрытого доступа даже при отключении остальных плагинов."
 
-#: solutiontech-seguridad-de-acceso.php:11125
+#: solutiontech-seguridad-de-acceso.php:11135
 msgid "Inspeccionar amenazas en MU-Plugins"
 msgstr "Проверить угрозы в MU-Plugins"
 
 #. translators: %d: count of sealed administrator accounts
-#: solutiontech-seguridad-de-acceso.php:11139
+#: solutiontech-seguridad-de-acceso.php:11149
 #, php-format
 msgid "El Centinela de Integridad de Base de Datos está activo (%d administrador(es) sellado(s) con firma HMAC)"
 msgstr "Страж целостности базы данных активен (%d администраторов запечатано подписью HMAC)"
 
-#: solutiontech-seguridad-de-acceso.php:11149
+#: solutiontech-seguridad-de-acceso.php:11159
 msgid "La lista de administradores legítimos y las 5 opciones críticas de WordPress (default_role, users_can_register, admin_email, siteurl, home) están protegidas con firma criptográfica HMAC-SHA256 contra inyección SQL directa."
 msgstr "Список легитимных администраторов и 5 критических настроек WordPress (default_role, users_can_register, admin_email, siteurl, home) защищены криптографической подписью HMAC-SHA256 от прямых SQL-инъекций."
 
-#: solutiontech-seguridad-de-acceso.php:11154
+#: solutiontech-seguridad-de-acceso.php:11164
 msgid "Ver auditoría del Centinela de Base de Datos"
 msgstr "Посмотреть аудит Стража базы данных"
 
-#: solutiontech-seguridad-de-acceso.php:11161
+#: solutiontech-seguridad-de-acceso.php:11171
 msgid "El Centinela de Integridad de Base de Datos requiere activación o resincronización"
 msgstr "Страж целостности базы данных требует активации или повторной синхронизации"
 
-#: solutiontech-seguridad-de-acceso.php:11169
+#: solutiontech-seguridad-de-acceso.php:11179
 msgid "Activar el Centinela de Administradores Fantasma y el Escudo de Opciones Críticas protege tu sitio contra ataques de inyección SQL directa sobre wp_usermeta y wp_options."
 msgstr "Включение Стража скрытых администраторов и Щита критических настроек защищает сайт от прямых SQL-инъекций в таблицы wp_usermeta и wp_options."
 
-#: solutiontech-seguridad-de-acceso.php:11174
+#: solutiontech-seguridad-de-acceso.php:11184
 msgid "Configurar Centinela de Base de Datos"
 msgstr "Настроить Страж базы данных"
 
-#: solutiontech-seguridad-de-acceso.php:11186
+#: solutiontech-seguridad-de-acceso.php:11196
 msgid "La URL estándar de acceso (wp-login.php) está oculta y protegida"
 msgstr "Стандартный URL-адрес входа (wp-login.php) скрыт и защищен"
 
-#: solutiontech-seguridad-de-acceso.php:11194
+#: solutiontech-seguridad-de-acceso.php:11204
 msgid "El acceso estándar está restringido mediante una URL secreta personalizada, reduciendo el 99% de los ataques de fuerza bruta automatizados dirigidos a wp-login.php."
 msgstr "Стандартный доступ ограничен секретным пользовательским URL-адресом, что предотвращает 99% автоматических брутфорс-атак на wp-login.php."
 
-#: solutiontech-seguridad-de-acceso.php:11199
+#: solutiontech-seguridad-de-acceso.php:11209
 msgid "Ver ajustes de acceso"
 msgstr "Просмотреть настройки входа"
 
-#: solutiontech-seguridad-de-acceso.php:11206
+#: solutiontech-seguridad-de-acceso.php:11216
 msgid "La URL de acceso no está protegida (wp-login.php expuesto)"
 msgstr "URL-адрес входа не защищен (wp-login.php открыт)"
 
-#: solutiontech-seguridad-de-acceso.php:11214
+#: solutiontech-seguridad-de-acceso.php:11224
 msgid "wp-login.php es el objetivo principal de los bots y ataques de fuerza bruta masivos en WordPress. Se recomienda activar la URL personalizada de acceso."
 msgstr "wp-login.php — основная цель ботов и массированных брутфорс-атак на WordPress. Рекомендуется активировать персональный URL-адрес для входа."
 
-#: solutiontech-seguridad-de-acceso.php:11219
+#: solutiontech-seguridad-de-acceso.php:11229
 msgid "Activar protección de acceso"
 msgstr "Включить защиту входа"
 
-#: solutiontech-seguridad-de-acceso.php:11233
+#: solutiontech-seguridad-de-acceso.php:11243
 msgid "Plugins, temas y núcleo de WordPress libres de vulnerabilidades conocidas (CVE)"
 msgstr "Плагины, темы и ядро WordPress без известных уязвимостей (CVE)"
 
-#: solutiontech-seguridad-de-acceso.php:11241
+#: solutiontech-seguridad-de-acceso.php:11251
 msgid "El escáner de vulnerabilidades CVE de Solutiontech no encontró fallas de seguridad conocidas en tus componentes instalados."
 msgstr "Сканер уязвимостей CVE Solutiontech не обнаружил известных брешей в безопасности в установленных компонентах."
 
-#: solutiontech-seguridad-de-acceso.php:11246
+#: solutiontech-seguridad-de-acceso.php:11256
 msgid "Ver Escáner CVE"
 msgstr "Открыть сканер CVE"
 
 #. translators: %d: number of vulnerabilities
-#: solutiontech-seguridad-de-acceso.php:11258
+#: solutiontech-seguridad-de-acceso.php:11268
 #, php-format
 msgid "¡Atención! Se detectaron %d vulnerabilidades conocidas en plugins o temas instalados"
 msgstr "Внимание! Обнаружено %d известных уязвимостей в установленных плагинах или темах"
 
 #. translators: 1: total vulns, 2: critical vulns, 3: high vulns
-#: solutiontech-seguridad-de-acceso.php:11270
+#: solutiontech-seguridad-de-acceso.php:11280
 #, php-format
 msgid "Se identificaron %1$d vulnerabilidades en los componentes de tu sitio (%2$d críticas, %3$d altas). Se recomienda actualizar los plugins y temas afectados a la brevedad."
 msgstr "В компонентах вашего сайта обнаружено %1$d уязвимостей (%2$d критических, %3$d высоких). Рекомендуется как можно скорее обновить затронутые плагины и темы."
 
-#: solutiontech-seguridad-de-acceso.php:11279
+#: solutiontech-seguridad-de-acceso.php:11289
 msgid "Inspeccionar y Actualizar en Escáner CVE"
 msgstr "Проверить и обновить в сканере CVE"
 
 #. translators: %s: PHP Version
-#: solutiontech-seguridad-de-acceso.php:11294
+#: solutiontech-seguridad-de-acceso.php:11304
 #, php-format
 msgid "El motor PHP del servidor (%s) cuenta con parche contra PHP2Shell, phpAfterShell y CVEs de noviembre 2026"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:11304
+#: solutiontech-seguridad-de-acceso.php:11314
 msgid "Tu servidor ejecuta una versión de PHP segura o parcheada contra PHP2Shell (CVE-2026-109618/19), phpAfterShell (CVE-2026-126714), CVE-2026-115560, PHP-FPM Request Smuggling (CVE-2026-129289) y los fallos de memoria corregidos el 19 de noviembre de 2026."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:11309
+#: solutiontech-seguridad-de-acceso.php:11319
 msgid "Ver detalles de mitigación en Diagnóstico"
 msgstr "Смотреть детали устранения в Диагностике"
 
 #. translators: 1: Current PHP version, 2: Patched PHP version
-#: solutiontech-seguridad-de-acceso.php:11320
+#: solutiontech-seguridad-de-acceso.php:11330
 #, php-format
 msgid "Tu versión de PHP (%1$s) es vulnerable al boletín crítico de seguridad PHP del 19 de noviembre de 2026 (phpAfterShell CVE-2026-126714, CVE-2026-115560, PHP-FPM Smuggling CVE-2026-129289 y UAF PHP 8.5, CVSS 9.2). Se recomienda actualizar de inmediato a PHP %2$s."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:11329
+#: solutiontech-seguridad-de-acceso.php:11339
 msgid "Mitigación Activa:"
 msgstr "Активное устранение:"
 
-#: solutiontech-seguridad-de-acceso.php:11330
+#: solutiontech-seguridad-de-acceso.php:11340
 msgid "El Escudo Activo PHP2Shell / phpAfterShell del Micro-WAF de Solutiontech está bloqueando vectores multipart, inyección de objetos, Request Smuggling y PATH_INFO, pero debes actualizar PHP en el servidor para cerrar la brecha por completo."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:11335
+#: solutiontech-seguridad-de-acceso.php:11345
 msgid "Riesgo Crítico Inmediato:"
 msgstr "Немедленный критический риск:"
 
-#: solutiontech-seguridad-de-acceso.php:11336
+#: solutiontech-seguridad-de-acceso.php:11346
 msgid "El escudo Micro-WAF PHP no está habilitado. Actívalo de inmediato en el panel de Firewall y actualiza PHP en el servidor."
 msgstr ""
 
 #. translators: 1: PHP version, 2: Protection status
-#: solutiontech-seguridad-de-acceso.php:11343
+#: solutiontech-seguridad-de-acceso.php:11353
 #, php-format
 msgid "Alerta Crítica PHP: PHP %1$s es vulnerable (%2$s)"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:11345
+#: solutiontech-seguridad-de-acceso.php:11355
 msgid "Sin mitigación activa"
 msgstr "Без активной защиты"
 
-#: solutiontech-seguridad-de-acceso.php:11356
+#: solutiontech-seguridad-de-acceso.php:11366
 msgid "Ver Mitigación del Servidor"
 msgstr "Смотреть устранение на сервере"
 
-#: solutiontech-seguridad-de-acceso.php:11358
+#: solutiontech-seguridad-de-acceso.php:11368
 msgid "Configurar Micro-WAF"
 msgstr "Настроить Micro-WAF"
 
 #. translators: %d: number of vulnerabilities
-#: solutiontech-seguridad-de-acceso.php:11378
+#: solutiontech-seguridad-de-acceso.php:11388
 #, php-format
 msgid "Alerta de Seguridad: %d vulnerabilidades conocidas detectadas en tu sitio"
 msgstr "Оповещение безопасности: на вашем сайте обнаружено %d известных уязвимостей"
 
 #. translators: 1: site name, 2: total vulns, 3: critical count, 4: high count
-#: solutiontech-seguridad-de-acceso.php:11384
+#: solutiontech-seguridad-de-acceso.php:11394
 #, php-format
 msgid "El Escáner CVE de Solutiontech ha detectado %2$d vulnerabilidades en %1$s (%3$d críticas, %4$d altas)."
 msgstr "Сканер CVE Solutiontech обнаружил %2$d уязвимостей в %1$s (%3$d критических, %4$d с высоким уровнем риска)."
 
-#: solutiontech-seguridad-de-acceso.php:11389
+#: solutiontech-seguridad-de-acceso.php:11399
 msgid "Por favor ingresa a tu panel de WordPress > Seguridad de Acceso > Escáner CVE para actualizar los componentes afectados de inmediato."
 msgstr "Пожалуйста, перейдите в панель WordPress > Безопасность доступа > Сканер CVE, чтобы немедленно обновить затронутые компоненты."
 
-#: solutiontech-seguridad-de-acceso.php:11423
+#: solutiontech-seguridad-de-acceso.php:11433
 msgid "Estado: Pendiente de análisis"
 msgstr "Статус: Ожидает анализа"
 
-#: solutiontech-seguridad-de-acceso.php:11426
+#: solutiontech-seguridad-de-acceso.php:11436
 msgid "Sin análisis previo"
 msgstr "Без предварительного анализа"
 
-#: solutiontech-seguridad-de-acceso.php:11432
+#: solutiontech-seguridad-de-acceso.php:11442
 msgid "Estado: Seguro (0 CVEs)"
 msgstr "Статус: Безопасно (0 CVE)"
 
 #. translators: %d: number of detected vulnerabilities
-#: solutiontech-seguridad-de-acceso.php:11437
+#: solutiontech-seguridad-de-acceso.php:11447
 #, php-format
 msgid "Riesgo Detectado: %d Vulnerabilidades"
 msgstr "Обнаружен риск: %d уязвимостей"
 
 #. translators: %s: formatted scan date and time
-#: solutiontech-seguridad-de-acceso.php:11449
+#: solutiontech-seguridad-de-acceso.php:11459
 #, php-format
 msgid "Último escaneo: %s"
 msgstr "Последнее сканирование: %s"
 
 #. translators: 1: number of scanned plugins, 2: number of scanned themes
-#: solutiontech-seguridad-de-acceso.php:11460
+#: solutiontech-seguridad-de-acceso.php:11470
 #, php-format
 msgid "Auditados: %1$d plugins, %2$d temas y Core"
 msgstr "Проверено: %1$d плагинов, %2$d тем и ядро"
 
-#: solutiontech-seguridad-de-acceso.php:11470
+#: solutiontech-seguridad-de-acceso.php:11480
 msgid "Inspección criptográfica y heurística del núcleo de WordPress, plugins y temas contra la base de datos pública global de CVEs (WPVulnerability Intelligence)."
 msgstr "Криптографическая и эвристическая проверка ядра WordPress, плагинов и тем по глобальной общедоступной базе данных CVE (WPVulnerability Intelligence)."
 
-#: solutiontech-seguridad-de-acceso.php:11478
+#: solutiontech-seguridad-de-acceso.php:11488
 msgid "Escanear ahora"
 msgstr "Сканировать сейчас"
 
-#: solutiontech-seguridad-de-acceso.php:11489
+#: solutiontech-seguridad-de-acceso.php:11499
 msgid "Vulnerabilidades Críticas"
 msgstr "Критические уязвимости"
 
-#: solutiontech-seguridad-de-acceso.php:11490
+#: solutiontech-seguridad-de-acceso.php:11500
 msgid "RCE, SQLi y evasión de privilegios"
 msgstr "RCE, SQLi и эскалация привилегий"
 
-#: solutiontech-seguridad-de-acceso.php:11494
+#: solutiontech-seguridad-de-acceso.php:11504
 msgid "Vulnerabilidades Altas"
 msgstr "Высокие уязвимости"
 
-#: solutiontech-seguridad-de-acceso.php:11495
+#: solutiontech-seguridad-de-acceso.php:11505
 msgid "Acceso no autorizado y escalada"
 msgstr "Несанкционированный доступ и повышение привилегий"
 
-#: solutiontech-seguridad-de-acceso.php:11499
+#: solutiontech-seguridad-de-acceso.php:11509
 msgid "Vulnerabilidades Medias"
 msgstr "Средние уязвимости"
 
-#: solutiontech-seguridad-de-acceso.php:11500
+#: solutiontech-seguridad-de-acceso.php:11510
 msgid "XSS, CSRF y exposición de datos"
 msgstr "XSS, CSRF и утечка данных"
 
-#: solutiontech-seguridad-de-acceso.php:11504
+#: solutiontech-seguridad-de-acceso.php:11514
 msgid "Vulnerabilidades Bajas / Info"
 msgstr "Низкие / инфо уязвимости"
 
-#: solutiontech-seguridad-de-acceso.php:11505
+#: solutiontech-seguridad-de-acceso.php:11515
 msgid "Bajo impacto o vectores restringidos"
 msgstr "Низкое воздействие или ограниченные векторы"
 
-#: solutiontech-seguridad-de-acceso.php:11514
+#: solutiontech-seguridad-de-acceso.php:11524
 msgid "Aún no se ha realizado el primer escaneo de vulnerabilidades"
 msgstr "Первое сканирование уязвимостей ещё не проводилось"
 
-#: solutiontech-seguridad-de-acceso.php:11515
+#: solutiontech-seguridad-de-acceso.php:11525
 msgid "Haz clic en el botón «Escanear ahora» para contrastar la versión de tu núcleo de WordPress, plugins y temas con la base de datos pública global de seguridad."
 msgstr "Нажмите кнопку «Сканировать сейчас», чтобы сверить версию ядра WordPress, плагинов и тем с глобальной общедоступной базой данных безопасности."
 
-#: solutiontech-seguridad-de-acceso.php:11522
+#: solutiontech-seguridad-de-acceso.php:11532
 msgid "¡Excelente! No se detectaron vulnerabilidades conocidas."
 msgstr "Отлично! Известных уязвимостей не обнаружено."
 
-#: solutiontech-seguridad-de-acceso.php:11523
+#: solutiontech-seguridad-de-acceso.php:11533
 msgid "Todos los plugins y temas instalados, así como el núcleo de WordPress, están libres de reportes CVE públicos conocidos en la versión actual."
 msgstr "Все установленные плагины и темы, а также ядро WordPress, не содержат известных публичных отчетов CVE для текущей версии."
 
-#: solutiontech-seguridad-de-acceso.php:11524
+#: solutiontech-seguridad-de-acceso.php:11534
 msgid "El escáner continuará ejecutándose automáticamente en segundo plano todos los días para advertirte de inmediato si surge un nuevo vector de ataque."
 msgstr "Сканер продолжит автоматически запускаться в фоновом режиме каждый день, чтобы немедленно предупредить вас в случае появления нового вектора атаки."
 
-#: solutiontech-seguridad-de-acceso.php:11531
+#: solutiontech-seguridad-de-acceso.php:11541
 msgid "Detalle de Vulnerabilidades Detectadas"
 msgstr "Подробности обнаруженных уязвимостей"
 
-#: solutiontech-seguridad-de-acceso.php:11532
+#: solutiontech-seguridad-de-acceso.php:11542
 msgid "Se recomienda actualizar o mitigar de inmediato los componentes listados a continuación."
 msgstr "Рекомендуется немедленно обновить или устранить уязвимости в компонентах, перечисленных ниже."
 
-#: solutiontech-seguridad-de-acceso.php:11539
-#: solutiontech-seguridad-de-acceso.php:11628 includes/class-reports.php:890
+#: solutiontech-seguridad-de-acceso.php:11549
+#: solutiontech-seguridad-de-acceso.php:11638 includes/class-reports.php:890
 msgid "Componente"
 msgstr "Компонент"
 
-#: solutiontech-seguridad-de-acceso.php:11540
+#: solutiontech-seguridad-de-acceso.php:11550
 msgid "Vulnerabilidad / CVE"
 msgstr "Уязвимость / CVE"
 
-#: solutiontech-seguridad-de-acceso.php:11542
+#: solutiontech-seguridad-de-acceso.php:11552
 msgid "Descripción y Vector"
 msgstr "Описание и вектор"
 
-#: solutiontech-seguridad-de-acceso.php:11543
+#: solutiontech-seguridad-de-acceso.php:11553
 msgid "Parche / Solución"
 msgstr "Патч / Исправление"
 
 #. translators: %s: fixed version number
-#: solutiontech-seguridad-de-acceso.php:11589
+#: solutiontech-seguridad-de-acceso.php:11599
 #, php-format
 msgid "Parche: PHP %s"
 msgstr "Исправление: PHP %s"
 
-#: solutiontech-seguridad-de-acceso.php:11592
+#: solutiontech-seguridad-de-acceso.php:11602
 msgid "Ver Mitigación PHP"
 msgstr ""
 
 #. translators: %s: fixed version number
-#: solutiontech-seguridad-de-acceso.php:11596
+#: solutiontech-seguridad-de-acceso.php:11606
 #, php-format
 msgid "Parche en v%s"
 msgstr "Патч в версии %s"
 
-#: solutiontech-seguridad-de-acceso.php:11599
+#: solutiontech-seguridad-de-acceso.php:11609
 msgid "Ir a Temas"
 msgstr "Перейти к темам"
 
-#: solutiontech-seguridad-de-acceso.php:11599
+#: solutiontech-seguridad-de-acceso.php:11609
 msgid "Ir a Actualizaciones"
 msgstr "Перейти к обновлениям"
 
-#: solutiontech-seguridad-de-acceso.php:11599
+#: solutiontech-seguridad-de-acceso.php:11609
 msgid "Ir a Plugins"
 msgstr "Перейти к плагинам"
 
-#: solutiontech-seguridad-de-acceso.php:11603
+#: solutiontech-seguridad-de-acceso.php:11613
 msgid "Sin parche público aún"
 msgstr "Публичного патча пока нет"
 
-#: solutiontech-seguridad-de-acceso.php:11620
+#: solutiontech-seguridad-de-acceso.php:11630
 msgid "Componentes Auditados en esta Instalación"
 msgstr "Компоненты, проверенные в этой установке"
 
-#: solutiontech-seguridad-de-acceso.php:11621
+#: solutiontech-seguridad-de-acceso.php:11631
 msgid "Estado individual de cada elemento verificado contra la base de datos pública global de seguridad."
 msgstr "Индивидуальный статус каждого проверенного элемента по глобальной общедоступной базе данных безопасности."
 
-#: solutiontech-seguridad-de-acceso.php:11630
+#: solutiontech-seguridad-de-acceso.php:11640
 msgid "Versión Instalada"
 msgstr "Установленная версия"
 
-#: solutiontech-seguridad-de-acceso.php:11631
+#: solutiontech-seguridad-de-acceso.php:11641
 msgid "Estado CVE"
 msgstr "Статус CVE"
 
-#: solutiontech-seguridad-de-acceso.php:11653
+#: solutiontech-seguridad-de-acceso.php:11663
 msgid "Seguro (Sin reportes conocidos)"
 msgstr "Безопасно (нет известных отчетов)"
 
 #. translators: %d: number of vulnerabilities
-#: solutiontech-seguridad-de-acceso.php:11657
+#: solutiontech-seguridad-de-acceso.php:11667
 #, php-format
 msgid "%d Vulnerabilidad(es) detectada(s)"
 msgstr "%d уязвимость(ей) обнаружено"
 
-#: solutiontech-seguridad-de-acceso.php:11759
+#: solutiontech-seguridad-de-acceso.php:11769
 msgid "Modo: Servidor Central (Hub Solutiontech)"
 msgstr "Режим: Центральный сервер (Hub Solutiontech)"
 
-#: solutiontech-seguridad-de-acceso.php:11761
+#: solutiontech-seguridad-de-acceso.php:11771
 msgid "Modo: Nodo Cliente (Conectado y Protegido)"
 msgstr "Режим: Клиентский узел (Подключен и защищен)"
 
-#: solutiontech-seguridad-de-acceso.php:11763
+#: solutiontech-seguridad-de-acceso.php:11773
 msgid "Modo: Nodo Cliente (Desconectado)"
 msgstr "Режим: Клиентский узел (Отключен)"
 
 #. translators: %s: formatted date of last sync
-#: solutiontech-seguridad-de-acceso.php:11774
+#: solutiontech-seguridad-de-acceso.php:11784
 #, php-format
 msgid "Última sinc: %s"
 msgstr "Последняя синхронизация: %s"
 
-#: solutiontech-seguridad-de-acceso.php:11779
+#: solutiontech-seguridad-de-acceso.php:11789
 msgid "Sin sincronizaciones previas"
 msgstr "Без предыдущих синхронизаций"
 
 #. translators: 1: blacklisted IPs count, 2: whitelisted IPs count
-#: solutiontech-seguridad-de-acceso.php:11788
+#: solutiontech-seguridad-de-acceso.php:11798
 #, php-format
 msgid "%1$d IPs en lista negra · %2$d IPs autorizadas"
 msgstr "%1$d IP в чёрном списке · %2$d разрешённых IP"
 
 #. translators: %d: count of client API keys
-#: solutiontech-seguridad-de-acceso.php:11801
+#: solutiontech-seguridad-de-acceso.php:11811
 #, php-format
 msgid "%d Claves de Clientes Emitidas"
 msgstr "%d выданных ключей клиентов"
 
 #. translators: %d: count of total threat reports received
-#: solutiontech-seguridad-de-acceso.php:11812
+#: solutiontech-seguridad-de-acceso.php:11822
 #, php-format
 msgid "%d Reportes Neutralizados en la Red"
 msgstr "%d нейтрализованных отчётов в сети"
 
-#: solutiontech-seguridad-de-acceso.php:11822
+#: solutiontech-seguridad-de-acceso.php:11832
 msgid "Consola de Servidor Central (Hub de Inteligencia)"
 msgstr "Консоль центрального сервера (Hub аналитики угроз)"
 
-#: solutiontech-seguridad-de-acceso.php:11823
+#: solutiontech-seguridad-de-acceso.php:11833
 msgid "Gestión maestra de claves de autorización para clientes, distribución global de listas negras/blancas y telemetría en tiempo real."
 msgstr "Мастер-управление ключами авторизации клиентов, глобальное распределение чёрных/белых списков и телеметрия в реальном времени."
 
-#: solutiontech-seguridad-de-acceso.php:11825
+#: solutiontech-seguridad-de-acceso.php:11835
 msgid "Red Global de Inteligencia de Amenazas (Threat Network)"
 msgstr "Глобальная сеть данных об угрозах (Threat Network)"
 
-#: solutiontech-seguridad-de-acceso.php:11826
+#: solutiontech-seguridad-de-acceso.php:11836
 msgid "Conecta tu sitio a la red de ciberdefensa de Solutiontech para recibir directivas de protección en tiempo real ante ataques emergentes."
 msgstr "Подключите свой сайт к сети киберзащиты Solutiontech для получения директив защиты в реальном времени от возникающих угроз."
 
-#: solutiontech-seguridad-de-acceso.php:11833
+#: solutiontech-seguridad-de-acceso.php:11843
 msgid "Generar Informe General de la Red"
 msgstr "Сформировать общий отчёт по сети"
 
-#: solutiontech-seguridad-de-acceso.php:11838
+#: solutiontech-seguridad-de-acceso.php:11848
 msgid "Generar Informe Ejecutivo del Sitio"
 msgstr "Сформировать сводный отчёт сайта"
 
-#: solutiontech-seguridad-de-acceso.php:11843
+#: solutiontech-seguridad-de-acceso.php:11853
 msgid "Descargar Estadísticas (CSV)"
 msgstr "Скачать статистику (CSV)"
 
-#: solutiontech-seguridad-de-acceso.php:11851
+#: solutiontech-seguridad-de-acceso.php:11861
 msgid "Cambiar a Modo Nodo (Cliente)"
 msgstr "Переключить в режим узла (клиент)"
 
-#: solutiontech-seguridad-de-acceso.php:11851
+#: solutiontech-seguridad-de-acceso.php:11861
 msgid "Cambiar a Modo Servidor (Hub)"
 msgstr "Переключить в режим сервера (Hub)"
 
-#: solutiontech-seguridad-de-acceso.php:11870
+#: solutiontech-seguridad-de-acceso.php:11880
 msgid "¡Importante: Asegura tu IP en la Lista Blanca Local!"
 msgstr "Важно: Добавьте ваш IP в локальный белый список!"
 
-#: solutiontech-seguridad-de-acceso.php:11871
+#: solutiontech-seguridad-de-acceso.php:11881
 msgid "Antes de activar la Red de Inteligencia o sincronizar listas globales, es altamente recomendable verificar que tu dirección IP actual (o la de tu oficina/proveedor) esté añadida en la Lista Blanca Local. Tu lista blanca local siempre tiene prioridad absoluta (#1) sobre cualquier regla recibida desde la red de agencia, garantizando que jamás quedes bloqueado fuera de tu propio sitio."
 msgstr "Перед включением сети анализа угроз или синхронизацией глобальных списков настоятельно рекомендуется убедиться, что ваш текущий IP-адрес (или адрес вашего офиса/провайдера) добавлен в локальный белый список. Локальный белый список всегда имеет абсолютный приоритет (№1) над любыми правилами, полученными из сети агентства, гарантируя, что вы никогда не будете заблокированы на собственном сайте."
 
-#: solutiontech-seguridad-de-acceso.php:11875
+#: solutiontech-seguridad-de-acceso.php:11885
 msgid "Ir a Configurar Lista Blanca Local (Login y WAF / IPs)"
 msgstr "Перейти к настройке локального белого списка (вход и WAF / IP)"
 
-#: solutiontech-seguridad-de-acceso.php:11886
+#: solutiontech-seguridad-de-acceso.php:11896
 msgid "Conexión con el Servidor Hub"
 msgstr "Подключение к серверу Hub"
 
-#: solutiontech-seguridad-de-acceso.php:11887
+#: solutiontech-seguridad-de-acceso.php:11897
 msgid "Configura los parámetros de enlace con el servidor de inteligencia Solutiontech."
 msgstr "Настройте параметры связи с аналитическим сервером Solutiontech."
 
-#: solutiontech-seguridad-de-acceso.php:11897
+#: solutiontech-seguridad-de-acceso.php:11907
 msgid "Activar Red de Inteligencia de Amenazas"
 msgstr "Включить сеть анализа угроз"
 
-#: solutiontech-seguridad-de-acceso.php:11898
+#: solutiontech-seguridad-de-acceso.php:11908
 msgid "Descarga periódicamente la lista negra y lista blanca centralizada para aplicar protección perimetral."
 msgstr "Периодически загружает централизованный чёрный и белый списки для применения периметральной защиты."
 
-#: solutiontech-seguridad-de-acceso.php:11908
+#: solutiontech-seguridad-de-acceso.php:11918
 msgid "URL del Servidor Hub Central"
 msgstr "URL-адрес центрального сервера Hub"
 
-#: solutiontech-seguridad-de-acceso.php:11911
+#: solutiontech-seguridad-de-acceso.php:11921
 msgid "Servidor central emisor (Por defecto: https://solutiontech.cl)."
 msgstr "Центральный сервер-источник (по умолчанию: https://solutiontech.cl)."
 
-#: solutiontech-seguridad-de-acceso.php:11916
+#: solutiontech-seguridad-de-acceso.php:11926
 msgid "Clave API de Agencia (X-ST-Agency-Key)"
 msgstr "API-ключ агентства (X-ST-Agency-Key)"
 
 #. translators: %s: URL to Solutiontech website
-#: solutiontech-seguridad-de-acceso.php:11924
+#: solutiontech-seguridad-de-acceso.php:11934
 #, php-format
 msgid "Introduce tu clave única de nodo. Si aún no posees una clave, contáctanos en <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">solutiontech.cl</a>."
 msgstr "Введите ваш уникальный ключ узла. Если у вас еще нет ключа, свяжитесь с нами на <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">solutiontech.cl</a>."
 
-#: solutiontech-seguridad-de-acceso.php:11934
+#: solutiontech-seguridad-de-acceso.php:11944
 msgid "Contribuir con telemetría de ataques (Anónima)"
 msgstr "Передавать телеметрию атак (анонимно)"
 
-#: solutiontech-seguridad-de-acceso.php:11935
+#: solutiontech-seguridad-de-acceso.php:11945
 msgid "Notifica de forma asíncrona al Hub cuando tu Micro-WAF neutralice ataques para beneficiar a la red."
 msgstr "Асинхронно уведомляет Hub, когда ваш Micro-WAF нейтрализует атаки, на благо всей сети."
 
-#: solutiontech-seguridad-de-acceso.php:11946
+#: solutiontech-seguridad-de-acceso.php:11956
 msgid "Guardar Configuración de Red"
 msgstr "Сохранить настройки сети"
 
-#: solutiontech-seguridad-de-acceso.php:11956
+#: solutiontech-seguridad-de-acceso.php:11966
 msgid "Canal de Sincronización"
 msgstr "Канал синхронизации"
 
-#: solutiontech-seguridad-de-acceso.php:11957
+#: solutiontech-seguridad-de-acceso.php:11967
 msgid "Monitorea la comunicación con el Hub central y fuerza una actualización inmediata."
 msgstr "Отслеживает связь с центральным Hub и принудительно запускает немедленное обновление."
 
-#: solutiontech-seguridad-de-acceso.php:11963
+#: solutiontech-seguridad-de-acceso.php:11973
 msgid "Estado del Canal:"
 msgstr "Состояние канала:"
 
-#: solutiontech-seguridad-de-acceso.php:11965
+#: solutiontech-seguridad-de-acceso.php:11975
 msgid "Inactivo (Desactivado)"
 msgstr "Неактивно (Отключено)"
 
-#: solutiontech-seguridad-de-acceso.php:11967
+#: solutiontech-seguridad-de-acceso.php:11977
 msgid "Conectado y Sincronizado"
 msgstr "Подключено и синхронизировано"
 
-#: solutiontech-seguridad-de-acceso.php:11969
+#: solutiontech-seguridad-de-acceso.php:11979
 msgid "Error de Sincronización"
 msgstr "Ошибка синхронизации"
 
-#: solutiontech-seguridad-de-acceso.php:11971
+#: solutiontech-seguridad-de-acceso.php:11981
 msgid "Pendiente de sincronizar"
 msgstr "Ожидает синхронизации"
 
-#: solutiontech-seguridad-de-acceso.php:11976
+#: solutiontech-seguridad-de-acceso.php:11986
 msgid "Última verificación:"
 msgstr "Последняя проверка:"
 
-#: solutiontech-seguridad-de-acceso.php:11977
-#: solutiontech-seguridad-de-acceso.php:13064
+#: solutiontech-seguridad-de-acceso.php:11987
+#: solutiontech-seguridad-de-acceso.php:13074
 msgid "Nunca"
 msgstr "Никогда"
 
-#: solutiontech-seguridad-de-acceso.php:11993
+#: solutiontech-seguridad-de-acceso.php:12003
 msgid "Sincronizar Ahora con el Hub"
 msgstr "Синхронизировать сейчас с Hub"
 
-#: solutiontech-seguridad-de-acceso.php:11997
+#: solutiontech-seguridad-de-acceso.php:12007
 msgid "La sincronización automática se ejecuta de forma transparente en segundo plano cada 60 minutos."
 msgstr "Автоматическая синхронизация выполняется в фоновом режиме каждые 60 минут."
 
-#: solutiontech-seguridad-de-acceso.php:12008
+#: solutiontech-seguridad-de-acceso.php:12018
 msgid "Lista Negra Global Sincronizada"
 msgstr "Синхронизированный глобальный черный список"
 
-#: solutiontech-seguridad-de-acceso.php:12009
+#: solutiontech-seguridad-de-acceso.php:12019
 msgid "IPs bloqueadas activamente en este sitio por directiva del Hub."
 msgstr "IP-адреса, активно заблокированные на этом сайте по директиве Hub."
 
 #. translators: %d: number of blacklisted IPs
-#: solutiontech-seguridad-de-acceso.php:12012
+#: solutiontech-seguridad-de-acceso.php:12022
 #, php-format
 msgid "%d IPs Bloqueadas"
 msgstr "%d заблокированных IP"
 
-#: solutiontech-seguridad-de-acceso.php:12017
+#: solutiontech-seguridad-de-acceso.php:12027
 msgid "No hay IPs en la lista negra global recibida."
 msgstr "В полученном глобальном черном списке нет IP-адресов."
 
-#: solutiontech-seguridad-de-acceso.php:12032
+#: solutiontech-seguridad-de-acceso.php:12042
 msgid "Bloqueo Global"
 msgstr "Глобальная блокировка"
 
-#: solutiontech-seguridad-de-acceso.php:12044
+#: solutiontech-seguridad-de-acceso.php:12054
 msgid "Lista Blanca Global Sincronizada"
 msgstr "Синхронизированный глобальный белый список"
 
-#: solutiontech-seguridad-de-acceso.php:12045
+#: solutiontech-seguridad-de-acceso.php:12055
 msgid "IPs de infraestructura y soporte autorizadas por la agencia."
 msgstr "IP-адреса инфраструктуры и поддержки, разрешённые агентством."
 
 #. translators: %d: number of whitelisted IPs
-#: solutiontech-seguridad-de-acceso.php:12048
+#: solutiontech-seguridad-de-acceso.php:12058
 #, php-format
 msgid "%d IPs Autorizadas"
 msgstr "%d разрешённых IP"
 
-#: solutiontech-seguridad-de-acceso.php:12053
+#: solutiontech-seguridad-de-acceso.php:12063
 msgid "No hay IPs en la lista blanca global recibida."
 msgstr "В полученном глобальном белом списке нет IP-адресов."
 
-#: solutiontech-seguridad-de-acceso.php:12068
+#: solutiontech-seguridad-de-acceso.php:12078
 msgid "Autorizada"
 msgstr "Разрешена"
 
-#: solutiontech-seguridad-de-acceso.php:12087
+#: solutiontech-seguridad-de-acceso.php:12097
 msgid "Claves de Clientes Activas"
 msgstr "Активные ключи клиентов"
 
-#: solutiontech-seguridad-de-acceso.php:12088
+#: solutiontech-seguridad-de-acceso.php:12098
 msgid "Sitios con acceso al feed"
 msgstr "Сайты с доступом к ленте"
 
-#: solutiontech-seguridad-de-acceso.php:12092
+#: solutiontech-seguridad-de-acceso.php:12102
 msgid "IPs en Lista Negra Global"
 msgstr "IP в глобальном чёрном списке"
 
-#: solutiontech-seguridad-de-acceso.php:12093
+#: solutiontech-seguridad-de-acceso.php:12103
 msgid "Bloqueadas en toda la red"
 msgstr "Заблокировано во всей сети"
 
-#: solutiontech-seguridad-de-acceso.php:12097
+#: solutiontech-seguridad-de-acceso.php:12107
 msgid "IPs en Lista Blanca Global"
 msgstr "IP в глобальном белом списке"
 
-#: solutiontech-seguridad-de-acceso.php:12098
+#: solutiontech-seguridad-de-acceso.php:12108
 msgid "Autorizadas para soporte"
 msgstr "Разрешено для поддержки"
 
-#: solutiontech-seguridad-de-acceso.php:12102
+#: solutiontech-seguridad-de-acceso.php:12112
 msgid "Pings de Amenazas Recibidos"
 msgstr "Полученные сигналы об угрозах"
 
-#: solutiontech-seguridad-de-acceso.php:12103
+#: solutiontech-seguridad-de-acceso.php:12113
 msgid "Telemetría de la comunidad"
 msgstr "Телеметрия сообщества"
 
-#: solutiontech-seguridad-de-acceso.php:12111
+#: solutiontech-seguridad-de-acceso.php:12121
 msgid "Generador y Gestor de Claves API de Clientes"
 msgstr "Генератор и менеджер клиентских API-ключей"
 
-#: solutiontech-seguridad-de-acceso.php:12112
+#: solutiontech-seguridad-de-acceso.php:12122
 msgid "Crea y administra las credenciales criptográficas que permites conectar a los sitios de tus clientes."
 msgstr "Создавайте и администрируйте криптографические учётные данные, разрешённые для подключения к сайтам ваших клиентов."
 
-#: solutiontech-seguridad-de-acceso.php:12120
+#: solutiontech-seguridad-de-acceso.php:12130
 msgid "+ Emitir Nueva Clave para Cliente"
 msgstr "+ Выдать новый ключ для клиента"
 
-#: solutiontech-seguridad-de-acceso.php:12123
-#: solutiontech-seguridad-de-acceso.php:12319
+#: solutiontech-seguridad-de-acceso.php:12133
+#: solutiontech-seguridad-de-acceso.php:12329
 msgid "Nombre del Cliente / Empresa"
 msgstr "Имя клиента / Название компании"
 
-#: solutiontech-seguridad-de-acceso.php:12124
+#: solutiontech-seguridad-de-acceso.php:12134
 msgid "Ej: Mi Cliente Corp"
 msgstr "Напр: Мой Клиент Корп"
 
-#: solutiontech-seguridad-de-acceso.php:12127
-#: solutiontech-seguridad-de-acceso.php:12324
+#: solutiontech-seguridad-de-acceso.php:12137
+#: solutiontech-seguridad-de-acceso.php:12334
 msgid "Dominio Principal"
 msgstr "Основной домен"
 
-#: solutiontech-seguridad-de-acceso.php:12128
+#: solutiontech-seguridad-de-acceso.php:12138
 msgid "ejemplo.com"
 msgstr "example.com"
 
-#: solutiontech-seguridad-de-acceso.php:12131
-#: solutiontech-seguridad-de-acceso.php:12201
+#: solutiontech-seguridad-de-acceso.php:12141
+#: solutiontech-seguridad-de-acceso.php:12211
 msgid "Tipo de Plan"
 msgstr "Тип тарифа"
 
-#: solutiontech-seguridad-de-acceso.php:12133
-#: solutiontech-seguridad-de-acceso.php:12331
+#: solutiontech-seguridad-de-acceso.php:12143
+#: solutiontech-seguridad-de-acceso.php:12341
 #: includes/class-agency-network.php:715
 msgid "Plan Básico / Mantenimiento"
 msgstr "Базовый тариф / Обслуживание"
 
-#: solutiontech-seguridad-de-acceso.php:12134
-#: solutiontech-seguridad-de-acceso.php:12332
+#: solutiontech-seguridad-de-acceso.php:12144
+#: solutiontech-seguridad-de-acceso.php:12342
 #: includes/class-agency-network.php:716
 msgid "Plan Profesional / Estándar"
 msgstr "Профессиональный / Стандартный тариф"
 
-#: solutiontech-seguridad-de-acceso.php:12135
-#: solutiontech-seguridad-de-acceso.php:12333
+#: solutiontech-seguridad-de-acceso.php:12145
+#: solutiontech-seguridad-de-acceso.php:12343
 #: includes/class-agency-network.php:717
 msgid "Plan Enterprise / Crítico"
 msgstr "Enterprise / Критически важный тариф"
 
-#: solutiontech-seguridad-de-acceso.php:12136
-#: solutiontech-seguridad-de-acceso.php:12334
+#: solutiontech-seguridad-de-acceso.php:12146
+#: solutiontech-seguridad-de-acceso.php:12344
 #: includes/class-agency-network.php:718
 msgid "Personalizado / Especial"
 msgstr "Пользовательский / Специальный"
 
-#: solutiontech-seguridad-de-acceso.php:12140
+#: solutiontech-seguridad-de-acceso.php:12150
 msgid "Nombre Plan Personalizado"
 msgstr "Название пользовательского тарифа"
 
-#: solutiontech-seguridad-de-acceso.php:12141
+#: solutiontech-seguridad-de-acceso.php:12151
 msgid "Ej: Plan E-Commerce VIP"
 msgstr "Напр: VIP Тариф E-Commerce"
 
-#: solutiontech-seguridad-de-acceso.php:12144
+#: solutiontech-seguridad-de-acceso.php:12154
 msgid "Notas / Identificador"
 msgstr "Примечания / Идентификатор"
 
-#: solutiontech-seguridad-de-acceso.php:12145
+#: solutiontech-seguridad-de-acceso.php:12155
 msgid "ID Interno, contrato, etc."
 msgstr "Внутренний ID, контракт и т. д."
 
-#: solutiontech-seguridad-de-acceso.php:12151
+#: solutiontech-seguridad-de-acceso.php:12161
 msgid "Generar Clave"
 msgstr "Сгенерировать ключ"
 
-#: solutiontech-seguridad-de-acceso.php:12178
+#: solutiontech-seguridad-de-acceso.php:12188
 msgid "Filtrar por Plan:"
 msgstr "Фильтр по тарифу:"
 
-#: solutiontech-seguridad-de-acceso.php:12180
+#: solutiontech-seguridad-de-acceso.php:12190
 msgid "Todos"
 msgstr "Все"
 
-#: solutiontech-seguridad-de-acceso.php:12183
+#: solutiontech-seguridad-de-acceso.php:12193
 #: includes/class-agency-network.php:737
 msgid "Enterprise"
 msgstr "Enterprise"
 
-#: solutiontech-seguridad-de-acceso.php:12186
+#: solutiontech-seguridad-de-acceso.php:12196
 #: includes/class-agency-network.php:744
 msgid "Profesional"
 msgstr "Профессиональный"
 
-#: solutiontech-seguridad-de-acceso.php:12192
+#: solutiontech-seguridad-de-acceso.php:12202
 msgid "Personalizados"
 msgstr "Пользовательские"
 
-#: solutiontech-seguridad-de-acceso.php:12200
+#: solutiontech-seguridad-de-acceso.php:12210
 msgid "Cliente / Dominio"
 msgstr "Клиент / Домен"
 
-#: solutiontech-seguridad-de-acceso.php:12202
+#: solutiontech-seguridad-de-acceso.php:12212
 msgid "Notas / ID"
 msgstr "Заметки / ID"
 
-#: solutiontech-seguridad-de-acceso.php:12203
+#: solutiontech-seguridad-de-acceso.php:12213
 msgid "Clave API (X-ST-Agency-Key)"
 msgstr "API-ключ (X-ST-Agency-Key)"
 
-#: solutiontech-seguridad-de-acceso.php:12205
+#: solutiontech-seguridad-de-acceso.php:12215
 msgid "Creada"
 msgstr "Создано"
 
-#: solutiontech-seguridad-de-acceso.php:12206
-#: solutiontech-seguridad-de-acceso.php:13130
+#: solutiontech-seguridad-de-acceso.php:12216
+#: solutiontech-seguridad-de-acceso.php:13140
 msgid "Última Actividad"
 msgstr "Последняя активность"
 
-#: solutiontech-seguridad-de-acceso.php:12241
+#: solutiontech-seguridad-de-acceso.php:12251
 msgid "Copiar clave completa al portapapeles"
 msgstr "Скопировать ключ полностью в буфер обмена"
 
-#: solutiontech-seguridad-de-acceso.php:12243
+#: solutiontech-seguridad-de-acceso.php:12253
 msgid "Copiar"
 msgstr "Копировать"
 
-#: solutiontech-seguridad-de-acceso.php:12249
+#: solutiontech-seguridad-de-acceso.php:12259
 msgid "Activa"
 msgstr "Активна"
 
-#: solutiontech-seguridad-de-acceso.php:12251
+#: solutiontech-seguridad-de-acceso.php:12261
 msgid "Revocada"
 msgstr "Отозвана"
 
-#: solutiontech-seguridad-de-acceso.php:12264
+#: solutiontech-seguridad-de-acceso.php:12274
 msgid "Sin conexión aún"
 msgstr "Пока нет подключения"
 
-#: solutiontech-seguridad-de-acceso.php:12269
+#: solutiontech-seguridad-de-acceso.php:12279
 msgid "Generar Informe Ejecutivo para este Cliente"
 msgstr "Сформировать сводный отчёт для этого клиента"
 
-#: solutiontech-seguridad-de-acceso.php:12271
+#: solutiontech-seguridad-de-acceso.php:12281
 msgid "Informe"
 msgstr "Отчет"
 
-#: solutiontech-seguridad-de-acceso.php:12275
+#: solutiontech-seguridad-de-acceso.php:12285
 msgid "Editar"
 msgstr "Редактировать"
 
-#: solutiontech-seguridad-de-acceso.php:12278
+#: solutiontech-seguridad-de-acceso.php:12288
 msgid "¿Revocar esta clave API? El sitio cliente dejará de sincronizar listas de amenazas."
 msgstr "Отозвать этот API-ключ? Сайт клиента перестанет синхронизировать списки угроз."
 
-#: solutiontech-seguridad-de-acceso.php:12287
+#: solutiontech-seguridad-de-acceso.php:12297
 msgid "¿Eliminar permanentemente esta clave?"
 msgstr "Удалить этот ключ навсегда?"
 
-#: solutiontech-seguridad-de-acceso.php:12309
+#: solutiontech-seguridad-de-acceso.php:12319
 msgid "Editar Datos y Plan del Cliente"
 msgstr "Редактировать данные и тарифный план клиента"
 
-#: solutiontech-seguridad-de-acceso.php:12329
+#: solutiontech-seguridad-de-acceso.php:12339
 msgid "Tipo de Plan Asignado"
 msgstr "Назначенный тип тарифа"
 
-#: solutiontech-seguridad-de-acceso.php:12339
+#: solutiontech-seguridad-de-acceso.php:12349
 msgid "Nombre del Plan Personalizado"
 msgstr "Название пользовательского тарифа"
 
-#: solutiontech-seguridad-de-acceso.php:12340
+#: solutiontech-seguridad-de-acceso.php:12350
 msgid "Ej: Plan Premium E-Commerce"
 msgstr "Напр: Премиум Тариф E-Commerce"
 
-#: solutiontech-seguridad-de-acceso.php:12344
+#: solutiontech-seguridad-de-acceso.php:12354
 msgid "Notas / Identificador Interno"
 msgstr "Заметки / Внутренний идентификатор"
 
-#: solutiontech-seguridad-de-acceso.php:12345
+#: solutiontech-seguridad-de-acceso.php:12355
 msgid "Identificador de factura, SLA, etc."
 msgstr "Идентификатор счета, SLA и т. д."
 
-#: solutiontech-seguridad-de-acceso.php:12349
+#: solutiontech-seguridad-de-acceso.php:12359
 msgid "Cancelar"
 msgstr "Отмена"
 
-#: solutiontech-seguridad-de-acceso.php:12350
+#: solutiontech-seguridad-de-acceso.php:12360
 msgid "Guardar Cambios"
 msgstr "Сохранить изменения"
 
-#: solutiontech-seguridad-de-acceso.php:12438
+#: solutiontech-seguridad-de-acceso.php:12448
 msgid "Aún no se han emitido claves API de clientes en este servidor Hub."
 msgstr "На этом сервере Hub клиентские API-ключи ещё не создавались."
 
-#: solutiontech-seguridad-de-acceso.php:12449
+#: solutiontech-seguridad-de-acceso.php:12459
 msgid "Lista Negra Global de la Agencia"
 msgstr "Глобальный черный список агентства"
 
-#: solutiontech-seguridad-de-acceso.php:12450
+#: solutiontech-seguridad-de-acceso.php:12460
 msgid "Añade IPs maliciosas que se bloquearán automáticamente en todos los clientes."
 msgstr "Добавляет вредоносные IP-адреса, которые будут автоматически блокироваться на всех клиентах."
 
-#: solutiontech-seguridad-de-acceso.php:12461
-#: solutiontech-seguridad-de-acceso.php:12524
+#: solutiontech-seguridad-de-acceso.php:12471
+#: solutiontech-seguridad-de-acceso.php:12534
 msgid "Añadir IP"
 msgstr "Добавить IP"
 
-#: solutiontech-seguridad-de-acceso.php:12467
+#: solutiontech-seguridad-de-acceso.php:12477
 msgid "No hay IPs registradas en la lista negra global."
 msgstr "В глобальном черном списке нет зарегистрированных IP-адресов."
 
-#: solutiontech-seguridad-de-acceso.php:12512
+#: solutiontech-seguridad-de-acceso.php:12522
 msgid "Lista Blanca Global de la Agencia"
 msgstr "Глобальный белый список агентства"
 
-#: solutiontech-seguridad-de-acceso.php:12513
+#: solutiontech-seguridad-de-acceso.php:12523
 msgid "Añade IPs de soporte o monitorización que estarán siempre autorizadas en todos los clientes."
 msgstr "Добавляет IP-адреса поддержки или мониторинга, которые всегда будут разрешены на всех клиентах."
 
-#: solutiontech-seguridad-de-acceso.php:12530
+#: solutiontech-seguridad-de-acceso.php:12540
 msgid "No hay IPs registradas en la lista blanca global."
 msgstr "В глобальном белом списке нет зарегистрированных IP-адресов."
 
-#: solutiontech-seguridad-de-acceso.php:12538
-#: solutiontech-seguridad-de-acceso.php:13248
+#: solutiontech-seguridad-de-acceso.php:12548
+#: solutiontech-seguridad-de-acceso.php:13258
 msgid "Etiqueta"
 msgstr "Метка"
 
-#: solutiontech-seguridad-de-acceso.php:12576
+#: solutiontech-seguridad-de-acceso.php:12586
 msgid "Stream de Telemetría de Amenazas en Vivo"
 msgstr "Прямой поток телеметрии угроз"
 
-#: solutiontech-seguridad-de-acceso.php:12577
+#: solutiontech-seguridad-de-acceso.php:12587
 msgid "Reportes de ataques neutralizados en tiempo real por los nodos clientes conectados a este Hub y el servidor local."
 msgstr "Отчеты об атаках, нейтрализованных в реальном времени клиентскими узлами, подключенными к этому Hub, и локальным сервером."
 
-#: solutiontech-seguridad-de-acceso.php:12585
+#: solutiontech-seguridad-de-acceso.php:12595
 msgid "Simular Amenaza de Prueba"
 msgstr "Смоделировать тестовую угрозу"
 
-#: solutiontech-seguridad-de-acceso.php:12589
+#: solutiontech-seguridad-de-acceso.php:12599
 msgid "¿Estás seguro de que deseas vaciar el historial de telemetría?"
 msgstr "Вы уверены, что хотите очистить историю телеметрии?"
 
-#: solutiontech-seguridad-de-acceso.php:12593
+#: solutiontech-seguridad-de-acceso.php:12603
 msgid "Vaciar Stream"
 msgstr "Очистить поток"
 
-#: solutiontech-seguridad-de-acceso.php:12599
+#: solutiontech-seguridad-de-acceso.php:12609
 msgid "Exportar Datos de Red (CSV)"
 msgstr "Экспорт данных сети (CSV)"
 
-#: solutiontech-seguridad-de-acceso.php:12611
+#: solutiontech-seguridad-de-acceso.php:12621
 msgid "Desde:"
 msgstr "С:"
 
-#: solutiontech-seguridad-de-acceso.php:12616
+#: solutiontech-seguridad-de-acceso.php:12626
 msgid "Hasta:"
 msgstr "По:"
 
-#: solutiontech-seguridad-de-acceso.php:12622
+#: solutiontech-seguridad-de-acceso.php:12632
 msgid "Filtrar"
 msgstr "Фильтровать"
 
-#: solutiontech-seguridad-de-acceso.php:12627
+#: solutiontech-seguridad-de-acceso.php:12637
 msgid "Limpiar filtros"
 msgstr "Сбросить фильтры"
 
 #. translators: 1: start record, 2: end record, 3: total filtered records
-#: solutiontech-seguridad-de-acceso.php:12639
+#: solutiontech-seguridad-de-acceso.php:12649
 #, php-format
 msgid "Mostrando %1$d - %2$d de %3$d incidentes"
 msgstr "Отображение %1$d - %2$d из %3$d инцидентов"
 
-#: solutiontech-seguridad-de-acceso.php:12646
+#: solutiontech-seguridad-de-acceso.php:12656
 msgid "0 incidentes encontrados"
 msgstr "0 инцидентов найдено"
 
-#: solutiontech-seguridad-de-acceso.php:12650
+#: solutiontech-seguridad-de-acceso.php:12660
 msgid "Retención: 120 días"
 msgstr "Хранение: 120 дней"
 
-#: solutiontech-seguridad-de-acceso.php:12657
+#: solutiontech-seguridad-de-acceso.php:12667
 msgid "El stream de telemetría está activo y esperando reportes."
 msgstr "Поток телеметрии активен и ожидает отчётов."
 
-#: solutiontech-seguridad-de-acceso.php:12659
+#: solutiontech-seguridad-de-acceso.php:12669
 msgid "Aún no se han recibido ataques neutralizados desde sitios clientes ni se han detectado incidentes en este servidor. Cuando un sitio conectado bloquee un ataque (WAF, Honeypot o Fuerza Bruta) aparecerá aquí de inmediato. Puedes pulsar el botón «Simular Amenaza de Prueba» para verificar el funcionamiento."
 msgstr "С клиентских сайтов ещё не поступало нейтрализованных атак, и на этом сервере инцидентов не обнаружено. Когда подключённый сайт заблокирует атаку (WAF, Honeypot или брутфорс), она немедленно появится здесь. Вы можете нажать кнопку «Имитировать тестовую угрозу» для проверки работы."
 
-#: solutiontech-seguridad-de-acceso.php:12664
+#: solutiontech-seguridad-de-acceso.php:12674
 msgid "No se encontraron incidentes para el rango de fechas seleccionado."
 msgstr "Инцидентов для выбранного диапазона дат не найдено."
 
-#: solutiontech-seguridad-de-acceso.php:12667
+#: solutiontech-seguridad-de-acceso.php:12677
 msgid "Restablecer filtros de fecha"
 msgstr "Сбросить фильтры дат"
 
-#: solutiontech-seguridad-de-acceso.php:12677
-#: solutiontech-seguridad-de-acceso.php:13202
+#: solutiontech-seguridad-de-acceso.php:12687
+#: solutiontech-seguridad-de-acceso.php:13212
 msgid "Sitio de Origen"
 msgstr "Исходный сайт"
 
-#: solutiontech-seguridad-de-acceso.php:12678
-#: solutiontech-seguridad-de-acceso.php:13203
+#: solutiontech-seguridad-de-acceso.php:12688
+#: solutiontech-seguridad-de-acceso.php:13213
 msgid "IP Atacante"
 msgstr "Атакующий IP"
 
-#: solutiontech-seguridad-de-acceso.php:12679
+#: solutiontech-seguridad-de-acceso.php:12689
 msgid "Vector / Motivo"
 msgstr "Вектор / Причина"
 
 #. translators: %s: origin site
-#: solutiontech-seguridad-de-acceso.php:12705
+#: solutiontech-seguridad-de-acceso.php:12715
 #, php-format
 msgid "Reportado por cliente: %s"
 msgstr "Сообщено клиентом: %s"
 
-#: solutiontech-seguridad-de-acceso.php:12708
+#: solutiontech-seguridad-de-acceso.php:12718
 msgid "Bloquear en toda la Red"
 msgstr "Заблокировать во всей сети"
 
-#: solutiontech-seguridad-de-acceso.php:12733
+#: solutiontech-seguridad-de-acceso.php:12743
 msgid "Anterior"
 msgstr "Назад"
 
-#: solutiontech-seguridad-de-acceso.php:12734
+#: solutiontech-seguridad-de-acceso.php:12744
 msgid "Siguiente"
 msgstr "Далее"
 
 #. translators: 1: current page, 2: total pages
-#: solutiontech-seguridad-de-acceso.php:12751
+#: solutiontech-seguridad-de-acceso.php:12761
 #, php-format
 msgid "Página %1$d de %2$d"
 msgstr "Страница %1$d из %2$d"
 
-#: solutiontech-seguridad-de-acceso.php:12804
+#: solutiontech-seguridad-de-acceso.php:12814
 msgid "Error al sincronizar con el Hub."
 msgstr "Ошибка синхронизации с Hub."
 
-#: solutiontech-seguridad-de-acceso.php:13057
+#: solutiontech-seguridad-de-acceso.php:13067
 msgid "=== RESUMEN DE LA RED DE AGENCIA SOLUTIONTECH ==="
 msgstr "=== СВОДКА СЕТИ АГЕНТСТВА SOLUTIONTECH ==="
 
-#: solutiontech-seguridad-de-acceso.php:13058
+#: solutiontech-seguridad-de-acceso.php:13068
 msgid "Parámetro"
 msgstr "Параметр"
 
-#: solutiontech-seguridad-de-acceso.php:13058
+#: solutiontech-seguridad-de-acceso.php:13068
 msgid "Valor"
 msgstr "Значение"
 
-#: solutiontech-seguridad-de-acceso.php:13059
+#: solutiontech-seguridad-de-acceso.php:13069
 msgid "Rol Operativo"
 msgstr "Операционная роль"
 
-#: solutiontech-seguridad-de-acceso.php:13059
+#: solutiontech-seguridad-de-acceso.php:13069
 msgid "Servidor Central (Hub)"
 msgstr "Центральный сервер (Hub)"
 
-#: solutiontech-seguridad-de-acceso.php:13059
+#: solutiontech-seguridad-de-acceso.php:13069
 msgid "Nodo Cliente"
 msgstr "Клиентский узел"
 
-#: solutiontech-seguridad-de-acceso.php:13060
+#: solutiontech-seguridad-de-acceso.php:13070
 msgid "Estado del Nodo"
 msgstr "Состояние узла"
 
-#: solutiontech-seguridad-de-acceso.php:13060
+#: solutiontech-seguridad-de-acceso.php:13070
 msgid "Conectado"
 msgstr "Подключено"
 
-#: solutiontech-seguridad-de-acceso.php:13060
+#: solutiontech-seguridad-de-acceso.php:13070
 msgid "Desconectado"
 msgstr "Отключено"
 
-#: solutiontech-seguridad-de-acceso.php:13061
+#: solutiontech-seguridad-de-acceso.php:13071
 msgid "URL del Hub"
 msgstr "URL-адрес Hub"
 
-#: solutiontech-seguridad-de-acceso.php:13064
+#: solutiontech-seguridad-de-acceso.php:13074
 msgid "Última Sincronización"
 msgstr "Последняя синхронизация"
 
-#: solutiontech-seguridad-de-acceso.php:13065
+#: solutiontech-seguridad-de-acceso.php:13075
 msgid "Estado de Sincronización"
 msgstr "Статус синхронизации"
 
-#: solutiontech-seguridad-de-acceso.php:13066
+#: solutiontech-seguridad-de-acceso.php:13076
 msgid "Mensaje de Sincronización"
 msgstr "Сообщение о синхронизации"
 
-#: solutiontech-seguridad-de-acceso.php:13113
+#: solutiontech-seguridad-de-acceso.php:13123
 msgid "Total Clientes Autorizados"
 msgstr "Всего авторизованных клиентов"
 
-#: solutiontech-seguridad-de-acceso.php:13114
+#: solutiontech-seguridad-de-acceso.php:13124
 msgid "Total Reportes Neutralizados en la Red"
 msgstr "Всего нейтрализованных отчетов в сети"
 
-#: solutiontech-seguridad-de-acceso.php:13115
+#: solutiontech-seguridad-de-acceso.php:13125
 msgid "Total IPs en Lista Negra Global"
 msgstr "Всего IP в глобальном черном списке"
 
-#: solutiontech-seguridad-de-acceso.php:13116
+#: solutiontech-seguridad-de-acceso.php:13126
 msgid "Total IPs en Lista Blanca Global"
 msgstr "Всего IP в глобальном белом списке"
 
-#: solutiontech-seguridad-de-acceso.php:13117
+#: solutiontech-seguridad-de-acceso.php:13127
 msgid "Total Eventos de Telemetría Recientes"
 msgstr "Всего недавних событий телеметрии"
 
-#: solutiontech-seguridad-de-acceso.php:13121
+#: solutiontech-seguridad-de-acceso.php:13131
 msgid "=== CLAVES DE AUTORIZACIÓN DE CLIENTES (HUB) ==="
 msgstr "=== КЛЮЧИ АВТОРИЗАЦИИ КЛИЕНТОВ (HUB) ==="
 
-#: solutiontech-seguridad-de-acceso.php:13125
+#: solutiontech-seguridad-de-acceso.php:13135
 msgid "Nombre del Cliente"
 msgstr "Имя клиента"
 
-#: solutiontech-seguridad-de-acceso.php:13126
+#: solutiontech-seguridad-de-acceso.php:13136
 msgid "Dominio Autorizado"
 msgstr "Разрешённый домен"
 
-#: solutiontech-seguridad-de-acceso.php:13128
+#: solutiontech-seguridad-de-acceso.php:13138
 msgid "Prefijo de Clave"
 msgstr "Префикс ключа"
 
-#: solutiontech-seguridad-de-acceso.php:13129
+#: solutiontech-seguridad-de-acceso.php:13139
 msgid "Fecha Creación"
 msgstr "Дата создания"
 
-#: solutiontech-seguridad-de-acceso.php:13131
+#: solutiontech-seguridad-de-acceso.php:13141
 msgid "Versión del Plugin"
 msgstr "Версия плагина"
 
-#: solutiontech-seguridad-de-acceso.php:13148
+#: solutiontech-seguridad-de-acceso.php:13158
 msgid "Sin actividad"
 msgstr "Нет активности"
 
-#: solutiontech-seguridad-de-acceso.php:13156
+#: solutiontech-seguridad-de-acceso.php:13166
 msgid "=== LISTA NEGRA GLOBAL DISTRIBUIDA (HUB) ==="
 msgstr "=== РАСПРЕДЕЛЁННЫЙ ГЛОБАЛЬНЫЙ ЧЁРНЫЙ СПИСОК (HUB) ==="
 
-#: solutiontech-seguridad-de-acceso.php:13157
-#: solutiontech-seguridad-de-acceso.php:13173
-#: solutiontech-seguridad-de-acceso.php:13232
-#: solutiontech-seguridad-de-acceso.php:13248
+#: solutiontech-seguridad-de-acceso.php:13167
+#: solutiontech-seguridad-de-acceso.php:13183
+#: solutiontech-seguridad-de-acceso.php:13242
+#: solutiontech-seguridad-de-acceso.php:13258
 msgid "Dirección IP / Rango"
 msgstr "IP-адрес / Диапазон"
 
-#: solutiontech-seguridad-de-acceso.php:13157
-#: solutiontech-seguridad-de-acceso.php:13232
+#: solutiontech-seguridad-de-acceso.php:13167
+#: solutiontech-seguridad-de-acceso.php:13242
 msgid "Motivo de Bloqueo"
 msgstr "Причина блокировки"
 
-#: solutiontech-seguridad-de-acceso.php:13157
-#: solutiontech-seguridad-de-acceso.php:13173
+#: solutiontech-seguridad-de-acceso.php:13167
+#: solutiontech-seguridad-de-acceso.php:13183
 msgid "Fecha de Agregado"
 msgstr "Дата добавления"
 
-#: solutiontech-seguridad-de-acceso.php:13172
+#: solutiontech-seguridad-de-acceso.php:13182
 msgid "=== LISTA BLANCA GLOBAL DISTRIBUIDA (HUB) ==="
 msgstr "=== РАСПРЕДЕЛЁННЫЙ ГЛОБАЛЬНЫЙ БЕЛЫЙ СПИСОК (HUB) ==="
 
-#: solutiontech-seguridad-de-acceso.php:13173
+#: solutiontech-seguridad-de-acceso.php:13183
 msgid "Etiqueta / Descripción"
 msgstr "Метка / Описание"
 
-#: solutiontech-seguridad-de-acceso.php:13188
+#: solutiontech-seguridad-de-acceso.php:13198
 msgid "=== TELEMETRÍA DE AMENAZAS EN VIVO (CLIENTES Y HUB) ==="
 msgstr "=== ЖИВАЯ ТЕЛЕМЕТРИЯ УГРОЗ (КЛИЕНТЫ И HUB) ==="
 
 #. translators: 1: from date, 2: to date
-#: solutiontech-seguridad-de-acceso.php:13192
+#: solutiontech-seguridad-de-acceso.php:13202
 #, php-format
 msgid "=== TELEMETRÍA DE AMENAZAS EN VIVO (CLIENTES Y HUB) [Filtro: %1$s a %2$s] ==="
 msgstr "=== ЖИВАЯ ТЕЛЕМЕТРИЯ УГРОЗ (КЛИЕНТЫ И HUB) [Фильтр: с %1$s по %2$s] ==="
 
-#: solutiontech-seguridad-de-acceso.php:13194
+#: solutiontech-seguridad-de-acceso.php:13204
 msgid "Hoy"
 msgstr "Сегодня"
 
-#: solutiontech-seguridad-de-acceso.php:13204
+#: solutiontech-seguridad-de-acceso.php:13214
 msgid "Tipo de Amenaza"
 msgstr "Тип угрозы"
 
-#: solutiontech-seguridad-de-acceso.php:13205
+#: solutiontech-seguridad-de-acceso.php:13215
 msgid "Detalle / Razón"
 msgstr "Подробности / Причина"
 
-#: solutiontech-seguridad-de-acceso.php:13226
+#: solutiontech-seguridad-de-acceso.php:13236
 msgid "Total IPs Sincronizadas en Lista Negra"
 msgstr "Всего синхронизированных IP в черном списке"
 
-#: solutiontech-seguridad-de-acceso.php:13227
+#: solutiontech-seguridad-de-acceso.php:13237
 msgid "Total IPs Sincronizadas en Lista Blanca"
 msgstr "Всего синхронизированных IP в белом списке"
 
-#: solutiontech-seguridad-de-acceso.php:13231
+#: solutiontech-seguridad-de-acceso.php:13241
 msgid "=== LISTA NEGRA SINCRONIZADA DESDE EL HUB ==="
 msgstr "=== ЧЁРНЫЙ СПИСОК, СИНХРОНИЗИРОВАННЫЙ ИЗ HUB ==="
 
-#: solutiontech-seguridad-de-acceso.php:13235
+#: solutiontech-seguridad-de-acceso.php:13245
 msgid "Lista global distribuida"
 msgstr "Распределенный глобальный список"
 
-#: solutiontech-seguridad-de-acceso.php:13247
+#: solutiontech-seguridad-de-acceso.php:13257
 msgid "=== LISTA BLANCA SINCRONIZADA DESDE EL HUB ==="
 msgstr "=== БЕЛЫЙ СПИСОК, СИНХРОНИЗИРОВАННЫЙ ИЗ HUB ==="
 
-#: solutiontech-seguridad-de-acceso.php:13251
+#: solutiontech-seguridad-de-acceso.php:13261
 msgid "Lista blanca global"
 msgstr "Глобальный белый список"
 
-#: solutiontech-seguridad-de-acceso.php:13376
+#: solutiontech-seguridad-de-acceso.php:13386
 msgid "Iniciar sesión con Passkey (Face ID / Touch ID / FIDO2)"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13465
-#: solutiontech-seguridad-de-acceso.php:13477
-#: solutiontech-seguridad-de-acceso.php:13516
+#: solutiontech-seguridad-de-acceso.php:13475
+#: solutiontech-seguridad-de-acceso.php:13487
+#: solutiontech-seguridad-de-acceso.php:13526
 msgid "No autorizado."
 msgstr ""
 
 #. translators: 1: passkey label, 2: username
-#: solutiontech-seguridad-de-acceso.php:13497
+#: solutiontech-seguridad-de-acceso.php:13507
 #, php-format
 msgid "Passkey FIDO2 “%1$s” registrada para el usuario “%2$s”."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13523
+#: solutiontech-seguridad-de-acceso.php:13533
 msgid "Sin permisos."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13529
+#: solutiontech-seguridad-de-acceso.php:13539
 #, php-format
 msgid "Passkey FIDO2 revocada para el usuario #%d."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13539
-#: solutiontech-seguridad-de-acceso.php:13554
+#: solutiontech-seguridad-de-acceso.php:13549
+#: solutiontech-seguridad-de-acceso.php:13564
 msgid "Passkeys desactivadas."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13578
+#: solutiontech-seguridad-de-acceso.php:13588
 #, php-format
 msgid "Acceso exitoso mediante Passkey FIDO2 para “%s”."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13597
+#: solutiontech-seguridad-de-acceso.php:13607
 msgid "Desactivó el Escudo Pre-WordPress (MU-Plugin WAF Bridge)."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13608
+#: solutiontech-seguridad-de-acceso.php:13618
 msgid "Activó el Escudo Pre-WordPress (MU-Plugin WAF Bridge) en /wp-content/mu-plugins/."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13635
+#: solutiontech-seguridad-de-acceso.php:13645
 #, php-format
 msgid "Línea base FIM SHA-256 regenerada (%d archivos sellados)."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13644
+#: solutiontech-seguridad-de-acceso.php:13654
 #, php-format
 msgid "Escaneo FIM completado (%1$d archivos): %2$d modificados, %3$d nuevos, %4$d eliminados."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13663
+#: solutiontech-seguridad-de-acceso.php:13673
 msgid "Archivo sospechoso puesto en cuarentena manualmente."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13676
+#: solutiontech-seguridad-de-acceso.php:13686
 #, php-format
 msgid "Archivo movido a Bóveda de Cuarentena: %s"
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13700
+#: solutiontech-seguridad-de-acceso.php:13710
 #, php-format
 msgid "Archivo restaurado desde cuarentena (%s)."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13715
+#: solutiontech-seguridad-de-acceso.php:13725
 #, php-format
 msgid "Archivo eliminado definitivamente de cuarentena (%s)."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13748
+#: solutiontech-seguridad-de-acceso.php:13758
 msgid "No puedes degradar tu propia cuenta."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13753
+#: solutiontech-seguridad-de-acceso.php:13763
 msgid "Debe existir al menos un administrador activo en el sitio."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13763
+#: solutiontech-seguridad-de-acceso.php:13773
 #, php-format
 msgid "Administrador inactivo “%s” degradado a Suscriptor por política de cumplimiento."
 msgstr ""
 
-#: solutiontech-seguridad-de-acceso.php:13791
+#: solutiontech-seguridad-de-acceso.php:13801
 msgid "Ajustes"
 msgstr "Настройки"
 

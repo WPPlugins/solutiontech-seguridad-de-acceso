@@ -4,6 +4,12 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
+## Versión 3.0.1
+
+Hotfix crítico de estabilidad tras v3.0.0:
+- Corrección de cierre de etiqueta PHP en `render_user_totp_settings` que provocaba error crítico (`Call to undefined method enforce_geoip_rules`) al actualizar.
+- Corrección de llamadas `$this->client_ip()` en Turnstile / Firewall REST API y claves de la vista de Cumplimiento OWASP.
+
 ## Versión 3.0.0
 
 Arquitectura de próxima generación y reportería ejecutiva avanzada:

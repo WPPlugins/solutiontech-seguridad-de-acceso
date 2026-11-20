@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Suite empresarial de ciberseguridad para WordPress v3: Escudo temprano MU-Plugin, Micro-WAF activo (SQLi, XSS, LFI/RCE, PHP2Shell, phpAfterShell y Request Smuggling), Monitor de Integridad FIM SHA-256 y Cuarentena, Passkeys WebAuthn FIDO2 + 2FA, WooCommerce & REST API Firewall, Constructor CSP, Tablas SQL de Auditoría, WP-CLI, Red de Inteligencia de Amenazas, Escáner CVE e Informes Ejecutivos Avanzados.
- * Version:           3.0.0
+ * Version:           3.0.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -37,7 +37,7 @@ require_once __DIR__ . '/includes/class-reports.php';
 require_once __DIR__ . '/includes/class-wp-cli.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                          = '3.0.0';
+	const VERSION                          = '3.0.1';
 	const OPTION_SLUG                      = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS                  = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS                      = 'solutiontech_seguridad_acceso_logs';
@@ -1997,7 +1997,7 @@ final class Solutiontech_Seguridad_Acceso {
 		}
 
 		$anti_bot = Solutiontech_Seguridad_Acceso_Anti_Bot::instance();
-		$result   = $anti_bot->verify_turnstile_token( $token, $secret_key, $this->get_ip() );
+		$result   = $anti_bot->verify_turnstile_token( $token, $secret_key, $this->client_ip() );
 
 		if ( is_wp_error( $result ) ) {
 			if ( ! empty( $settings['activity_log'] ) ) {
@@ -2627,7 +2627,7 @@ final class Solutiontech_Seguridad_Acceso {
 				});
 			})();
 			</script>
-		<?php endif; ?>
+		<?php endif;
 	}
 
 	public function generate_backup_codes( $count = 8 ) {
@@ -9456,25 +9456,35 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<div class="st-diagnostic-item">
 							<span class="dashicons <?php echo 'ok' === $pc['status'] ? 'dashicons-yes-alt' : 'dashicons-warning'; ?>" style="color: <?php echo 'ok' === $pc['status'] ? '#16a34a' : ( 'critical' === $pc['status'] ? '#dc2626' : '#d97706' ); ?>;" aria-hidden="true"></span>
 							<div class="st-diagnostic-copy">
-								<strong><?php echo esc_html( $pc['label'] ); ?></strong>
-								<p><?php echo esc_html( $pc['detail'] ); ?></p>
+								<strong><?php echo esc_html( isset( $pc['label'] ) ? $pc['label'] : '' ); ?></strong>
+								<p><?php echo esc_html( isset( $pc['note'] ) ? $pc['note'] : '' ); ?></p>
 							</div>
-							<span class="st-diagnostic-value"><code><?php echo esc_html( $pc['value'] ); ?></code></span>
+							<span class="st-diagnostic-value"><code><?php echo esc_html( isset( $pc['value'] ) ? $pc['value'] : '' ); ?></code></span>
 						</div>
 					<?php endforeach; ?>
 				</div>
-				<?php if ( ! empty( $inactive_admins ) ) : ?>
+				<?php
+				$only_inactive_admins = array_values(
+					array_filter(
+						is_array( $inactive_admins ) ? $inactive_admins : array(),
+						static function ( $item ) {
+							return ! empty( $item['is_inactive'] );
+						}
+					)
+				);
+				if ( ! empty( $only_inactive_admins ) ) :
+				?>
 					<div class="st-notice-soft" style="border-left-color: #f59e0b; margin-top: 14px;">
 						<strong><?php esc_html_e( 'Cuentas de Administrador inactivas detectadas:', 'solutiontech-seguridad-de-acceso' ); ?></strong>
 						<div class="st-table-wrap" style="margin-top: 8px;">
 							<table class="widefat striped">
 								<thead><tr><th><?php esc_html_e( 'Usuario', 'solutiontech-seguridad-de-acceso' ); ?></th><th><?php esc_html_e( 'Correo', 'solutiontech-seguridad-de-acceso' ); ?></th><th><?php esc_html_e( 'Último acceso', 'solutiontech-seguridad-de-acceso' ); ?></th><th style="text-align:right;"><?php esc_html_e( 'Acción', 'solutiontech-seguridad-de-acceso' ); ?></th></tr></thead>
 								<tbody>
-									<?php foreach ( $inactive_admins as $ia ) : ?>
+									<?php foreach ( $only_inactive_admins as $ia ) : ?>
 										<tr>
 											<td><strong><?php echo esc_html( $ia['login'] ); ?></strong> (#<?php echo esc_html( (string) $ia['id'] ); ?>)</td>
 											<td><?php echo esc_html( $ia['email'] ); ?></td>
-											<td><?php echo $ia['never_logged'] ? esc_html__( 'Sin registro reciente', 'solutiontech-seguridad-de-acceso' ) : esc_html( wp_date( 'Y-m-d', (int) $ia['last_login'] ) ); ?></td>
+											<td><?php echo empty( $ia['has_tracked'] ) || empty( $ia['last_login'] ) ? esc_html__( 'Sin registro reciente', 'solutiontech-seguridad-de-acceso' ) : esc_html( wp_date( 'Y-m-d', (int) $ia['last_login'] ) ); ?></td>
 											<td style="text-align:right;">
 												<?php if ( (int) $ia['id'] !== get_current_user_id() ) : ?>
 													<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline;" onsubmit="return window.confirm('<?php echo esc_js( __( '¿Degradar este administrador inactivo al rol Suscriptor?', 'solutiontech-seguridad-de-acceso' ) ); ?>');">
@@ -13282,7 +13292,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		return Solutiontech_Seguridad_Acceso_CSP_API::instance()->filter_rest_request(
 			$result,
 			$this->get_settings(),
-			$this->get_ip()
+			$this->client_ip()
 		);
 	}
 

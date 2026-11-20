@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.0
+Stable tag: 3.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -159,6 +159,10 @@ El plugin no envía telemetría sin consentimiento. Todos los módulos almacenan
 4. Registro Forense de Auditoría en vivo con búsqueda instantánea, filtros por categoría, Informes Ejecutivos y exportación CSV.
 
 == Changelog ==
+
+= 3.0.1 =
+* Hotfix Crítico de Carga PHP: Corrección del cierre prematuro de etiqueta PHP al final del bloque Passkeys WebAuthn en perfil de usuario (`render_user_totp_settings`) que impedía registrar métodos internos (incluyendo `enforce_geoip_rules`) al iniciar `plugins_loaded`.
+* Corrección de Llamadas Internas de IP y Diagnóstico de Cumplimiento: Sustitución de `$this->get_ip()` por `$this->client_ip()` en Cloudflare Turnstile y Firewall REST API, y alineación de claves (`note` / `has_tracked`) en la tarjeta de auditoría OWASP / administradores inactivos.
 
 = 3.0.0 =
 * Arquitectura Escalable en Tablas SQL Dedicadas: Migración transparente de los registros de auditoría y errores 404 desde `wp_options` hacia tablas SQL indexadas (`wp_st_audit_logs` y `wp_st_404_logs`), eliminando sobrecarga de memoria y soporte hasta miles de eventos históricos.
