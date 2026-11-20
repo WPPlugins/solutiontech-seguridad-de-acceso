@@ -4,6 +4,10 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
+## Versión 3.0.6
+
+- Estabilidad para visitantes no autenticados (frontend): evitada la ejecución de `dbDelta()` / carga de `wp-admin/includes/upgrade.php` durante peticiones públicas frontend en `Storage::maybe_install_and_migrate()` (migrando en `admin_init`/cron/CLI), ajustada la detección `ORIG_PATH_INFO`/`PATH_INFO` en `inspect_waf_rules()` para impedir bloqueos 403 falsos en servidores Apache/FastCGI/cPanel sobre usuarios sin sesión, corregida expresión regular de backslash en LFI y protegida la llamada `wp_get_current_user()` en `filter_app_passwords_global()`.
+
 ## Versión 3.0.5
 
 - Traducción completa de `readme.txt` al inglés estándar exigido por WordPress.org Plugin Check (`readme_short_description_non_official_language` y `readme_description_non_official_language`) logrando **0 errores y 0 advertencias**.

@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.5
+Stable tag: 3.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -150,6 +150,9 @@ This plugin does not collect or send telemetry without administrator consent. Al
 4. Live Forensic Audit Log with instant search, category filters, Executive Reports, and CSV/JSON exports.
 
 == Changelog ==
+
+= 3.0.6 =
+* Frontend Stability & Logged-Out Traffic Fix: Prevented `Storage::maybe_install_and_migrate()` from loading `wp-admin/includes/upgrade.php` or running `dbDelta()` on unauthenticated frontend requests (deferring schema checks safely to `admin_init`/cron/CLI), refined `ORIG_PATH_INFO`/`PATH_INFO` checks in `inspect_waf_rules()` to avoid false-positive blocking of logged-out visitors on Apache/FastCGI/cPanel servers, fixed LFI backslash escaping regex, and guarded `wp_get_current_user()` in Application Passwords filtering.
 
 = 3.0.5 =
 * Plugin Check `readme.txt` Compliance: Translated `readme.txt` sections (`Short Description`, `Description`, `FAQ`, `Installation`, `Screenshots`, and `Changelog`) into standard English per WordPress.org guidelines (`readme_short_description_non_official_language` and `readme_description_non_official_language`).

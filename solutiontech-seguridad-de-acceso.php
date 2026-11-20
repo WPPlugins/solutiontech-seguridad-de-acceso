@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Suite empresarial de ciberseguridad para WordPress v3: Escudo temprano MU-Plugin, Micro-WAF activo (SQLi, XSS, LFI/RCE, PHP2Shell, phpAfterShell y Request Smuggling), Monitor de Integridad FIM SHA-256 y Cuarentena, Passkeys WebAuthn FIDO2 + 2FA, WooCommerce & REST API Firewall, Constructor CSP, Tablas SQL de Auditoría, WP-CLI, Red de Inteligencia de Amenazas, Escáner CVE e Informes Ejecutivos Avanzados.
- * Version:           3.0.5
+ * Version:           3.0.6
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -37,7 +37,7 @@ require_once __DIR__ . '/includes/class-reports.php';
 require_once __DIR__ . '/includes/class-wp-cli.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                          = '3.0.5';
+	const VERSION                          = '3.0.6';
 	const OPTION_SLUG                      = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS                  = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS                      = 'solutiontech_seguridad_acceso_logs';
@@ -537,6 +537,9 @@ final class Solutiontech_Seguridad_Acceso {
 	}
 
 	public function maybe_schedule_cron() {
+		if ( class_exists( 'Solutiontech_Seguridad_Acceso_Storage' ) ) {
+			Solutiontech_Seguridad_Acceso_Storage::instance()->maybe_install_and_migrate();
+		}
 		if ( ! wp_next_scheduled( self::CRON_DAILY_CLEANUP ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON_DAILY_CLEANUP );
 		}
@@ -1189,7 +1192,7 @@ final class Solutiontech_Seguridad_Acceso {
 
 		// 3. LFI / RCE inspection
 		if ( ! empty( $settings['waf_block_lfi'] ) ) {
-			if ( preg_match( '/(?:\.\.\/|\.\.\\|\/etc\/passwd|\/etc\/shadow|\/proc\/self\/environ|boot\.ini|system\s*\(|passthru\s*\(|shell_exec\s*\(|base64_decode\s*\()/i', $payload ) ) {
+			if ( preg_match( '/(?:\.\.\/|\.\.\\\\|\/etc\/passwd|\/etc\/shadow|\/proc\/self\/environ|boot\.ini|system\s*\(|passthru\s*\(|shell_exec\s*\(|base64_decode\s*\()/i', $payload ) ) {
 				if ( ! empty( $settings['activity_log'] ) ) {
 					$this->append_audit_event(
 						'waf_blocked_request',
@@ -1327,11 +1330,22 @@ final class Solutiontech_Seguridad_Acceso {
 
 			// Detección de anomalías PATH_INFO en PHP-CGI (CVE-2026-129538)
 			$path_info_anomaly = false;
-			$script_name       = isset( $_SERVER['SCRIPT_NAME'] ) && is_string( $_SERVER['SCRIPT_NAME'] ) ? (string) wp_unslash( $_SERVER['SCRIPT_NAME'] ) : '';
+			$script_name       = isset( $_SERVER['SCRIPT_NAME'] ) && is_string( $_SERVER['SCRIPT_NAME'] ) ? trim( (string) wp_unslash( $_SERVER['SCRIPT_NAME'] ), '/' ) : '';
 			foreach ( array( 'PATH_INFO', 'ORIG_PATH_INFO' ) as $pi_key ) {
 				if ( ! empty( $_SERVER[ $pi_key ] ) && is_string( $_SERVER[ $pi_key ] ) ) {
 					$pi_val = rawurldecode( (string) wp_unslash( $_SERVER[ $pi_key ] ) );
-					if ( $pi_val !== $script_name && preg_match( '/[\x00\r\n]|(?:\.\.\/|\.\.\\\\)|\.(?:php[0-9]?|phtml|phar)(?:\/|$)/i', $pi_val ) ) {
+					if ( preg_match( '/[\x00\r\n]|(?:\.\.\/|\.\.\\\\)/', $pi_val ) ) {
+						$path_info_anomaly = true;
+						break;
+					}
+					$pi_norm = trim( $pi_val, '/' );
+					if ( '' === $pi_norm || $pi_norm === $script_name || 'index.php' === $pi_norm ) {
+						continue;
+					}
+					$php_pattern = ( 'ORIG_PATH_INFO' === $pi_key )
+						? '/\.(?:php[0-9]?|phtml|phar)\//i'
+						: '/\.(?:php[0-9]?|phtml|phar)(?:\/|$)/i';
+					if ( preg_match( $php_pattern, $pi_val ) ) {
 						$path_info_anomaly = true;
 						break;
 					}
@@ -13308,9 +13322,10 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		if ( ! class_exists( 'Solutiontech_Seguridad_Acceso_CSP_API' ) ) {
 			return $available;
 		}
+		$current_user = function_exists( 'wp_get_current_user' ) ? wp_get_current_user() : null;
 		return Solutiontech_Seguridad_Acceso_CSP_API::instance()->filter_application_passwords(
 			$available,
-			wp_get_current_user(),
+			$current_user,
 			$this->get_settings()
 		);
 	}
