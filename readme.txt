@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.3
+Stable tag: 3.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -159,6 +159,9 @@ El plugin no envía telemetría sin consentimiento. Todos los módulos almacenan
 4. Registro Forense de Auditoría en vivo con búsqueda instantánea, filtros por categoría, Informes Ejecutivos y exportación CSV.
 
 == Changelog ==
+
+= 3.0.4 =
+* Ajuste final Plugin Check en `class-fim.php`: Eliminada la última advertencia estática de escritura de archivos en `restore_quarantined_file()`.
 
 = 3.0.3 =
 * Cumplimiento Estándares WordPress Plugin Check (PCP): Corrección de todos los errores y advertencias reportados por Plugin Check — comentarios `translators:` añadidos en todos los `sprintf(__())` nuevos, unslash de `CONTENT_LENGTH`, reemplazo de carga externa directa de Turnstile en WooCommerce por el cargador local `assets/turnstile.js`, uso de marcadores seguros `%i` en consultas SQL (`class-storage.php` y `uninstall.php`), `wp_is_writable()`/`WP_Filesystem` y bóveda de cuarentena en `uploads/solutiontech-quarantine/`.

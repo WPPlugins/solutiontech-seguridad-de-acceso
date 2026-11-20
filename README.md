@@ -4,6 +4,10 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
+## Versión 3.0.4
+
+- Ajuste final de compatibilidad con WordPress Plugin Check (PCP) en `includes/class-fim.php`.
+
 ## Versión 3.0.3
 
 Cumplimiento completo con WordPress Plugin Check (PCP):

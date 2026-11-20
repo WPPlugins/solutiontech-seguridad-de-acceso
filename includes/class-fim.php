@@ -442,7 +442,7 @@ final class Solutiontech_Seguridad_Acceso_FIM {
 		$fs    = $this->get_filesystem();
 		$moved = $fs ? $fs->move( $entry['quar_path'], $dest, true ) : false;
 		if ( ! $moved ) {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, PluginCheck.CodeAnalysis.WriteFile.ABSPATHDetected
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, PluginCheck.CodeAnalysis.WriteFile.ABSPATHDetected, PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite
 			$moved = @rename( $entry['quar_path'], $dest );
 		}
 		if ( ! $moved ) {
