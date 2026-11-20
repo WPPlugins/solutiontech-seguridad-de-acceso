@@ -4,6 +4,17 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
+## Versión 3.0.0
+
+Arquitectura de próxima generación y reportería ejecutiva avanzada:
+- **Almacenamiento SQL Dedicado (`wp_st_audit_logs` y `wp_st_404_logs`)**: Migración automática desde `wp_options` a tablas SQL indexadas de alto rendimiento.
+- **Escudo Pre-WordPress (`solutiontech-waf-bridge.php`)**: MU-Plugin opcional en 1 clic que frena SQLi, PHP2Shell, phpAfterShell y escáneres antes de cargar plugins/temas.
+- **Monitor de Integridad FIM SHA-256 y Bóveda de Cuarentena**: Auditoría criptográfica diaria de archivos críticos y plugins/temas con visor de solo lectura y aislamiento/restauración en `wp-content/solutiontech-quarantine/`.
+- **Passkeys WebAuthn FIDO2 + WooCommerce Frontend**: Inicio de sesión sin contraseñas en PHP puro (CBOR/COSE ES256/RS256) y soporte nativo de 2FA/Turnstile/Passkeys en formularios de WooCommerce.
+- **Content-Security-Policy (CSP), Firewall REST API y Application Passwords**: Constructor visual CSP con recolector de violaciones, rate-limit y whitelist de namespaces REST.
+- **Auditoría OWASP Top 10 / ISO 27001 y WP-CLI (`wp solutiontech`)**: Diagnóstico de postura del servidor, gestión de administradores inactivos y automatización CLI.
+- **Informes Ejecutivos Interactivos y Funcionales**: Selector de período (`24h`/`7d`/`30d`/`90d`), gráficos SVG diarios y comparativa de tendencia, logotipo personalizado, tabla filtrable, exportación JSON y HTML/PDF imprimible.
+
 ## Versión 2.9.0
 
 Parche crítico de seguridad PHP (boletín del 19 de noviembre de 2026) con protección activa en el Micro-WAF y detección en tiempo real en el Escáner CVE:

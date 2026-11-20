@@ -24,11 +24,18 @@ $solutiontech_seguridad_acceso_delete_site_data = static function () {
 	delete_option( 'solutiontech_seguridad_acceso_cve_data' );
 	delete_option( 'solutiontech_seguridad_acceso_admin_snapshot' );
 	delete_option( 'solutiontech_seguridad_acceso_critical_opts' );
+	delete_option( 'solutiontech_seguridad_acceso_db_version' );
+	delete_option( 'solutiontech_seguridad_acceso_fim_baseline' );
+	delete_option( 'solutiontech_seguridad_acceso_fim_last_scan' );
+	delete_option( 'solutiontech_seguridad_acceso_quarantine' );
+	delete_option( 'solutiontech_seguridad_acceso_csp_reports' );
 	delete_transient( 'solutiontech_seguridad_acceso_cve_results' );
 	delete_metadata( 'user', 0, 'solutiontech_seguridad_acceso_totp_secret', '', true );
 	delete_metadata( 'user', 0, 'solutiontech_seguridad_acceso_totp_enabled', '', true );
 	delete_metadata( 'user', 0, 'solutiontech_seguridad_acceso_backup_codes', '', true );
 	delete_metadata( 'user', 0, 'solutiontech_seguridad_acceso_last_pwd_change', '', true );
+	delete_metadata( 'user', 0, 'solutiontech_passkeys', '', true );
+	delete_metadata( 'user', 0, 'solutiontech_last_login_at', '', true );
 	delete_metadata( 'user', 0, 'st_2fa_totp_secret', '', true );
 	delete_metadata( 'user', 0, 'st_2fa_totp_enabled', '', true );
 	delete_metadata( 'user', 0, 'st_2fa_backup_codes', '', true );
@@ -37,6 +44,21 @@ $solutiontech_seguridad_acceso_delete_site_data = static function () {
 	wp_clear_scheduled_hook( 'solutiontech_seguridad_acceso_agency_sync' );
 	wp_clear_scheduled_hook( 'solutiontech_seguridad_acceso_daily_cve_scan' );
 	wp_clear_scheduled_hook( 'solutiontech_seguridad_acceso_scheduled_report' );
+
+	global $wpdb;
+	$audit_table     = $wpdb->prefix . 'st_audit_logs';
+	$not_found_table = $wpdb->prefix . 'st_404_logs';
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$wpdb->query( "DROP TABLE IF EXISTS `{$audit_table}`" );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$wpdb->query( "DROP TABLE IF EXISTS `{$not_found_table}`" );
+
+	$mu_dir    = defined( 'WPMU_PLUGIN_DIR' ) ? WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins';
+	$mu_bridge = trailingslashit( $mu_dir ) . 'solutiontech-waf-bridge.php';
+	if ( file_exists( $mu_bridge ) && is_writable( $mu_bridge ) ) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+		@unlink( $mu_bridge );
+	}
 };
 
 if ( is_multisite() && function_exists( 'get_sites' ) ) {

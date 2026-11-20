@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.0
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -159,6 +159,16 @@ El plugin no envía telemetría sin consentimiento. Todos los módulos almacenan
 4. Registro Forense de Auditoría en vivo con búsqueda instantánea, filtros por categoría, Informes Ejecutivos y exportación CSV.
 
 == Changelog ==
+
+= 3.0.0 =
+* Arquitectura Escalable en Tablas SQL Dedicadas: Migración transparente de los registros de auditoría y errores 404 desde `wp_options` hacia tablas SQL indexadas (`wp_st_audit_logs` y `wp_st_404_logs`), eliminando sobrecarga de memoria y soporte hasta miles de eventos históricos.
+* Escudo Perimetral Temprano Pre-WordPress (MU-Plugin WAF Bridge): Instalación y remoción en 1 clic de `wp-content/mu-plugins/solutiontech-waf-bridge.php` para interceptar ataques críticos (SQLi, PHP2Shell, phpAfterShell, LFI y IPs bloqueadas) antes de inicializar temas o plugins.
+* Monitor de Integridad de Archivos (FIM SHA-256) y Bóveda de Cuarentena Segura: Verificación criptográfica diaria de plugins, temas, `wp-config.php`, `.htaccess` e `index.php`, junto a visor de código de solo lectura y aislamiento/restauración segura en `wp-content/solutiontech-quarantine/` bloqueado con `.htaccess`.
+* Passkeys sin Contraseña (WebAuthn / FIDO2) Puro PHP: Implementación nativa CBOR/COSE (ES256 P-256 y RS256) para iniciar sesión con Face ID, Touch ID, Windows Hello o llaves USB YubiKey, con gestión de dispositivos en el perfil de usuario.
+* Compatibilidad Nativa WooCommerce / Elementor Frontend: Inyección automática de Honeypot, Cloudflare Turnstile, campo OTP 2FA y botón Passkey en formularios front-end de WooCommerce (`Mi Cuenta` y `Checkout`).
+* Constructor Visual Content-Security-Policy (CSP), Firewall REST API y Application Passwords: Modo `Report-Only` y `Enforce`, recolector REST de violaciones CSP (`solutiontech-security/v1/csp-report`), restricción de namespaces públicos con rate-limiting configurable por IP y bloqueo granular de Application Passwords.
+* Auditoría de Cumplimiento (OWASP Top 10 / ISO 27001) y Comandos WP-CLI: Evaluación automática de prefijo SQL, permisos de `wp-config.php`, `WP_DEBUG`, administradores inactivos con degradación en 1 clic y suite `wp solutiontech status|scan-cve|scan-fim|unban|panic-logout|resync-sentinel`.
+* Informes Ejecutivos v3.0 Renovados y Funcionales: Selector de período (`24h`, `7d`, `30d`, `90d` y personalizado), comparación vs. período anterior, gráficos SVG vectoriales interactivos (donut gauge y serie temporal diaria), matriz normativa OWASP/ISO, tabla activa CVE, logotipo de agencia personalizable, tabla de incidentes filtrable y exportación JSON estructurada para auditorías.
 
 = 2.9.0 =
 * Parche de Seguridad Crítico PHP (Boletín del 19 de noviembre de 2026 - phpAfterShell & PHP-FPM): Actualización integral del Micro-WAF y Escáner CVE frente a las vulnerabilidades críticas publicadas para PHP (CVE-2026-126714 phpAfterShell, CVE-2026-115560, CVE-2026-129289 PHP-FPM Request Smuggling, CVE-2026-129538 php-cgi y UAF PHP 8.5 CVE-2026-129182 / CVE-2026-129474).
