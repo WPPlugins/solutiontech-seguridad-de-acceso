@@ -48,16 +48,20 @@ $solutiontech_seguridad_acceso_delete_site_data = static function () {
 	global $wpdb;
 	$audit_table     = $wpdb->prefix . 'st_audit_logs';
 	$not_found_table = $wpdb->prefix . 'st_404_logs';
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-	$wpdb->query( "DROP TABLE IF EXISTS `{$audit_table}`" );
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-	$wpdb->query( "DROP TABLE IF EXISTS `{$not_found_table}`" );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $audit_table ) );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $not_found_table ) );
 
 	$mu_dir    = defined( 'WPMU_PLUGIN_DIR' ) ? WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins';
 	$mu_bridge = trailingslashit( $mu_dir ) . 'solutiontech-waf-bridge.php';
-	if ( file_exists( $mu_bridge ) && is_writable( $mu_bridge ) ) {
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-		@unlink( $mu_bridge );
+	if ( file_exists( $mu_bridge ) ) {
+		if ( function_exists( 'wp_delete_file' ) ) {
+			wp_delete_file( $mu_bridge );
+		} elseif ( wp_is_writable( $mu_bridge ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+			@unlink( $mu_bridge );
+		}
 	}
 };
 

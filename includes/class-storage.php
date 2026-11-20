@@ -164,8 +164,8 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 	private function migrate_legacy_options() {
 		global $wpdb;
 		$audit_tbl = $this->audit_table_name();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$existing_audit = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$audit_tbl}" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$existing_audit = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $audit_tbl ) );
 		if ( 0 === $existing_audit ) {
 			$legacy_logs = get_option( 'solutiontech_seguridad_acceso_logs', array() );
 			if ( is_array( $legacy_logs ) && ! empty( $legacy_logs ) ) {
@@ -179,8 +179,8 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 		}
 
 		$nf_tbl = $this->not_found_table_name();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$existing_nf = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$nf_tbl}" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$existing_nf = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $nf_tbl ) );
 		if ( 0 === $existing_nf ) {
 			$legacy_404 = get_option( 'solutiontech_seguridad_acceso_404_logs', array() );
 			if ( is_array( $legacy_404 ) && ! empty( $legacy_404 ) ) {
@@ -255,10 +255,11 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 		$since_time = absint( $since_time );
 
 		if ( null !== $until_time && $until_time > 0 ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT id, event_time AS `time`, event, username AS `user`, user_id, ip, country, object_ref AS `object`, details FROM {$table} WHERE event_time >= %d AND event_time <= %d ORDER BY event_time DESC, id DESC LIMIT %d",
+					'SELECT id, event_time AS `time`, event, username AS `user`, user_id, ip, country, object_ref AS `object`, details FROM %i WHERE event_time >= %d AND event_time <= %d ORDER BY event_time DESC, id DESC LIMIT %d',
+					$table,
 					$since_time,
 					absint( $until_time ),
 					$limit
@@ -266,20 +267,22 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 				ARRAY_A
 			);
 		} elseif ( $since_time > 0 ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT id, event_time AS `time`, event, username AS `user`, user_id, ip, country, object_ref AS `object`, details FROM {$table} WHERE event_time >= %d ORDER BY event_time DESC, id DESC LIMIT %d",
+					'SELECT id, event_time AS `time`, event, username AS `user`, user_id, ip, country, object_ref AS `object`, details FROM %i WHERE event_time >= %d ORDER BY event_time DESC, id DESC LIMIT %d',
+					$table,
 					$since_time,
 					$limit
 				),
 				ARRAY_A
 			);
 		} else {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT id, event_time AS `time`, event, username AS `user`, user_id, ip, country, object_ref AS `object`, details FROM {$table} ORDER BY event_time DESC, id DESC LIMIT %d",
+					'SELECT id, event_time AS `time`, event, username AS `user`, user_id, ip, country, object_ref AS `object`, details FROM %i ORDER BY event_time DESC, id DESC LIMIT %d',
+					$table,
 					$limit
 				),
 				ARRAY_A
@@ -301,8 +304,8 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 			return is_array( $fallback ) ? count( $fallback ) : 0;
 		}
 		$table = $this->audit_table_name();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) );
 	}
 
 	/**
@@ -318,21 +321,22 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 		$table  = $this->audit_table_name();
 		$days   = max( 1, absint( $retention_days ) );
 		$cutoff = time() - ( $days * DAY_IN_SECONDS );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE event_time < %d", $cutoff ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE event_time < %d', $table, $cutoff ) );
 
 		$count = $this->count_audit_logs();
 		if ( $count > self::MAX_SQL_AUDIT_ROWS ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$threshold_id = (int) $wpdb->get_var(
 				$wpdb->prepare(
-					"SELECT id FROM {$table} ORDER BY event_time DESC, id DESC LIMIT 1 OFFSET %d",
+					'SELECT id FROM %i ORDER BY event_time DESC, id DESC LIMIT 1 OFFSET %d',
+					$table,
 					self::MAX_SQL_AUDIT_ROWS - 1
 				)
 			);
 			if ( $threshold_id > 0 ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE id < %d", $threshold_id ) );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id < %d', $table, $threshold_id ) );
 			}
 		}
 	}
@@ -344,8 +348,8 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 		global $wpdb;
 		if ( $this->tables_exist() ) {
 			$table = $this->audit_table_name();
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$wpdb->query( "TRUNCATE TABLE {$table}" );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $table ) );
 		}
 		delete_option( 'solutiontech_seguridad_acceso_logs' );
 	}
@@ -375,13 +379,14 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 		$first_seen = $first_seen > 0 ? absint( $first_seen ) : $now;
 		$last_seen  = $last_seen > 0 ? absint( $last_seen ) : $now;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$existing_id = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE path_hash = %s", $path_hash ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$existing_id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE path_hash = %s', $table, $path_hash ) );
 		if ( $existing_id ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->query(
 				$wpdb->prepare(
-					"UPDATE {$table} SET hits = hits + %d, last_seen = %d, referer = IF(%s <> '', %s, referer), device = IF(%s <> '', %s, device) WHERE id = %d",
+					"UPDATE %i SET hits = hits + %d, last_seen = %d, referer = IF(%s <> '', %s, referer), device = IF(%s <> '', %s, device) WHERE id = %d",
+					$table,
 					$hits,
 					$last_seen,
 					$referer,
@@ -423,10 +428,11 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 		}
 		$table = $this->not_found_table_name();
 		$limit = max( 1, min( self::MAX_SQL_404_ROWS, absint( $limit ) ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT path_hash AS id, path, referer, device, hits, first_seen, last_seen FROM {$table} ORDER BY last_seen DESC LIMIT %d",
+				'SELECT path_hash AS id, path, referer, device, hits, first_seen, last_seen FROM %i ORDER BY last_seen DESC LIMIT %d',
+				$table,
 				$limit
 			),
 			ARRAY_A
@@ -471,25 +477,24 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 		}
 		$table  = $this->not_found_table_name();
 		$cutoff = time() - ( max( 1, absint( $retention_days ) ) * DAY_IN_SECONDS );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE last_seen < %d", $cutoff ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE last_seen < %d', $table, $cutoff ) );
 
 		$max_entries = max( 50, absint( $max_entries ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) );
 		if ( $total > $max_entries ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$keep_ids = $wpdb->get_col(
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$threshold_last = (int) $wpdb->get_var(
 				$wpdb->prepare(
-					"SELECT id FROM {$table} ORDER BY last_seen DESC LIMIT %d",
-					$max_entries
+					'SELECT last_seen FROM %i ORDER BY last_seen DESC LIMIT 1 OFFSET %d',
+					$table,
+					$max_entries - 1
 				)
 			);
-			if ( ! empty( $keep_ids ) ) {
-				$keep_ids = array_map( 'absint', $keep_ids );
-				$in_list  = implode( ',', $keep_ids );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$wpdb->query( "DELETE FROM {$table} WHERE id NOT IN ({$in_list})" );
+			if ( $threshold_last > 0 ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE last_seen < %d', $table, $threshold_last ) );
 			}
 		}
 	}
@@ -501,8 +506,8 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 		global $wpdb;
 		if ( $this->tables_exist() ) {
 			$table = $this->not_found_table_name();
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$wpdb->query( "TRUNCATE TABLE {$table}" );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $table ) );
 		}
 		update_option( 'solutiontech_seguridad_acceso_404_logs', array(), false );
 	}

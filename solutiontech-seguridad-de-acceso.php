@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Suite empresarial de ciberseguridad para WordPress v3: Escudo temprano MU-Plugin, Micro-WAF activo (SQLi, XSS, LFI/RCE, PHP2Shell, phpAfterShell y Request Smuggling), Monitor de Integridad FIM SHA-256 y Cuarentena, Passkeys WebAuthn FIDO2 + 2FA, WooCommerce & REST API Firewall, Constructor CSP, Tablas SQL de Auditoría, WP-CLI, Red de Inteligencia de Amenazas, Escáner CVE e Informes Ejecutivos Avanzados.
- * Version:           3.0.2
+ * Version:           3.0.3
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -37,7 +37,7 @@ require_once __DIR__ . '/includes/class-reports.php';
 require_once __DIR__ . '/includes/class-wp-cli.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                          = '3.0.2';
+	const VERSION                          = '3.0.3';
 	const OPTION_SLUG                      = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS                  = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS                      = 'solutiontech_seguridad_acceso_logs';
@@ -1094,7 +1094,8 @@ final class Solutiontech_Seguridad_Acceso {
 		// Inspección de payloads crudos en formato JSON (Content-Type: application/json).
 		// Endurecimiento CVE-2026-129289: se consume el flujo completo de php://input (hasta 1 MB) para no dejar bytes sin leer en conexiones FastCGI persistentes.
 		$content_type   = isset( $_SERVER['CONTENT_TYPE'] ) && is_string( $_SERVER['CONTENT_TYPE'] ) ? strtolower( (string) wp_unslash( $_SERVER['CONTENT_TYPE'] ) ) : '';
-		$content_length = isset( $_SERVER['CONTENT_LENGTH'] ) && is_string( $_SERVER['CONTENT_LENGTH'] ) && ctype_digit( trim( $_SERVER['CONTENT_LENGTH'] ) ) ? (int) trim( $_SERVER['CONTENT_LENGTH'] ) : 0;
+		$raw_cl_header  = isset( $_SERVER['CONTENT_LENGTH'] ) && is_string( $_SERVER['CONTENT_LENGTH'] ) ? trim( (string) wp_unslash( $_SERVER['CONTENT_LENGTH'] ) ) : '';
+		$content_length = ( '' !== $raw_cl_header && ctype_digit( $raw_cl_header ) ) ? (int) $raw_cl_header : 0;
 		if ( false !== strpos( $content_type, 'application/json' ) && $content_length <= 1048576 && ! $this->is_custom_login_request() && ! $this->is_direct_wp_login_request() ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Full stream read prevents partial-read FastCGI smuggling (CVE-2026-129289), capped at 1 MB by Content-Length and sliced for WAF JSON inspection.
 			$raw_input = file_get_contents( 'php://input' );
@@ -2517,6 +2518,7 @@ final class Solutiontech_Seguridad_Acceso {
 										<li data-cred-id="<?php echo esc_attr( $pk['id'] ); ?>" style="display: flex; align-items: center; justify-content: space-between; max-width: 520px; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; background: #f8fafc;">
 											<div>
 												<strong><?php echo esc_html( $pk['label'] ); ?></strong><br>
+												<?php /* translators: %s: passkey registration date and time */ ?>
 												<small style="color: #64748b;"><?php echo esc_html( sprintf( __( 'Registrada: %s', 'solutiontech-seguridad-de-acceso' ), wp_date( 'Y-m-d H:i', (int) $pk['created_at'] ) ) ); ?></small>
 											</div>
 											<button type="button" class="button button-small st-passkey-revoke-btn" data-cred-id="<?php echo esc_attr( $pk['id'] ); ?>"><?php esc_html_e( 'Revocar', 'solutiontech-seguridad-de-acceso' ); ?></button>
@@ -3986,7 +3988,7 @@ final class Solutiontech_Seguridad_Acceso {
 			wp_die( esc_html__( 'No tienes permisos suficientes para realizar esta acción.', 'solutiontech-seguridad-de-acceso' ) );
 		}
 
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in require_manage_options_and_nonce() above.
 		$user_id = isset( $_GET['user_id'] ) ? absint( $_GET['user_id'] ) : 0;
 		if ( $user_id > 0 ) {
 			delete_user_meta( $user_id, '_st_quarantined_rogue_admin' );
@@ -7145,8 +7147,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				}
 				$file_list_html .= '</ul>';
 
-				/* translators: 1: number of detected files, 2: HTML list of files. */
 				$body = sprintf(
+					/* translators: 1: number of detected files, 2: HTML list of files. */
 					__( '<p><strong>¡Atención Inmediata Requerida!</strong></p><p>El escáner automático de seguridad de Solutiontech detectó <strong>%1$d script(s) PHP ejecutable(s)</strong> no autorizados dentro del directorio público de subidas <code>/wp-content/uploads/</code>:</p>%2$s<p>Los archivos ejecutables en la carpeta de subidas constituyen un indicador común de intrusión o puerta trasera (backdoor / webshell). Te recomendamos acceder de inmediato a la sección de Diagnóstico para revisarlos y eliminarlos.</p>', 'solutiontech-seguridad-de-acceso' ),
 					(int) $scan['count'],
 					$file_list_html
@@ -7181,8 +7183,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					}
 					$threat_list_html .= '</ul>';
 
-					/* translators: 1: number of threats, 2: HTML list of threats. */
 					$body = sprintf(
+						/* translators: 1: number of threats, 2: HTML list of threats. */
 						__( '<p><strong>¡PELIGRO CRÍTICO: Webshell o Puerta Trasera Detectada!</strong></p><p>El escáner automático de Solutiontech detectó <strong>%1$d amenaza(s) crítica(s) de código malicioso</strong> dentro de la carpeta de extensiones obligatorias <code>/wp-content/mu-plugins/</code>:</p>%2$s<p>Los archivos en <code>mu-plugins</code> se ejecutan automáticamente en cada petición de WordPress. Te recomendamos inspeccionar inmediatamente el servidor y eliminar los archivos sospechosos desde el panel de Diagnóstico o vía SFTP/SSH.</p>', 'solutiontech-seguridad-de-acceso' ),
 						count( $mu_scan['threats'] ),
 						$threat_list_html
@@ -8576,6 +8578,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<?php if ( ! empty( $csp_reports ) ) : ?>
 							<div style="margin-top: 16px;">
 								<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+									<?php /* translators: %d: count of recent CSP violation reports */ ?>
 									<strong><?php echo esc_html( sprintf( __( 'Violaciones CSP recientes (%d)', 'solutiontech-seguridad-de-acceso' ), count( $csp_reports ) ) ); ?></strong>
 									<button type="submit" form="st-clear-csp-reports-form" class="button button-small"><?php esc_html_e( 'Vaciar reportes CSP', 'solutiontech-seguridad-de-acceso' ); ?></button>
 								</div>
@@ -9333,6 +9336,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<span class="dashicons dashicons-media-default" aria-hidden="true"></span>
 						<div class="st-diagnostic-copy">
 							<strong><?php esc_html_e( 'Archivos monitoreados (SHA-256)', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+							<?php /* translators: %s: last FIM scan timestamp */ ?>
 							<p><?php echo ! empty( $fim_last['checked_at'] ) ? esc_html( sprintf( __( 'Última auditoría: %s', 'solutiontech-seguridad-de-acceso' ), wp_date( 'Y-m-d H:i', (int) $fim_last['checked_at'] ) ) ) : esc_html__( 'Ejecuta un escaneo inicial para sellar los hashes de tus archivos.', 'solutiontech-seguridad-de-acceso' ); ?></p>
 						</div>
 						<span class="st-diagnostic-value"><?php echo esc_html( (string) ( isset( $fim_last['total'] ) ? absint( $fim_last['total'] ) : 0 ) ); ?></span>
@@ -9341,7 +9345,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<span class="dashicons dashicons-shield-alt" aria-hidden="true"></span>
 						<div class="st-diagnostic-copy">
 							<strong><?php esc_html_e( 'Archivos en Bóveda de Cuarentena', 'solutiontech-seguridad-de-acceso' ); ?></strong>
-							<p><?php esc_html_e( 'Aislados sin permisos de ejecución PHP en wp-content/solutiontech-quarantine/.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+							<p><?php esc_html_e( 'Aislados sin permisos de ejecución PHP en wp-content/uploads/solutiontech-quarantine/.', 'solutiontech-seguridad-de-acceso' ); ?></p>
 						</div>
 						<span class="st-diagnostic-value"><?php echo esc_html( (string) count( $quarantine_list ) ); ?></span>
 					</div>
@@ -9541,6 +9545,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
 					<input type="hidden" name="action" value="solutiontech_seguridad_acceso_migrate_sql">
 					<?php wp_nonce_field( 'solutiontech_seguridad_acceso_migrate_sql' ); ?>
+					<?php /* translators: %d: count of indexed audit log rows in SQL */ ?>
 					<span><?php echo esc_html( sprintf( __( 'Eventos de auditoría indexados en SQL: %d registros.', 'solutiontech-seguridad-de-acceso' ), $sql_count ) ); ?></span>
 					<button type="submit" class="button button-secondary"><?php esc_html_e( 'Verificar / Optimizar Tablas SQL', 'solutiontech-seguridad-de-acceso' ); ?></button>
 				</form>
@@ -13339,13 +13344,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			return;
 		}
 		if ( ! empty( $settings['turnstile_enable'] ) && ! empty( $settings['turnstile_site_key'] ) ) {
-			wp_enqueue_script(
-				'solutiontech-turnstile-wc',
-				'https://challenges.cloudflare.com/turnstile/v0/api.js',
-				array(),
-				null,
-				true
-			);
+			$this->enqueue_login_turnstile();
 		}
 	}
 
@@ -13536,6 +13535,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		Solutiontech_Seguridad_Acceso_WebAuthn::instance()->revoke_credential( $uid, $cred_id );
 		$this->append_audit_event(
 			'passkey_revoked',
+			/* translators: %d: WordPress user ID */
 			sprintf( __( 'Passkey FIDO2 revocada para el usuario #%d.', 'solutiontech-seguridad-de-acceso' ), $uid ),
 			get_userdata( $uid ) ?: 'webauthn'
 		);
@@ -13585,6 +13585,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 		$this->append_audit_event(
 			'passkey_login_success',
+			/* translators: %s: user login name */
 			sprintf( __( 'Acceso exitoso mediante Passkey FIDO2 para “%s”.', 'solutiontech-seguridad-de-acceso' ), $user->user_login ),
 			$user
 		);
@@ -13595,8 +13596,9 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 	public function handle_toggle_mu_bridge() {
 		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_toggle_mu_bridge' );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
 		$op       = isset( $_POST['bridge_op'] ) ? sanitize_key( wp_unslash( $_POST['bridge_op'] ) ) : 'install';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		$settings = $this->get_settings();
 		$bridge   = Solutiontech_Seguridad_Acceso_MU_Bridge::instance();
 
@@ -13634,14 +13636,16 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 	public function handle_scan_fim() {
 		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_scan_fim' );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
 		$mode = isset( $_POST['fim_mode'] ) ? sanitize_key( wp_unslash( $_POST['fim_mode'] ) ) : 'scan';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		$fim  = Solutiontech_Seguridad_Acceso_FIM::instance();
 
 		if ( 'resync' === $mode ) {
 			$base = $fim->build_baseline();
 			$this->append_audit_event(
 				'fim_baseline_resynced',
+				/* translators: %d: number of sealed files in FIM baseline */
 				sprintf( __( 'Línea base FIM SHA-256 regenerada (%d archivos sellados).', 'solutiontech-seguridad-de-acceso' ), $base['file_count'] ),
 				'fim'
 			);
@@ -13651,6 +13655,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			$this->append_audit_event(
 				'fim_scan_completed',
 				sprintf(
+					/* translators: 1: total files, 2: modified count, 3: added count, 4: deleted count */
 					__( 'Escaneo FIM completado (%1$d archivos): %2$d modificados, %3$d nuevos, %4$d eliminados.', 'solutiontech-seguridad-de-acceso' ),
 					$res['total'],
 					count( $res['modified'] ),
@@ -13668,7 +13673,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 	public function handle_quarantine_file() {
 		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_quarantine_file' );
-		// phpcs:disable WordPress.Security.NonceVerification.Missing
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
 		$rel_path = isset( $_POST['rel_path'] ) ? sanitize_text_field( wp_unslash( $_POST['rel_path'] ) ) : '';
 		$reason   = isset( $_POST['reason'] ) ? sanitize_text_field( wp_unslash( $_POST['reason'] ) ) : __( 'Archivo sospechoso puesto en cuarentena manualmente.', 'solutiontech-seguridad-de-acceso' );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
@@ -13683,6 +13688,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		} else {
 			$this->append_audit_event(
 				'file_quarantined',
+				/* translators: %s: relative file path moved to quarantine */
 				sprintf( __( 'Archivo movido a Bóveda de Cuarentena: %s', 'solutiontech-seguridad-de-acceso' ), $rel_path ),
 				'quarantine'
 			);
@@ -13697,8 +13703,9 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 	public function handle_restore_quarantine() {
 		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_restore_quarantine' );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
 		$q_id = isset( $_POST['quarantine_id'] ) ? sanitize_key( wp_unslash( $_POST['quarantine_id'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		$res  = Solutiontech_Seguridad_Acceso_FIM::instance()->restore_quarantined_file( $q_id );
 		if ( is_wp_error( $res ) ) {
 			$args = array(
@@ -13707,6 +13714,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				'st_msg'    => rawurlencode( $res->get_error_message() ),
 			);
 		} else {
+			/* translators: %s: quarantine item ID */
 			$this->append_audit_event( 'file_restored', sprintf( __( 'Archivo restaurado desde cuarentena (%s).', 'solutiontech-seguridad-de-acceso' ), $q_id ), 'quarantine' );
 			$args = array(
 				'page'      => self::SETTINGS_PAGE,
@@ -13719,9 +13727,11 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 	public function handle_delete_quarantine() {
 		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_delete_quarantine' );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
 		$q_id = isset( $_POST['quarantine_id'] ) ? sanitize_key( wp_unslash( $_POST['quarantine_id'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		Solutiontech_Seguridad_Acceso_FIM::instance()->delete_quarantined_file( $q_id );
+		/* translators: %s: quarantine item ID */
 		$this->append_audit_event( 'quarantine_purged', sprintf( __( 'Archivo eliminado definitivamente de cuarentena (%s).', 'solutiontech-seguridad-de-acceso' ), $q_id ), 'quarantine' );
 		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'file_deleted' ), admin_url( 'admin.php' ) ) . '#st-card-fim' );
 		exit;
@@ -13729,8 +13739,9 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 	public function handle_inspect_file() {
 		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_inspect_file' );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
 		$rel_path = isset( $_POST['rel_path'] ) ? sanitize_text_field( wp_unslash( $_POST['rel_path'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		$preview  = Solutiontech_Seguridad_Acceso_FIM::instance()->inspect_file_preview( $rel_path, 120 );
 		if ( is_wp_error( $preview ) ) {
 			wp_safe_redirect(
@@ -13752,8 +13763,9 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 	public function handle_demote_inactive_admin() {
 		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_demote_inactive_admin' );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
 		$target_uid = isset( $_POST['user_id'] ) ? absint( $_POST['user_id'] ) : 0;
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		if ( $target_uid <= 0 || $target_uid === get_current_user_id() ) {
 			wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'quarantine_error', 'st_msg' => rawurlencode( __( 'No puedes degradar tu propia cuenta.', 'solutiontech-seguridad-de-acceso' ) ) ), admin_url( 'admin.php' ) ) . '#st-card-compliance' );
 			exit;
@@ -13770,6 +13782,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			$this->sync_admin_snapshot();
 			$this->append_audit_event(
 				'inactive_admin_demoted',
+				/* translators: %s: inactive administrator login name */
 				sprintf( __( 'Administrador inactivo “%s” degradado a Suscriptor por política de cumplimiento.', 'solutiontech-seguridad-de-acceso' ), $user->user_login ),
 				$user
 			);

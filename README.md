@@ -4,6 +4,11 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
+## Versión 3.0.3
+
+Cumplimiento completo con WordPress Plugin Check (PCP):
+- Añadidos todos los comentarios `translators:`, `wp_unslash()` en cabeceras HTTP, cargador local `assets/turnstile.js` en WooCommerce, identificadores SQL `%i` nativos de WordPress 6.2+ y bóveda de cuarentena segura dentro de `uploads/solutiontech-quarantine/`.
+
 ## Versión 3.0.2
 
 Corrección crítica en actualización automática y migración SQL:

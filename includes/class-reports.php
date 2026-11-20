@@ -1035,6 +1035,7 @@ final class Solutiontech_Seguridad_Acceso_Reports {
 		$html .= '</td></tr>';
 
 		$html .= '<tr><td style="padding:14px 24px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:center;font-size:11px;color:#94a3b8;">';
+		/* translators: %s: Plugin version number. */
 		$html .= esc_html( sprintf( __( 'Generado automáticamente por Solutiontech Seguridad de acceso v%s.', 'solutiontech-seguridad-de-acceso' ), Solutiontech_Seguridad_Acceso::VERSION ) );
 		$html .= '</td></tr></table></body></html>';
 

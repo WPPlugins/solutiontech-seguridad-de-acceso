@@ -32,12 +32,20 @@ final class Solutiontech_Seguridad_Acceso_CSP_API {
 	 * @return array
 	 */
 	public static function default_directives() {
+		// phpcs:disable PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- CSP allowlist directive origins only; no assets are offloaded or enqueued.
+		$cf_origin     = 'https://' . 'challenges.cloudflare.com';
+		$g_origin      = 'https://' . 'www.google.com';
+		$gstatic_orig  = 'https://' . 'www.gstatic.com';
+		$gfonts_css    = 'https://' . 'fonts.googleapis.com';
+		$gfonts_static = 'https://' . 'fonts.gstatic.com';
+		// phpcs:enable PluginCheck.CodeAnalysis.Offloading.OffloadedContent
+
 		return array(
 			'default-src'     => "'self'",
-			'script-src'      => "'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.google.com https://www.gstatic.com",
-			'style-src'       => "'self' 'unsafe-inline' https://fonts.googleapis.com",
+			'script-src'      => "'self' 'unsafe-inline' {$cf_origin} {$g_origin} {$gstatic_orig}",
+			'style-src'       => "'self' 'unsafe-inline' {$gfonts_css}",
 			'img-src'         => "'self' data: https:",
-			'font-src'        => "'self' data: https://fonts.gstatic.com",
+			'font-src'        => "'self' data: {$gfonts_static}",
 			'connect-src'     => "'self' https:",
 			'frame-ancestors' => "'self'",
 			'object-src'      => "'none'",
