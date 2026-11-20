@@ -194,7 +194,7 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 					}
 					$this->upsert_404_entry(
 						$entry['path'],
-						isset( $entry['referer'] ) ? $entry['referer'] : '',
+						isset( $entry['referrer'] ) ? $entry['referrer'] : ( isset( $entry['referer'] ) ? $entry['referer'] : '' ),
 						isset( $entry['device'] ) ? $entry['device'] : '',
 						isset( $entry['hits'] ) ? absint( $entry['hits'] ) : 1,
 						isset( $entry['first_seen'] ) ? absint( $entry['first_seen'] ) : time(),
@@ -435,7 +435,7 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT path_hash AS id, path, referer, device, hits, first_seen, last_seen FROM %i ORDER BY last_seen DESC LIMIT %d',
+				'SELECT path_hash AS id, path, referer AS referrer, device, hits, first_seen, last_seen FROM %i ORDER BY last_seen DESC LIMIT %d',
 				$table,
 				$limit
 			),
@@ -444,6 +444,8 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 		$result = array();
 		if ( is_array( $rows ) ) {
 			foreach ( $rows as $row ) {
+				$row['referrer']   = isset( $row['referrer'] ) ? (string) $row['referrer'] : '';
+				$row['referer']    = $row['referrer'];
 				$row['hits']       = (int) $row['hits'];
 				$row['first_seen'] = (int) $row['first_seen'];
 				$row['last_seen']  = (int) $row['last_seen'];

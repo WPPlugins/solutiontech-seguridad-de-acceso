@@ -153,10 +153,12 @@ final class Solutiontech_Seguridad_Acceso_CSP_API {
 		array_unshift(
 			$reports,
 			array(
-				'time'      => time(),
-				'directive' => substr( $vio, 0, 120 ),
-				'blocked'   => substr( $blk, 0, 220 ),
-				'document'  => substr( $doc, 0, 220 ),
+				'time'         => time(),
+				'directive'    => substr( $vio, 0, 120 ),
+				'blocked_uri'  => substr( $blk, 0, 220 ),
+				'document_uri' => substr( $doc, 0, 220 ),
+				'blocked'      => substr( $blk, 0, 220 ),
+				'document'     => substr( $doc, 0, 220 ),
 			)
 		);
 		if ( count( $reports ) > self::MAX_CSP_REPORTS ) {

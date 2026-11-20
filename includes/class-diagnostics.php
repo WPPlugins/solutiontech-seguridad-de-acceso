@@ -52,9 +52,13 @@ final class Solutiontech_Seguridad_Acceso_Diagnostics {
 				}
 				$scanned++;
 				if ( $item->isFile() ) {
+					$norm_path = wp_normalize_path( $item->getPathname() );
+					if ( false !== strpos( $norm_path, '/solutiontech-quarantine/' ) ) {
+						continue;
+					}
 					$ext = strtolower( pathinfo( $item->getFilename(), PATHINFO_EXTENSION ) );
 					if ( in_array( $ext, $extensions, true ) ) {
-						$rel = str_replace( wp_normalize_path( ABSPATH ), '', wp_normalize_path( $item->getPathname() ) );
+						$rel = str_replace( wp_normalize_path( ABSPATH ), '', $norm_path );
 						$suspicious[] = $rel;
 					}
 				}

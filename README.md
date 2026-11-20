@@ -4,6 +4,13 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
+## Versión 3.0.7
+
+- **Corrección crítica para visitantes sin sesión (recursión infinita):** eliminada la llamada a `wp_get_current_user()` dentro de `filter_app_passwords_global()` (`wp_is_application_passwords_available`), que provocaba recursión infinita con `determine_current_user` → `wp_validate_application_password()` y caía la web para cualquier usuario no logueado. Las reglas por usuario (`admins_only`) siguen activas en `filter_app_passwords_user()`.
+- **Corrección crítica de "El plugin no tiene una cabecera válida." al subir/reemplazar ZIP:** se evitó la cadena literal `Plugin Name:` dentro del heredoc de `includes/class-mu-bridge.php` para que `Plugin_Upgrader::plugin_info()` resuelva siempre el archivo principal `solutiontech-seguridad-de-acceso/solutiontech-seguridad-de-acceso.php` (el archivo generado en `mu-plugins` conserva intacta su cabecera).
+- **Exclusión de la bóveda de cuarentena en el escáner de `uploads`:** `scan_uploads_for_php_files()` ignora `uploads/solutiontech-quarantine/` para no marcar como alerta su propio `index.php`.
+- **Cero advertencias PHP y WP-CLI:** alineadas las claves `referrer` (404 SQL), `blocked_uri`/`document_uri` (CSP), `$stats['waf_total']`, variables globales `$user_login`/`$error` en `serve_login()`, y subcomandos WP-CLI con guion (`scan-cve`, `scan-fim`, `panic-logout`, `resync-sentinel`).
+
 ## Versión 3.0.6
 
 - Estabilidad para visitantes no autenticados (frontend): evitada la ejecución de `dbDelta()` / carga de `wp-admin/includes/upgrade.php` durante peticiones públicas frontend en `Storage::maybe_install_and_migrate()` (migrando en `admin_init`/cron/CLI), ajustada la detección `ORIG_PATH_INFO`/`PATH_INFO` en `inspect_waf_rules()` para impedir bloqueos 403 falsos en servidores Apache/FastCGI/cPanel sobre usuarios sin sesión, corregida expresión regular de backslash en LFI y protegida la llamada `wp_get_current_user()` en `filter_app_passwords_global()`.

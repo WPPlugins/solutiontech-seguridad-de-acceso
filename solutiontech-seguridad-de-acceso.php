@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Suite empresarial de ciberseguridad para WordPress v3: Escudo temprano MU-Plugin, Micro-WAF activo (SQLi, XSS, LFI/RCE, PHP2Shell, phpAfterShell y Request Smuggling), Monitor de Integridad FIM SHA-256 y Cuarentena, Passkeys WebAuthn FIDO2 + 2FA, WooCommerce & REST API Firewall, Constructor CSP, Tablas SQL de Auditoría, WP-CLI, Red de Inteligencia de Amenazas, Escáner CVE e Informes Ejecutivos Avanzados.
- * Version:           3.0.6
+ * Version:           3.0.7
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -37,7 +37,7 @@ require_once __DIR__ . '/includes/class-reports.php';
 require_once __DIR__ . '/includes/class-wp-cli.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                          = '3.0.6';
+	const VERSION                          = '3.0.7';
 	const OPTION_SLUG                      = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS                  = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS                      = 'solutiontech_seguridad_acceso_logs';
@@ -57,6 +57,7 @@ final class Solutiontech_Seguridad_Acceso {
 	private $serving_login   = false;
 	private $rate_limit_blocked = false;
 	private $cached_settings = null;
+	private $pending_2fa_token = '';
 
 	public static function instance() {
 		if ( null === self::$instance ) {
@@ -772,8 +773,10 @@ final class Solutiontech_Seguridad_Acceso {
 
 	private function serve_login() {
 		$this->serving_login = true;
-		global $pagenow;
+		global $pagenow, $error, $interim_login, $action, $user_login;
 		$pagenow                 = 'wp-login.php';
+		$error                   = is_string( $error ) ? $error : '';
+		$user_login              = is_string( $user_login ) ? $user_login : '';
 		$_SERVER['SCRIPT_NAME']  = '/' . $this->get_slug() . '/';
 		$_SERVER['PHP_SELF']     = '/' . $this->get_slug() . '/';
 		require ABSPATH . 'wp-login.php';
@@ -2262,7 +2265,7 @@ final class Solutiontech_Seguridad_Acceso {
 				? __( 'Ingresa el código de 6 dígitos de tu app Authenticator, el código enviado a tu correo o un código de respaldo.', 'solutiontech-seguridad-de-acceso' )
 				: __( 'Se ha enviado un código de 6 dígitos a tu correo. Ingrésalo a continuación (o usa un código de respaldo).', 'solutiontech-seguridad-de-acceso' ) );
 
-		$GLOBALS['st_pending_2fa_token'] = $token;
+		$this->pending_2fa_token = $token;
 
 		return new WP_Error(
 			'st_2fa_required',
@@ -2274,8 +2277,8 @@ final class Solutiontech_Seguridad_Acceso {
 	public function render_2fa_login_fields() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Render conditional 2FA form fields when transient token is present.
 		$token = isset( $_POST['st_2fa_token'] ) ? sanitize_key( wp_unslash( $_POST['st_2fa_token'] ) ) : '';
-		if ( '' === $token && ! empty( $GLOBALS['st_pending_2fa_token'] ) && is_string( $GLOBALS['st_pending_2fa_token'] ) ) {
-			$token = sanitize_key( $GLOBALS['st_pending_2fa_token'] );
+		if ( '' === $token && '' !== $this->pending_2fa_token ) {
+			$token = sanitize_key( $this->pending_2fa_token );
 		}
 		if ( '' === $token ) {
 			global $errors, $wp_error;
@@ -3403,6 +3406,7 @@ final class Solutiontech_Seguridad_Acceso {
 			remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
 		}
 		if ( ! empty( $settings['disallow_file_mods'] ) && ! defined( 'DISALLOW_FILE_MODS' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Core WordPress hardening constant applied only when administrator explicitly enables it.
 			define( 'DISALLOW_FILE_MODS', true );
 		}
 	}
@@ -6556,11 +6560,12 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 							),
 							admin_url( 'admin.php' )
 						) . '#redirects';
-						$search_text = strtolower( $row['path'] . ' ' . $row['referrer'] . ' ' . $row['device'] );
+						$row_referrer = isset( $row['referrer'] ) ? (string) $row['referrer'] : ( isset( $row['referer'] ) ? (string) $row['referer'] : '' );
+						$search_text  = strtolower( $row['path'] . ' ' . $row_referrer . ' ' . $row['device'] );
 						?>
 						<tr data-st-404-row data-st-404-search-text="<?php echo esc_attr( $search_text ); ?>">
 							<td><a href="<?php echo esc_url( home_url( $row['path'] ) ); ?>" target="_blank" rel="noopener noreferrer"><code><?php echo esc_html( $row['path'] ); ?></code></a><small><?php echo esc_html( sprintf( /* translators: %s: date when the missing URL was first detected. */ __( 'Primera detección: %s', 'solutiontech-seguridad-de-acceso' ), wp_date( get_option( 'date_format' ), $row['first_seen'] ) ) ); ?></small></td>
-							<td><?php echo $row['referrer'] ? '<span title="' . esc_attr( $row['referrer'] ) . '">' . esc_html( $row['referrer'] ) . '</span>' : '<span class="st-muted">' . esc_html__( 'Directo o desconocido', 'solutiontech-seguridad-de-acceso' ) . '</span>'; ?></td>
+							<td><?php echo '' !== $row_referrer ? '<span title="' . esc_attr( $row_referrer ) . '">' . esc_html( $row_referrer ) . '</span>' : '<span class="st-muted">' . esc_html__( 'Directo o desconocido', 'solutiontech-seguridad-de-acceso' ) . '</span>'; ?></td>
 							<td><?php echo esc_html( $row['device'] ? $row['device'] : __( 'Desconocido', 'solutiontech-seguridad-de-acceso' ) ); ?></td>
 							<td><?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $row['last_seen'] ) ); ?></td>
 							<td><span class="st-hit-count"><?php echo esc_html( number_format_i18n( $row['hits'] ) ); ?></span></td>
@@ -6840,7 +6845,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				$severity  = 'medium';
 				$is_threat = true;
 			} elseif ( 'rogue_admin_blocked' === $event || 'critical_option_tamper' === $event || 'malware_detected' === $event ) {
-				$stats['waf']++;
+				$stats['waf_total']++;
 				$category  = __( 'Intrusión Crítica / Sabotaje BD', 'solutiontech-seguridad-de-acceso' );
 				$severity  = 'high';
 				$is_threat = true;
@@ -8605,10 +8610,10 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 										<tbody>
 											<?php foreach ( array_slice( $csp_reports, 0, 15 ) as $csp_row ) : ?>
 												<tr>
-													<td><?php echo esc_html( wp_date( 'Y-m-d H:i', absint( $csp_row['time'] ) ) ); ?></td>
-													<td><code><?php echo esc_html( $csp_row['directive'] ); ?></code></td>
-													<td><code><?php echo esc_html( $csp_row['blocked_uri'] ); ?></code></td>
-													<td><code><?php echo esc_html( $csp_row['document_uri'] ); ?></code></td>
+													<td><?php echo esc_html( wp_date( 'Y-m-d H:i', absint( isset( $csp_row['time'] ) ? $csp_row['time'] : 0 ) ) ); ?></td>
+													<td><code><?php echo esc_html( isset( $csp_row['directive'] ) ? $csp_row['directive'] : '' ); ?></code></td>
+													<td><code><?php echo esc_html( isset( $csp_row['blocked_uri'] ) ? $csp_row['blocked_uri'] : ( isset( $csp_row['blocked'] ) ? $csp_row['blocked'] : '' ) ); ?></code></td>
+													<td><code><?php echo esc_html( isset( $csp_row['document_uri'] ) ? $csp_row['document_uri'] : ( isset( $csp_row['document'] ) ? $csp_row['document'] : '' ) ); ?></code></td>
 												</tr>
 											<?php endforeach; ?>
 										</tbody>
@@ -10116,12 +10121,16 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				}
 				$scanned++;
 				if ( $item->isFile() ) {
+					$norm_path = wp_normalize_path( $item->getPathname() );
+					if ( false !== strpos( $norm_path, '/solutiontech-quarantine/' ) ) {
+						continue;
+					}
 					if ( class_exists( 'Solutiontech_Seguridad_Acceso_MU_Bridge' ) && Solutiontech_Seguridad_Acceso_MU_Bridge::BRIDGE_FILENAME === $item->getFilename() ) {
 						continue;
 					}
 					$ext = strtolower( pathinfo( $item->getFilename(), PATHINFO_EXTENSION ) );
 					if ( in_array( $ext, $extensions, true ) ) {
-						$rel = str_replace( wp_normalize_path( ABSPATH ), '', wp_normalize_path( $item->getPathname() ) );
+						$rel = str_replace( wp_normalize_path( ABSPATH ), '', $norm_path );
 						$suspicious[] = $rel;
 					}
 				}
@@ -13322,10 +13331,10 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		if ( ! class_exists( 'Solutiontech_Seguridad_Acceso_CSP_API' ) ) {
 			return $available;
 		}
-		$current_user = function_exists( 'wp_get_current_user' ) ? wp_get_current_user() : null;
+		// Never call wp_get_current_user() here: wp_is_application_passwords_available fires inside determine_current_user -> wp_validate_application_password() for logged-out requests, which would cause infinite recursion. Per-user rules ('admins_only') are enforced by filter_app_passwords_user().
 		return Solutiontech_Seguridad_Acceso_CSP_API::instance()->filter_application_passwords(
 			$available,
-			$current_user,
+			null,
 			$this->get_settings()
 		);
 	}
@@ -13599,6 +13608,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 		wp_set_current_user( $user->ID, $user->user_login );
 		wp_set_auth_cookie( $user->ID, true, is_ssl() );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress wp_login hook triggered after verified WebAuthn Passkey authentication.
 		do_action( 'wp_login', $user->user_login, $user );
 
 		$this->append_audit_event(

@@ -46,6 +46,8 @@ final class Solutiontech_Seguridad_Acceso_CLI {
 	 * ## EXAMPLES
 	 *
 	 *     wp solutiontech scan-cve
+	 *
+	 * @subcommand scan-cve
 	 */
 	public function scan_cve() {
 		WP_CLI::log( 'Ejecutando escaneo CVE en vivo...' );
@@ -70,6 +72,8 @@ final class Solutiontech_Seguridad_Acceso_CLI {
 	 *
 	 *     wp solutiontech scan-fim
 	 *     wp solutiontech scan-fim --resync
+	 *
+	 * @subcommand scan-fim
 	 */
 	public function scan_fim( $args, $assoc_args ) {
 		unset( $args );
@@ -123,6 +127,8 @@ final class Solutiontech_Seguridad_Acceso_CLI {
 	 * ## EXAMPLES
 	 *
 	 *     wp solutiontech panic-logout
+	 *
+	 * @subcommand panic-logout
 	 */
 	public function panic_logout() {
 		$users = get_users( array( 'fields' => 'ID' ) );
@@ -140,6 +146,8 @@ final class Solutiontech_Seguridad_Acceso_CLI {
 	 * ## EXAMPLES
 	 *
 	 *     wp solutiontech resync-sentinel
+	 *
+	 * @subcommand resync-sentinel
 	 */
 	public function resync_sentinel() {
 		Solutiontech_Seguridad_Acceso::instance()->cli_resync_sentinel();

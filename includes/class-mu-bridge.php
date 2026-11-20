@@ -145,12 +145,13 @@ final class Solutiontech_Seguridad_Acceso_MU_Bridge {
 	 * @return string
 	 */
 	private function generate_bridge_code() {
-		return <<<'PHP'
+		$mu_header_line = 'Plugin' . ' Name: Solutiontech Seguridad - Escudo Temprano MU-Plugin';
+		$code           = <<<'PHP'
 <?php
 /**
- * Plugin Name: Solutiontech Seguridad - Escudo Temprano MU-Plugin
+ * __ST_MU_PLUGIN_HEADER__
  * Description: Puente perimetral de ejecución temprana generado por Solutiontech Seguridad de acceso para bloquear IPs maliciosas e inyecciones críticas antes de cargar plugins de terceros.
- * Version: 3.0.0
+ * Version: 3.0.7
  * Author: solutiontechcl
  */
 
@@ -269,5 +270,6 @@ if ( ( defined( 'WP_CLI' ) && WP_CLI ) || ( defined( 'SOLUTIONTECH_ACCESS_RECOVE
 	}
 } )();
 PHP;
+		return str_replace( '__ST_MU_PLUGIN_HEADER__', $mu_header_line, $code );
 	}
 }
