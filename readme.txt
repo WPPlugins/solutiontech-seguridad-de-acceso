@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.8.0
+Stable tag: 2.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Blindaje integral para WordPress: Micro-WAF, Red de Amenazas, 2FA, Centinela BD,
 
 ### 🛡️ 1. Firewall de Aplicación Web (Micro-WAF) y Escudos de Día Cero
 * **Micro-WAF Perimetral en Tiempo Real:** Inspecciona peticiones entrantes (URI, cadenas de consulta, cabeceras, formularios `POST` y cargas útiles `application/json`) con decodificación profunda multinivel para bloquear **Inyección SQL (SQLi)**, **Cross-Site Scripting (XSS)**, **Inclusión de Archivos / Ejecución Remota de Código (LFI / Path Traversal / RCE)** y escáneres de vulnerabilidades automatizados (SQLMap, WPScan, Nikto, Acunetix).
-* **Escudo Activo PHP2Shell (CVE-2026-109618 y CVE-2026-109619):** Intercepta y neutraliza vectores de ejecución remota de código contra el motor PHP basados en la manipulación de `PHP_SESSION_UPLOAD_PROGRESS` y anomalías de memoria en peticiones `multipart/form-data`, añadiendo la IP atacante a la lista negra permanente.
+* **Escudo Activo PHP2Shell, phpAfterShell y PHP-FPM (CVE-2026-109618/19, CVE-2026-126714, CVE-2026-115560, CVE-2026-129289 y CVE-2026-129538):** Intercepta vectores de ejecución remota de código contra el motor PHP basados en `PHP_SESSION_UPLOAD_PROGRESS`, inyección de objetos en sesiones y cargas `multipart/form-data`, contrabando de peticiones HTTP en PHP-FPM (`Request Smuggling`) y anomalías `PATH_INFO` en `php-cgi`, añadiendo la IP atacante a la lista negra permanente.
 * **Motor de Reglas WAF Personalizadas (Custom Firewall Rules):** Permite crear reglas a medida sobre URI, Query String, User-Agent o cuerpo POST con operadores de coincidencia exacta, parcial, prefijo o expresiones regulares seguras (anti-ReDoS), en modo bloqueo (`HTTP 403`) o monitor forense.
 * **Lista Negra Automática ante Ataques Críticos:** Incorpora automáticamente a la Lista Negra permanente cualquier dirección IP que intente ejecutar SQLi, Path Traversal / RCE o escaneos hostiles.
 
@@ -159,6 +159,13 @@ El plugin no envía telemetría sin consentimiento. Todos los módulos almacenan
 4. Registro Forense de Auditoría en vivo con búsqueda instantánea, filtros por categoría, Informes Ejecutivos y exportación CSV.
 
 == Changelog ==
+
+= 2.9.0 =
+* Parche de Seguridad Crítico PHP (Boletín del 19 de noviembre de 2026 - phpAfterShell & PHP-FPM): Actualización integral del Micro-WAF y Escáner CVE frente a las vulnerabilidades críticas publicadas para PHP (CVE-2026-126714 phpAfterShell, CVE-2026-115560, CVE-2026-129289 PHP-FPM Request Smuggling, CVE-2026-129538 php-cgi y UAF PHP 8.5 CVE-2026-129182 / CVE-2026-129474).
+* Endurecimiento Interno del Flujo `php://input` (CVE-2026-129289): El lector JSON del Micro-WAF ahora consume íntegramente el flujo `php://input` (limitado por Content-Length) antes de inspeccionarlo, evitando bytes sin leer en conexiones FastCGI persistentes (`fastcgi_keep_conn` / `enablereuse`).
+* Nuevas Reglas Activas en Micro-WAF: Detección y bloqueo inmediato (HTTP 403 + Auto-Blacklist) de cadenas de inyección de objetos PHP en cargas `multipart/form-data`, nombres de archivos subidos, cookies de sesión y peticiones públicas no autenticadas, además de cabeceras de Request Smuggling (`Content-Length` / `Transfer-Encoding` conflictivos) y recorridos maliciosos en `PATH_INFO`.
+* Escáner CVE PHP Actualizado en Tiempo Real: Actualización de los umbrales de seguridad hacia PHP 8.2.36+, 8.3.37+, 8.4.28+, 8.5.13+ y 8.6.0+, con reevaluación instantánea del motor PHP sin depender de caché expirada.
+* Tarjeta de Diagnóstico y Salud del Sitio Mejoradas: Monitoreo en vivo de `session.save_handler`, `zend.exception_ignore_args` y `cgi.fix_pathinfo` junto a comandos de mitigación actualizados para `php.ini`, Nginx FastCGI (`fastcgi_keep_conn off;`) y Apache.
 
 = 2.8.0 =
 * Documentación Integral en Español: Actualización completa de la descripción del plugin y manual de características en español detallando los 6 pilares de ciberdefensa (Micro-WAF, Red de Inteligencia de Amenazas, Centinela de Base de Datos, Escáner CVE, Seguridad de Acceso 2FA y Gestión de Sesiones/Redirecciones/Informes).

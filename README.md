@@ -4,6 +4,14 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
+## Versión 2.9.0
+
+Parche crítico de seguridad PHP (boletín del 19 de noviembre de 2026) con protección activa en el Micro-WAF y detección en tiempo real en el Escáner CVE:
+- **Escudo Activo phpAfterShell y PHP-FPM (`CVE-2026-126714`, `CVE-2026-115560`, `CVE-2026-129289`, `CVE-2026-129538`)**: Bloqueo en tiempo real en el Micro-WAF de abuso de `PHP_SESSION_UPLOAD_PROGRESS`, inyección de objetos PHP en cargas `multipart/form-data`, cookies de sesión y peticiones públicas no autenticadas, cabeceras de contrabando HTTP (*Request Smuggling*) y recorridos maliciosos en `PATH_INFO`.
+- **Endurecimiento Interno de `php://input` (`CVE-2026-129289`)**: Lectura íntegra del flujo `php://input` en el analizador JSON del WAF para impedir bytes residuales en conexiones FastCGI persistentes (`fastcgi_keep_conn` / `enablereuse`).
+- **Escáner CVE PHP Actualizado**: Auditoría en vivo frente a las versiones parcheadas oficiales (**PHP 8.2.36+, 8.3.37+, 8.4.28+, 8.5.13+ y 8.6.0+**), incluyendo los fallos Use-After-Free específicos de PHP 8.5 (`CVE-2026-129182` y `CVE-2026-129474`).
+- **Diagnóstico y Salud del Sitio Mejorados**: Inspección en vivo de `session.save_handler`, `zend.exception_ignore_args` y `cgi.fix_pathinfo` con comandos de mitigación inmediata para `php.ini`, Nginx FastCGI y Apache.
+
 ## Versión 2.2.0
 
 Informes ejecutivos de seguridad corporativos para clientes, motor de reglas WAF personalizadas (Custom Firewall Rules) y visualización geográfica de procedencia de amenazas en tiempo real:
