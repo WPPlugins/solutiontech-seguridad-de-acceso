@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.1
+Stable tag: 3.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -159,6 +159,9 @@ El plugin no envía telemetría sin consentimiento. Todos los módulos almacenan
 4. Registro Forense de Auditoría en vivo con búsqueda instantánea, filtros por categoría, Informes Ejecutivos y exportación CSV.
 
 == Changelog ==
+
+= 3.0.2 =
+* Corrección Crítica de Migración SQL en Actualizaciones Automáticas (2.9.0 → 3.0.2): Se eliminó una recursión infinita en `Storage::install_tables()` al migrar registros previos de `wp_options` (`solutiontech_seguridad_acceso_logs` y `solutiontech_seguridad_acceso_404_logs`) durante la primera inserción SQL posterior a una actualización automática desde WordPress.org.
 
 = 3.0.1 =
 * Hotfix Crítico de Carga PHP: Corrección del cierre prematuro de etiqueta PHP al final del bloque Passkeys WebAuthn en perfil de usuario (`render_user_totp_settings`) que impedía registrar métodos internos (incluyendo `enforce_geoip_rules`) al iniciar `plugins_loaded`.

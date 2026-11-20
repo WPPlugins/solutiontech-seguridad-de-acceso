@@ -4,6 +4,11 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
+## Versión 3.0.2
+
+Corrección crítica en actualización automática y migración SQL:
+- Eliminada recursión infinita en `Solutiontech_Seguridad_Acceso_Storage::install_tables()` cuando el sitio contaba con registros previos en `wp_options` al actualizar desde `2.9.0`.
+
 ## Versión 3.0.1
 
 Hotfix crítico de estabilidad tras v3.0.0:

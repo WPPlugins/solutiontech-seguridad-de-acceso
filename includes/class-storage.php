@@ -21,6 +21,13 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 
 	private static $instance = null;
 
+	/**
+	 * Guarda anti-reentrancia durante la creación/migración inicial de tablas SQL.
+	 *
+	 * @var bool
+	 */
+	private $is_installing = false;
+
 	public static function instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -89,15 +96,17 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 	 */
 	public function install_tables() {
 		global $wpdb;
-		if ( ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
+		if ( $this->is_installing || ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
 			return false;
 		}
+		$this->is_installing = true;
 
 		if ( ! function_exists( 'dbDelta' ) && defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/upgrade.php' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		}
 
 		if ( ! function_exists( 'dbDelta' ) ) {
+			$this->is_installing = false;
 			return false;
 		}
 
@@ -139,11 +148,13 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 		dbDelta( $sql_404 );
 
 		if ( ! $this->tables_exist() ) {
+			$this->is_installing = false;
 			return false;
 		}
 
-		$this->migrate_legacy_options();
 		update_option( self::OPTION_DB_VERSION, self::DB_VERSION, false );
+		$this->migrate_legacy_options();
+		$this->is_installing = false;
 		return true;
 	}
 
@@ -162,7 +173,7 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 					if ( ! is_array( $row ) ) {
 						continue;
 					}
-					$this->insert_audit_event( $row );
+					$this->insert_audit_event( $row, true );
 				}
 			}
 		}
@@ -183,7 +194,8 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 						isset( $entry['device'] ) ? $entry['device'] : '',
 						isset( $entry['hits'] ) ? absint( $entry['hits'] ) : 1,
 						isset( $entry['first_seen'] ) ? absint( $entry['first_seen'] ) : time(),
-						isset( $entry['last_seen'] ) ? absint( $entry['last_seen'] ) : time()
+						isset( $entry['last_seen'] ) ? absint( $entry['last_seen'] ) : time(),
+						true
 					);
 				}
 			}
@@ -193,22 +205,25 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 	/**
 	 * Inserta un evento en la tabla SQL de auditoría.
 	 *
-	 * @param array $entry Datos del evento.
+	 * @param array $entry              Datos del evento.
+	 * @param bool  $skip_install_check Evita recursión durante migración inicial.
 	 * @return bool
 	 */
-	public function insert_audit_event( $entry ) {
+	public function insert_audit_event( $entry, $skip_install_check = false ) {
 		global $wpdb;
-		if ( ! is_array( $entry ) || ! $this->maybe_install_and_migrate() ) {
+		if ( ! is_array( $entry ) || ( ! $skip_install_check && ! $this->maybe_install_and_migrate() ) ) {
 			return false;
 		}
-		$table = $this->audit_table_name();
+		$event_val = isset( $entry['event'] ) ? $entry['event'] : ( isset( $entry['code'] ) ? $entry['code'] : 'event' );
+		$user_val  = isset( $entry['user'] ) ? $entry['user'] : ( isset( $entry['username'] ) ? $entry['username'] : 'anonymous' );
+		$table     = $this->audit_table_name();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$inserted = $wpdb->insert(
 			$table,
 			array(
 				'event_time' => isset( $entry['time'] ) ? absint( $entry['time'] ) : time(),
-				'event'      => substr( sanitize_key( isset( $entry['event'] ) ? $entry['event'] : 'event' ), 0, 64 ),
-				'username'   => substr( sanitize_text_field( isset( $entry['user'] ) ? $entry['user'] : 'anonymous' ), 0, 191 ),
+				'event'      => substr( sanitize_key( (string) $event_val ), 0, 64 ),
+				'username'   => substr( sanitize_text_field( (string) $user_val ), 0, 191 ),
 				'user_id'    => isset( $entry['user_id'] ) ? absint( $entry['user_id'] ) : 0,
 				'ip'         => substr( sanitize_text_field( isset( $entry['ip'] ) ? $entry['ip'] : '' ), 0, 64 ),
 				'country'    => substr( sanitize_text_field( isset( $entry['country'] ) ? $entry['country'] : '' ), 0, 8 ),
@@ -345,9 +360,9 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 	 * @param int    $first_seen
 	 * @param int    $last_seen
 	 */
-	public function upsert_404_entry( $path, $referer = '', $device = '', $hits = 1, $first_seen = 0, $last_seen = 0 ) {
+	public function upsert_404_entry( $path, $referer = '', $device = '', $hits = 1, $first_seen = 0, $last_seen = 0, $skip_install_check = false ) {
 		global $wpdb;
-		if ( ! $this->maybe_install_and_migrate() ) {
+		if ( ! $skip_install_check && ! $this->maybe_install_and_migrate() ) {
 			return;
 		}
 		$table      = $this->not_found_table_name();
