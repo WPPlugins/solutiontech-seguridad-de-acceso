@@ -4,119 +4,110 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.4
+Stable tag: 3.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Blindaje integral para WordPress: Micro-WAF, Red de Amenazas, 2FA, Centinela BD, Escáner CVE, URL de acceso oculta, Anti-Spam e Informes Ejecutivos.
+Enterprise WordPress security suite: Micro-WAF, MU-Plugin shield, FIM quarantine, WebAuthn Passkeys, 2FA, CVE scanner, GeoIP, and executive reports.
 
 == Description ==
 
-**Solutiontech Seguridad de acceso** es una suite corporativa de ciberseguridad y defensa perimetral para WordPress diseñada para proteger el acceso, neutralizar ataques en tiempo real, blindar la integridad de la base de datos y sincronizar inteligencia de amenazas en red, sin renombrar archivos del núcleo ni modificar `.htaccess`.
+**Solutiontech Seguridad de acceso** is an enterprise-grade cybersecurity and perimeter defense suite for WordPress built to protect authentication, block active attacks in real time, safeguard database and file integrity, and synchronize threat intelligence across sites — without modifying WordPress core files or editing `.htaccess`.
 
-### 🛡️ 1. Firewall de Aplicación Web (Micro-WAF) y Escudos de Día Cero
-* **Micro-WAF Perimetral en Tiempo Real:** Inspecciona peticiones entrantes (URI, cadenas de consulta, cabeceras, formularios `POST` y cargas útiles `application/json`) con decodificación profunda multinivel para bloquear **Inyección SQL (SQLi)**, **Cross-Site Scripting (XSS)**, **Inclusión de Archivos / Ejecución Remota de Código (LFI / Path Traversal / RCE)** y escáneres de vulnerabilidades automatizados (SQLMap, WPScan, Nikto, Acunetix).
-* **Escudo Activo PHP2Shell, phpAfterShell y PHP-FPM (CVE-2026-109618/19, CVE-2026-126714, CVE-2026-115560, CVE-2026-129289 y CVE-2026-129538):** Intercepta vectores de ejecución remota de código contra el motor PHP basados en `PHP_SESSION_UPLOAD_PROGRESS`, inyección de objetos en sesiones y cargas `multipart/form-data`, contrabando de peticiones HTTP en PHP-FPM (`Request Smuggling`) y anomalías `PATH_INFO` en `php-cgi`, añadiendo la IP atacante a la lista negra permanente.
-* **Motor de Reglas WAF Personalizadas (Custom Firewall Rules):** Permite crear reglas a medida sobre URI, Query String, User-Agent o cuerpo POST con operadores de coincidencia exacta, parcial, prefijo o expresiones regulares seguras (anti-ReDoS), en modo bloqueo (`HTTP 403`) o monitor forense.
-* **Lista Negra Automática ante Ataques Críticos:** Incorpora automáticamente a la Lista Negra permanente cualquier dirección IP que intente ejecutar SQLi, Path Traversal / RCE o escaneos hostiles.
+### 1. Web Application Firewall (Micro-WAF), Pre-WP MU Shield & Custom Rules
+* **Real-Time Perimeter Micro-WAF:** Inspects incoming requests (URI, query strings, headers, `POST` forms, and `application/json` payloads) with multi-level URL decoding to block **SQL Injection (SQLi)**, **Cross-Site Scripting (XSS)**, **Local File Inclusion / Path Traversal / Remote Code Execution (LFI / RCE)**, and automated vulnerability scanners (SQLMap, WPScan, Nikto, Acunetix).
+* **Pre-WordPress Early Shield (MU-Plugin WAF Bridge):** Optional 1-click deployment of a lightweight `mu-plugins` loader (`solutiontech-waf-bridge.php`) to stop hostile IPs, SQLi, PHP2Shell, phpAfterShell, and LFI payloads before third-party plugins or themes load.
+* **PHP2Shell, phpAfterShell & PHP-FPM Shields (CVE-2026-109618/19, CVE-2026-126714, CVE-2026-115560, CVE-2026-129289, CVE-2026-129538):** Intercepts `PHP_SESSION_UPLOAD_PROGRESS` abuse, PHP object injection in `multipart/form-data` payloads, HTTP Request Smuggling headers, and malicious `PATH_INFO` vectors on `php-cgi`, automatically blacklisting offending IPs.
+* **Custom Firewall Rules Engine:** Build custom rules targeting URI, Query String, User-Agent, or POST payloads using exact, contains, prefix, or ReDoS-safe regular expression matching in either `HTTP 403` Block mode or Forensic Monitor mode.
+* **REST API & Application Passwords Firewall:** Restrict unauthenticated access to sensitive REST namespaces with per-IP rate limiting and granular controls over WordPress Application Passwords.
+* **Visual Content-Security-Policy (CSP) Builder:** Configure directives in `Report-Only` or `Enforce` mode with a built-in REST violation collector (`solutiontech-security/v1/csp-report`).
 
-### 🌐 2. Red de Inteligencia de Amenazas e Inmunidad Colectiva (Modo Hub y Nodo)
-* **Arquitectura Distribuida en Red (Threat Network):** Opera en rol dual como **Servidor Central (Hub de Agencia)** o como **Sitio Conectado (Nodo Cliente)**.
-* **Bloqueo Preventivo en Red:** Cuando un sitio detecta y bloquea una IP atacante mediante el Micro-WAF o defensa de fuerza bruta, reporta el incidente al Hub Central para propagar el bloqueo al resto de los sitios web conectados antes de que sean atacados.
-* **Gestión de Clientes por Planes y Telemetría de 120 Días:** Clasificación de sitios clientes por nivel de servicio (Básico, Profesional, Enterprise o Personalizado), claves API criptográficas individuales, jerarquía estricta anti-autobloqueo (la Lista Blanca local e IP de soporte tienen prioridad absoluta) y exportación de estadísticas en CSV.
+### 2. Threat Intelligence Network (Hub & Node Architecture)
+* **Distributed Threat Network:** Operates optionally as either a **Central Agency Hub** or a **Connected Client Node**.
+* **Collective Immunity Blocking:** When a node blocks a hostile IP via the Micro-WAF or brute-force protection, it can report the incident to the Hub so connected sites preemptively block the attacker.
+* **Client Tiers & 120-Day Telemetry:** Organize client sites by plan tier (Basic, Professional, Enterprise, or Custom) with cryptographic API keys, strict anti-lockout whitelist priority, and CSV export.
 
-### 🧬 3. Centinela de Integridad de Base de Datos, Archivos y Malware
-* **Centinela de Administradores Fantasma (Ghost Admin Sentinel):** Sella criptográficamente mediante firma `HMAC-SHA256` la lista de IDs de administradores legítimos y detecta cuentas con privilegios administrativos inyectadas directamente en `wp_usermeta` por ataques de Inyección SQL, degradándolas a Suscriptor y aislándolas en cuarentena.
-* **Escudo de Opciones Críticas de WordPress:** Protege y revierte automáticamente cualquier alteración no autorizada sobre `default_role`, `users_can_register`, `admin_email`, `siteurl` y `home`.
-* **Vigilancia de Administradores Rebeldes (Rogue Admin Watchdog):** Neutraliza cualquier creación o elevación de privilegios a Administrador realizada fuera de una sesión administrativa legítima, revocando permisos y bloqueando la IP atacante.
-* **Verificador de Integridad del Núcleo (Core Checksums):** Compara todos los archivos de `wp-admin`, `wp-includes` y raíz frente a las sumas criptográficas MD5 oficiales de WordPress.org.
-* **Escudo contra Malware en Subidas y MU-Plugins:** Escanea de forma autónoma y programada `/wp-content/uploads/` y `/wp-content/mu-plugins/` en busca de scripts PHP ejecutables, webshells (`c99`, `r57`, `b374k`, `alfa`) y código ofuscado (`eval`, `base64_decode`, `assert`).
-* **Escáner de Vulnerabilidades Conocidas (CVE Scanner):** Audita el núcleo de WordPress, el motor PHP del servidor, plugins y temas instalados frente a bases públicas de vulnerabilidades CVE, informando severidad CVSS y parches disponibles.
+### 3. Database Integrity Sentinel, FIM SHA-256 & Vulnerability Scanner
+* **Ghost Admin Sentinel:** Cryptographically signs legitimate administrator IDs using `HMAC-SHA256` to detect administrator accounts injected directly into `wp_usermeta` via SQL injection, immediately demoting and quarantining them.
+* **Critical Options Shield:** Protects and reverts unauthorized modifications to `default_role`, `users_can_register`, `admin_email`, `siteurl`, and `home`.
+* **Rogue Admin Watchdog:** Blocks unauthorized administrator creation or privilege escalation outside a verified admin session.
+* **File Integrity Monitor (FIM SHA-256) & Quarantine Vault:** Runs daily cryptographic verification across plugins, themes, `wp-config.php`, `.htaccess`, and `index.php`, includes a read-only code viewer, and isolates/restores suspicious files inside a locked quarantine vault in `wp-content/uploads/solutiontech-quarantine/`.
+* **WordPress Core Checksums & Malware Scanner:** Verifies `wp-admin`, `wp-includes`, and root files against official WordPress.org checksums, and scans `/wp-content/uploads/` and `/wp-content/mu-plugins/` for webshells and obfuscated PHP scripts.
+* **CVE Vulnerability Scanner:** Audits WordPress core, PHP runtime version, installed plugins, and themes against public CVE databases with CVSS severity ratings.
 
-### 🔐 4. Seguridad de Acceso, Autenticación 2FA y Políticas de Contraseñas
-* **URL de Acceso Personalizada y Ocultación de `wp-login.php`:** Permite definir una ruta de inicio de sesión personalizada (con generador aleatorio y enlace de recuperación de emergencia) y bloquea el acceso directo no autenticado a `wp-login.php` y `wp-admin` (respondiendo con `404`, inicio o URL personalizada).
-* **Autenticación de Dos Factores (2FA Dual):** Soporte nativo para aplicaciones **Authenticator TOTP (RFC 6238)** como Google Authenticator, Microsoft Authenticator y Authy (con códigos QR SVG generados 100% localmente en PHP sin servicios externos), **2FA por Correo Electrónico (OTP de 6 dígitos)** y **8 códigos de recuperación de emergencia** de un solo uso por usuario.
-* **Protección Progresiva contra Fuerza Bruta y Usuarios Prohibidos:** Límite configurable de intentos fallidos por IP con escalado progresivo para reincidentes (`1x` → `4x` → `24 horas`) y **bloqueo instantáneo en el 1er intento** si se utilizan nombres de usuario de diccionario (`admin`, `root`, `administrator`, `test`, etc.).
-* **Protección contra Contraseñas Filtradas (HaveIBeenPwned k-Anonymity):** Valida de forma 100% privada (enviando solo los primeros 5 caracteres del hash SHA-1 con `Add-Padding`) si una contraseña ha aparecido en filtraciones masivas de datos y prohíbe su uso.
-* **Políticas de Contraseñas Fuertes y Caducidad:** Exige un mínimo de 12 caracteres con mayúsculas, minúsculas, números y símbolos, además de caducidad periódica opcional (30, 60, 90 o 180 días).
+### 4. Access Security, Passwordless Passkeys (WebAuthn), 2FA & Password Policies
+* **Custom Login URL (`wp-login.php` Cloaking):** Replace the default login slug with a custom path (with random generator and emergency recovery URL) while blocking direct unauthenticated hits to `wp-login.php` and `wp-admin`.
+* **Passwordless Passkeys (WebAuthn / FIDO2):** Native pure-PHP CBOR/COSE (ES256 P-256 & RS256) support for signing in with Face ID, Touch ID, Windows Hello, or hardware security keys, including WooCommerce `My Account` integration.
+* **Dual Two-Factor Authentication (2FA):** Supports **TOTP Authenticator apps (RFC 6238)** with locally generated inline SVG QR codes, **6-digit Email OTP**, and **8 single-use emergency recovery codes**.
+* **Progressive Brute-Force Defense & Banned Usernames:** Escalating lockout durations (`1x` -> `4x` -> `24h`) and instant lockout on the first failed attempt when common attacker usernames (`admin`, `root`, `administrator`, `test`) are used.
+* **Breached Password Protection (HaveIBeenPwned k-Anonymity):** Privacy-preserving password validation checking only the first 5 characters of the SHA-1 hash with `Add-Padding`, alongside 12-character complexity and expiration policies.
 
-### 🤖 5. Protección Anti-Spam, Comentarios, Bots y Control Geográfico (GeoIP)
-* **Control y Bloqueo de Comentarios:** Interruptores independientes para bloquear todos los comentarios y pingbacks nuevos en entradas, páginas, archivos multimedia adjuntos (`attachment`) y plantillas, sin eliminar los comentarios históricos.
-* **Trampa Honeypot Invisible y Time-Gate:** Inyecta señuelos invisibles y validación criptográfica de tiempo mínimo de envío (2 segundos) en formularios de inicio de sesión, registro, recuperación de clave y comentarios (`preprocess_comment`), bloqueando bots automatizados sin molestar a los usuarios humanos.
-* **Integración con Cloudflare Turnstile y Google reCAPTCHA v3:** Protección anti-bot inteligente en formularios de acceso, registro y recuperación de contraseña.
-* **Restricción Geográfica por Países (GeoIP) y Listas IP:** Permite permitir o bloquear países específicos (códigos ISO-3166 alfa-2 vía Cloudflare o proxy inverso) en el login o en todo el sitio, además de gestionar Listas Blancas y Listas Negras por IP o rangos CIDR (IPv4/IPv6).
-* **Control de Creación de Usuarios:** Bloquea el registro no autorizado de nuevas cuentas permitiendo definir excepciones para creación manual por administradores, clientes de WooCommerce o roles específicos.
+### 5. Anti-Spam, Comments, Bots & GeoIP Filtering
+* **Comments & Pingbacks Control:** Independently block new comments and pingbacks on posts, pages, media attachments, and templates while preserving existing comments.
+* **Invisible Honeypot & Time-Gate:** Adds hidden bot traps and minimum submission timing validation to login, registration, lost-password, comment, and WooCommerce forms.
+* **Cloudflare Turnstile & Google reCAPTCHA v3:** Smart anti-bot challenge support on WordPress and WooCommerce authentication flows.
+* **Country Geolocation Filtering (GeoIP) & IP Rules:** Allow or block countries using ISO-3166 alpha-2 codes behind Cloudflare or reverse proxies, plus IPv4/IPv6 CIDR Whitelist and Blacklist management.
 
-### ⚙️ 6. Hardening del Sistema, Sesiones, Redirecciones e Informes Ejecutivos
-* **Hardening del Core y Cabeceras HTTP:** Oculta la versión de WordPress, elimina etiquetas de descubrimiento obsoletas (RSD, WLWManifest, oEmbed), bloquea la enumeración de usuarios (`?author=1` y REST API `/wp/v2/users`), desactiva XML-RPC y Pingbacks, deshabilita el editor de archivos PHP (`DISALLOW_FILE_EDIT`), ofrece bloqueo estricto de instalación/modificación de plugins y temas (`DISALLOW_FILE_MODS`), controla actualizaciones automáticas e inyecta cabeceras de seguridad HTTP (`X-Frame-Options`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` y `HSTS`).
-* **Gestor de Sesiones, Dispositivos y Botón de Pánico:** Visualiza sesiones activas por usuario, permite revocar sesiones individuales, aplicar política de sesión única, cierre automático por inactividad, alertas por inicio de sesión desde dispositivo nuevo y un **Botón de Pánico (Kill-Switch Global)** para cerrar todas las sesiones del sitio en 1 clic.
-* **Monitor de Errores 404 y Gestor de Redirecciones (Internas y Externas):** Registra rutas 404 sin almacenar datos personales y permite crear redirecciones `301`, `302`, `307` y `308` tanto hacia páginas internas del sitio como hacia **URLs y dominios externos**, con contador de impactos y protección contra bucles.
-* **Protección de Contenido y Modo Catálogo de WooCommerce:** Opciones disuasorias contra copia de texto, clic derecho y arrastre de imágenes (con exclusión para administradores), además de modo catálogo completo para tiendas WooCommerce.
-* **Informes Ejecutivos de Ciberseguridad (PDF / HTML y Envío Programado WP-Cron):** Genera reportes corporativos imprimibles o descargables con el nombre de tu agencia, puntuación de seguridad, postura del servidor, matriz de los 6 pilares de ciberdefensa implementados, validación operacional y métricas de ataques neutralizados, con opción de envío automático semanal o mensual por correo electrónico y alertas en tiempo real por Correo, Discord, Slack, Telegram y Webhooks JSON.
+### 6. System Hardening, Sessions, Redirects, WP-CLI & Executive Reports
+* **Core Hardening & HTTP Security Headers:** Hides WP version metadata, removes legacy discovery links (RSD, WLWManifest, oEmbed), blocks author enumeration (`?author=1` and `/wp/v2/users`), disables XML-RPC, enforces `DISALLOW_FILE_EDIT` / optional `DISALLOW_FILE_MODS`, and adds `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and `HSTS`.
+* **Dedicated SQL Audit Tables & WP-CLI:** Indexed SQL storage (`wp_st_audit_logs` and `wp_st_404_logs`) and `wp solutiontech` CLI commands (`status`, `scan-cve`, `scan-fim`, `unban`, `panic-logout`, `resync-sentinel`).
+* **Sessions & Global Kill-Switch:** View active sessions, enforce single-session/inactivity policies, receive new-device alerts, and revoke all active sessions in one click.
+* **404 Monitor & Redirect Manager:** Tracks 404 URLs without storing personal data and manages `301`, `302`, `307`, and `308` redirects to internal paths or external URLs with loop protection.
+* **Interactive Executive Reports & OWASP/ISO Compliance:** Generates executive HTML/PDF and structured JSON reports with period selection (`24h`, `7d`, `30d`, `90d`), interactive SVG charts, OWASP Top 10 / ISO 27001 posture scoring, scheduled weekly/monthly emails, and alerts via Email, Discord, Slack, Telegram, and JSON Webhooks.
 
-El plugin no modifica archivos del núcleo de WordPress. Al desactivarlo, WordPress vuelve a utilizar sus rutas estándar de inmediato.
+This plugin never edits WordPress core files. Deactivating it restores default WordPress behavior immediately.
 
-Sitio web del desarrollador: https://solutiontech.cl/
-
-== External Service and Privacy ==
-
-Este plugin puede conectarse de forma opcional a los siguientes servicios externos cuando el administrador los habilita explícitamente:
-
-1. Solutiontech Threat Intelligence Network (https://solutiontech.cl/)
-* Purpose / Propósito: Sincroniza listas negras y blancas de IPs distribuidas para proteger las instalaciones de WordPress frente a amenazas emergentes y campañas de fuerza bruta en red.
-* Data sent / Datos enviados: URL del sitio, versión de WordPress y versión del plugin durante la sincronización manual o programada. Si se activa el reporte de amenazas, se envía la IP atacante y el motivo del bloqueo registrado por el Micro-WAF local.
-* Service provider: Solutiontech (https://solutiontech.cl)
-* Privacy Policy: https://solutiontech.cl/politica-de-privacidad/
-* Terms of Service: https://solutiontech.cl/terminos-y-condiciones/
-* Note: Este servicio es 100% opcional (OPT-IN) y viene desactivado por defecto hasta que un administrador lo configura con una clave API válida.
-
-2. WordPress.org Core API (https://api.wordpress.org/)
-* Purpose / Propósito: Verifica la integridad de los archivos del núcleo de WordPress comparando los hashes locales con las sumas de verificación oficiales.
-* Data sent / Datos enviados: Versión de WordPress e idioma (locale).
-* Service provider: WordPress Foundation
-* Privacy Policy: https://wordpress.org/about/privacy/
-
-3. WPVulnerability API (https://www.wpvulnerability.net/)
-* Purpose / Propósito: Audita los plugins, temas y versión de WordPress instalados frente a bases de datos públicas de vulnerabilidades (CVE).
-* Data sent / Datos enviados: Slugs y números de versión de plugins/temas instalados (sin datos personales ni confidenciales).
-* Service provider: WPVulnerability
-* Privacy Policy: https://www.wpvulnerability.net/privacy/
+Developer website: https://solutiontech.cl/
 
 == Installation ==
 
-1. Sube la carpeta del plugin al directorio `/wp-content/plugins/solutiontech-seguridad-de-acceso`, o instálalo directamente desde la pantalla de Plugins de WordPress.
-2. Activa el plugin desde el menú «Plugins» en WordPress.
-3. Accede al menú **«Seguridad de acceso»** en la barra lateral de administración para elegir un perfil recomendado en 1 clic o personalizar cada módulo de seguridad.
+1. Upload the plugin folder to `/wp-content/plugins/solutiontech-seguridad-de-acceso`, or install it directly through the WordPress Plugins screen.
+2. Activate the plugin via the WordPress **Plugins** menu.
+3. Open **Seguridad de acceso** in the admin sidebar to apply a 1-click security preset or configure individual modules.
 
 == Frequently Asked Questions ==
 
-= ¿Qué ocurre si olvido la URL de acceso personalizada? =
+= What happens if I forget my custom login URL? =
 
-Utiliza la URL de recuperación de emergencia que se muestra en la pantalla de configuración del plugin. Guarda una copia segura de ese enlace. Si también pierdes ese enlace, puedes acceder al panel de tu hosting o por FTP y renombrar temporalmente la carpeta del plugin en `/wp-content/plugins/` para entrar por `/wp-login.php`.
+Use the emergency recovery URL displayed inside the plugin settings page and store a safe backup of it. If you also lose that link, connect via your hosting file manager or SFTP and temporarily rename the plugin folder inside `/wp-content/plugins/` to regain access through `/wp-login.php`.
 
-= ¿El plugin modifica el archivo .htaccess o archivos del servidor? =
+= Does the plugin modify .htaccess or server configuration files? =
 
-No. Todas las protecciones (ocultación de login, Micro-WAF, límite de intentos, bloqueo de IPs y gestión de sesiones) se ejecutan dinámicamente en PHP dentro de WordPress sin alterar archivos del sistema.
+No. All protections (login cloaking, Micro-WAF, rate limiting, IP filtering, redirects, and session controls) run dynamically in PHP within WordPress without modifying `.htaccess` or core files. Only optional modules that you explicitly enable (such as the MU-Plugin Bridge or Quarantine Vault `.htaccess` guard) create isolated files inside `wp-content/mu-plugins/` or `wp-content/uploads/solutiontech-quarantine/`.
 
-= ¿Por qué no aparecen las opciones de actualizar o instalar plugins en un sitio protegido? =
+= Why are plugin and theme installation/update buttons hidden on a protected site? =
 
-Si activaste el perfil «Blindaje Total» o la opción **«Bloqueo estricto de instalación y modificación de plugins y temas (DISALLOW_FILE_MODS)»** (ubicada en *Seguridad de acceso > Protección del sitio > Hardening del Core y huellas del sistema*), WordPress oculta las pantallas de actualización e instalación para impedir que un atacante inyecte extensiones maliciosas. Desmarca temporalmente esa casilla y guarda los cambios cuando necesites actualizar o instalar plugins.
+If you activated the **Full Shield** preset or enabled **Strict lock on installing and modifying plugins and themes (`DISALLOW_FILE_MODS`)** under *Site Protection > Core Hardening*, WordPress hides those screens to block unauthorized code uploads. Uncheck that option temporarily and save settings whenever you need to install or update plugins.
 
-= ¿Puedo bloquear todos los comentarios y el spam en el sitio? =
+= Can I block all new comments and spam? =
 
-Sí. En *Seguridad de acceso > Usuarios y comentarios > Comentarios* puedes bloquear nuevos comentarios en entradas y páginas (lo que también cierra automáticamente comentarios en archivos multimedia adjuntos y plantillas). Además, en *Protección del sitio > Protección Anti-Spam y Honeypot Invisible* cuentas con trampa Honeypot, bloqueo de Pingbacks XML-RPC y filtro de velocidad de envío (Time-Gate).
+Yes. Under *Users & Comments > Comments*, you can block new comments on posts and pages (which also automatically closes comments on media attachments and Elementor templates). Additionally, *Site Protection > Anti-Spam & Invisible Honeypot* enables honeypot traps, Time-Gate speed checks, and XML-RPC pingback blocking.
 
-= ¿Puedo usar Autenticación de Dos Factores (2FA) con aplicaciones móviles? =
+= Can I use Two-Factor Authentication (2FA) with mobile authenticator apps or Passkeys? =
 
-Sí. Puedes usar aplicaciones TOTP (Google Authenticator, Microsoft Authenticator, Authy, 1Password) escaneando el código QR generado localmente en tu perfil de usuario, o recibir códigos temporales de 6 dígitos por correo electrónico, además de generar códigos de recuperación de emergencia.
+Yes. Users can pair TOTP authenticator apps (Google Authenticator, Microsoft Authenticator, Authy, 1Password) via locally generated SVG QR codes, receive 6-digit email OTP codes, generate 8 emergency backup codes, or enroll hardware/biometric WebAuthn Passkeys (Face ID, Touch ID, Windows Hello, YubiKey).
 
-= ¿El gestor de redirecciones permite redirigir hacia sitios web externos? =
+= Does the redirect manager support external URLs? =
 
-Sí. El módulo de redirecciones soporta los códigos de estado HTTP 301, 302, 307 y 308 tanto hacia rutas internas del mismo dominio como hacia URLs externas completas (`https://...`), protegiendo las rutas críticas de WordPress y evitando bucles de redirección.
+Yes. The redirect manager supports HTTP `301`, `302`, `307`, and `308` status codes for both internal paths and full external `https://` URLs while protecting critical WordPress endpoints and preventing redirect loops.
 
 == External services ==
 
-This plugin can connect to the following third-party external services when explicitly configured and enabled by the site administrator:
+This plugin can connect to the following optional external services only when explicitly enabled and configured by a site administrator:
+
+* **Solutiontech Threat Intelligence Network (`https://solutiontech.cl/`)**:
+  * *Purpose*: Synchronizes distributed IP blocklists and allowlists when Agency Hub or Client Node mode is enabled.
+  * *Data sent & when*: Site URL, WordPress version, and plugin version during manual or scheduled sync; if threat reporting is enabled, offending attacker IP addresses and block reasons logged by the Micro-WAF.
+  * *Service provider*: Solutiontech (`https://solutiontech.cl`).
+  * *Terms of Service*: https://solutiontech.cl/terminos-y-condiciones/
+  * *Privacy Policy*: https://solutiontech.cl/politica-de-privacidad/
+  * *Note*: 100% opt-in and disabled by default until configured with an API key.
+
+* **WPVulnerability API (`https://www.wpvulnerability.net/`)**:
+  * *Purpose*: Audits WordPress core, PHP runtime version, installed plugins, and themes against public CVE vulnerability databases.
+  * *Data sent & when*: Plugin/theme slugs and version numbers during manual or scheduled CVE scans (no personal or confidential data).
+  * *Service provider*: WPVulnerability.
+  * *Privacy Policy*: https://www.wpvulnerability.net/privacy/
 
 * **Google reCAPTCHA v3**:
   * *Purpose*: Protects authentication and password recovery forms against automated bots and credential-stuffing attacks.
@@ -134,7 +125,7 @@ This plugin can connect to the following third-party external services when expl
 
 * **WordPress.org Core Checksums API**:
   * *Purpose*: Validates the integrity of local WordPress CMS files against official cryptographic checksums in the Diagnostics panel.
-  * *Data sent & when*: The current WordPress version and locale string (e.g., version and language code) are sent to `https://api.wordpress.org/core/checksums/1.0/` only when an administrator clicks the "Comprobar integridad del núcleo" button in the diagnostics dashboard. No user personal data is sent.
+  * *Data sent & when*: The current WordPress version and locale string (e.g., version and language code) are sent to `https://api.wordpress.org/core/checksums/1.0/` only when an administrator runs the core integrity check. No user personal data is sent.
   * *Service provider*: WordPress Foundation / WordPress.org.
   * *Privacy Policy*: https://wordpress.org/about/privacy/
 
@@ -149,153 +140,107 @@ This plugin can connect to the following third-party external services when expl
 
 == Privacy ==
 
-El plugin no envía telemetría sin consentimiento. Todos los módulos almacenan sus datos localmente en la base de datos de WordPress, salvo que el administrador conecte voluntariamente el sitio a la Red de Inteligencia de Agencia. Los eventos del registro de auditoría muestran direcciones IP enmascaradas en la tabla de administración, y el monitor de errores 404 no almacena direcciones IP ni parámetros de consulta.
+This plugin does not collect or send telemetry without administrator consent. All security modules store their data locally in your WordPress database unless the administrator explicitly links the site to an Agency Threat Network Hub. Audit log views mask IP addresses in the admin table, and the 404 monitor does not store visitor IP addresses or query parameters.
 
 == Screenshots ==
 
-1. Panel de Resumen de Seguridad con puntuación de blindaje, indicadores de protección y perfiles rápidos en 1 clic.
-2. Configuración de URL de acceso personalizada, límite progresivo de fuerza bruta y bloqueo instantáneo de usuarios prohibidos.
-3. Micro-WAF (Firewall de Aplicación Web), Listas de Control IP (Whitelist/Blacklist) y Filtrado Geográfico por Países (GeoIP).
-4. Registro Forense de Auditoría en vivo con búsqueda instantánea, filtros por categoría, Informes Ejecutivos y exportación CSV.
+1. Security Overview dashboard featuring protection score gauge, module indicators, and 1-click presets.
+2. Custom Login URL configuration, progressive brute-force limits, and instant banned-username blocking.
+3. Micro-WAF (Web Application Firewall), IP Whitelist/Blacklist controls, and Country GeoIP filtering.
+4. Live Forensic Audit Log with instant search, category filters, Executive Reports, and CSV/JSON exports.
 
 == Changelog ==
 
+= 3.0.5 =
+* Plugin Check `readme.txt` Compliance: Translated `readme.txt` sections (`Short Description`, `Description`, `FAQ`, `Installation`, `Screenshots`, and `Changelog`) into standard English per WordPress.org guidelines (`readme_short_description_non_official_language` and `readme_description_non_official_language`).
+* Upgrade Cache Hygiene: Added proactive `wp_clean_plugins_cache( true )` refresh on `upgrader_process_complete` for plugin updates/replacements while active.
+
 = 3.0.4 =
-* Ajuste final Plugin Check en `class-fim.php`: Eliminada la última advertencia estática de escritura de archivos en `restore_quarantined_file()`.
+* Final Plugin Check Adjustment in `includes/class-fim.php`: Resolved static `PluginDirectoryWrite` warning on quarantine restoration fallback in `restore_quarantined_file()`.
 
 = 3.0.3 =
-* Cumplimiento Estándares WordPress Plugin Check (PCP): Corrección de todos los errores y advertencias reportados por Plugin Check — comentarios `translators:` añadidos en todos los `sprintf(__())` nuevos, unslash de `CONTENT_LENGTH`, reemplazo de carga externa directa de Turnstile en WooCommerce por el cargador local `assets/turnstile.js`, uso de marcadores seguros `%i` en consultas SQL (`class-storage.php` y `uninstall.php`), `wp_is_writable()`/`WP_Filesystem` y bóveda de cuarentena en `uploads/solutiontech-quarantine/`.
+* Full WordPress Plugin Check (PCP) Compliance: Resolved all reported PHP, SQL, i18n, and filesystem notices — added `translators:` comments to all new `sprintf(__())` calls, applied `wp_unslash()` on `CONTENT_LENGTH`, switched WooCommerce Turnstile loading to local `assets/turnstile.js`, updated SQL queries to WordPress 6.2+ `%i` identifier placeholders (`class-storage.php` and `uninstall.php`), used `wp_is_writable()`/`WP_Filesystem`, and moved the quarantine vault inside `uploads/solutiontech-quarantine/`.
 
 = 3.0.2 =
-* Corrección Crítica de Migración SQL en Actualizaciones Automáticas (2.9.0 → 3.0.2): Se eliminó una recursión infinita en `Storage::install_tables()` al migrar registros previos de `wp_options` (`solutiontech_seguridad_acceso_logs` y `solutiontech_seguridad_acceso_404_logs`) durante la primera inserción SQL posterior a una actualización automática desde WordPress.org.
+* Critical SQL Migration Fix on Auto-Updates (2.9.0 -> 3.0.2): Eliminated infinite recursion inside `Storage::install_tables()` when migrating legacy `wp_options` logs (`solutiontech_seguridad_acceso_logs` and `solutiontech_seguridad_acceso_404_logs`) during the first SQL write following an automatic WordPress.org update.
 
 = 3.0.1 =
-* Hotfix Crítico de Carga PHP: Corrección del cierre prematuro de etiqueta PHP al final del bloque Passkeys WebAuthn en perfil de usuario (`render_user_totp_settings`) que impedía registrar métodos internos (incluyendo `enforce_geoip_rules`) al iniciar `plugins_loaded`.
-* Corrección de Llamadas Internas de IP y Diagnóstico de Cumplimiento: Sustitución de `$this->get_ip()` por `$this->client_ip()` en Cloudflare Turnstile y Firewall REST API, y alineación de claves (`note` / `has_tracked`) en la tarjeta de auditoría OWASP / administradores inactivos.
+* Critical PHP Loading Hotfix: Fixed premature PHP close tag at the end of the WebAuthn Passkeys profile block (`render_user_totp_settings`) that left trailing class methods (including `enforce_geoip_rules`) outside PHP tags.
+* Internal IP & Compliance Key Alignment: Replaced `$this->get_ip()` calls with `$this->client_ip()` in Cloudflare Turnstile and REST API Firewall handlers, and aligned `note` / `has_tracked` keys in the OWASP compliance / inactive admins card.
 
 = 3.0.0 =
-* Arquitectura Escalable en Tablas SQL Dedicadas: Migración transparente de los registros de auditoría y errores 404 desde `wp_options` hacia tablas SQL indexadas (`wp_st_audit_logs` y `wp_st_404_logs`), eliminando sobrecarga de memoria y soporte hasta miles de eventos históricos.
-* Escudo Perimetral Temprano Pre-WordPress (MU-Plugin WAF Bridge): Instalación y remoción en 1 clic de `wp-content/mu-plugins/solutiontech-waf-bridge.php` para interceptar ataques críticos (SQLi, PHP2Shell, phpAfterShell, LFI y IPs bloqueadas) antes de inicializar temas o plugins.
-* Monitor de Integridad de Archivos (FIM SHA-256) y Bóveda de Cuarentena Segura: Verificación criptográfica diaria de plugins, temas, `wp-config.php`, `.htaccess` e `index.php`, junto a visor de código de solo lectura y aislamiento/restauración segura en `wp-content/solutiontech-quarantine/` bloqueado con `.htaccess`.
-* Passkeys sin Contraseña (WebAuthn / FIDO2) Puro PHP: Implementación nativa CBOR/COSE (ES256 P-256 y RS256) para iniciar sesión con Face ID, Touch ID, Windows Hello o llaves USB YubiKey, con gestión de dispositivos en el perfil de usuario.
-* Compatibilidad Nativa WooCommerce / Elementor Frontend: Inyección automática de Honeypot, Cloudflare Turnstile, campo OTP 2FA y botón Passkey en formularios front-end de WooCommerce (`Mi Cuenta` y `Checkout`).
-* Constructor Visual Content-Security-Policy (CSP), Firewall REST API y Application Passwords: Modo `Report-Only` y `Enforce`, recolector REST de violaciones CSP (`solutiontech-security/v1/csp-report`), restricción de namespaces públicos con rate-limiting configurable por IP y bloqueo granular de Application Passwords.
-* Auditoría de Cumplimiento (OWASP Top 10 / ISO 27001) y Comandos WP-CLI: Evaluación automática de prefijo SQL, permisos de `wp-config.php`, `WP_DEBUG`, administradores inactivos con degradación en 1 clic y suite `wp solutiontech status|scan-cve|scan-fim|unban|panic-logout|resync-sentinel`.
-* Informes Ejecutivos v3.0 Renovados y Funcionales: Selector de período (`24h`, `7d`, `30d`, `90d` y personalizado), comparación vs. período anterior, gráficos SVG vectoriales interactivos (donut gauge y serie temporal diaria), matriz normativa OWASP/ISO, tabla activa CVE, logotipo de agencia personalizable, tabla de incidentes filtrable y exportación JSON estructurada para auditorías.
+* Scalable Dedicated SQL Log Tables: Transparent migration of audit logs and 404 monitor records from `wp_options` to indexed SQL tables (`wp_st_audit_logs` and `wp_st_404_logs`) supporting thousands of historical events without memory bloat.
+* Pre-WordPress Early Shield (MU-Plugin WAF Bridge): 1-click install and removal of `wp-content/mu-plugins/solutiontech-waf-bridge.php` to block SQLi, PHP2Shell, phpAfterShell, LFI, and blacklisted IPs before plugins or themes initialize.
+* File Integrity Monitor (FIM SHA-256) & Quarantine Vault: Daily cryptographic baseline scanning across plugins, themes, `wp-config.php`, `.htaccess`, and `index.php`, featuring a read-only viewer and isolated quarantine/restore workflow.
+* Passwordless Passkeys (WebAuthn / FIDO2) in Pure PHP: Native CBOR/COSE (ES256 P-256 and RS256) authentication supporting Face ID, Touch ID, Windows Hello, and YubiKey security keys with user profile management.
+* Native WooCommerce / Elementor Frontend Compatibility: Automatic injection of Honeypot, Cloudflare Turnstile, 2FA OTP, and Passkey sign-in inside WooCommerce `My Account` and `Checkout` forms.
+* Visual Content-Security-Policy (CSP) Builder, REST API Firewall & Application Passwords Controls: `Report-Only` and `Enforce` modes, CSP REST report collector (`solutiontech-security/v1/csp-report`), public namespace restrictions with per-IP rate limiting, and Application Passwords policies.
+* OWASP Top 10 / ISO 27001 Compliance Audit & WP-CLI Suite: Checks database prefix, `wp-config.php` permissions, `WP_DEBUG`, inactive admins with 1-click demotion, and `wp solutiontech status|scan-cve|scan-fim|unban|panic-logout|resync-sentinel`.
+* Upgraded Interactive Executive Reports v3.0: Period selector (`24h`, `7d`, `30d`, `90d`, custom range), period-over-period comparisons, interactive SVG donut and daily trend charts, OWASP/ISO matrix, CVE table, custom agency logo, filterable incident table, and structured JSON export.
 
 = 2.9.0 =
-* Parche de Seguridad Crítico PHP (Boletín del 19 de noviembre de 2026 - phpAfterShell & PHP-FPM): Actualización integral del Micro-WAF y Escáner CVE frente a las vulnerabilidades críticas publicadas para PHP (CVE-2026-126714 phpAfterShell, CVE-2026-115560, CVE-2026-129289 PHP-FPM Request Smuggling, CVE-2026-129538 php-cgi y UAF PHP 8.5 CVE-2026-129182 / CVE-2026-129474).
-* Endurecimiento Interno del Flujo `php://input` (CVE-2026-129289): El lector JSON del Micro-WAF ahora consume íntegramente el flujo `php://input` (limitado por Content-Length) antes de inspeccionarlo, evitando bytes sin leer en conexiones FastCGI persistentes (`fastcgi_keep_conn` / `enablereuse`).
-* Nuevas Reglas Activas en Micro-WAF: Detección y bloqueo inmediato (HTTP 403 + Auto-Blacklist) de cadenas de inyección de objetos PHP en cargas `multipart/form-data`, nombres de archivos subidos, cookies de sesión y peticiones públicas no autenticadas, además de cabeceras de Request Smuggling (`Content-Length` / `Transfer-Encoding` conflictivos) y recorridos maliciosos en `PATH_INFO`.
-* Escáner CVE PHP Actualizado en Tiempo Real: Actualización de los umbrales de seguridad hacia PHP 8.2.36+, 8.3.37+, 8.4.28+, 8.5.13+ y 8.6.0+, con reevaluación instantánea del motor PHP sin depender de caché expirada.
-* Tarjeta de Diagnóstico y Salud del Sitio Mejoradas: Monitoreo en vivo de `session.save_handler`, `zend.exception_ignore_args` y `cgi.fix_pathinfo` junto a comandos de mitigación actualizados para `php.ini`, Nginx FastCGI (`fastcgi_keep_conn off;`) y Apache.
+* Critical PHP Security Patch (November 19, 2026 Advisory - phpAfterShell & PHP-FPM): Updated Micro-WAF and CVE Scanner against critical PHP vulnerabilities (`CVE-2026-126714`, `CVE-2026-115560`, `CVE-2026-129289`, `CVE-2026-129538`, and PHP 8.5 UAF `CVE-2026-129182` / `CVE-2026-129474`).
+* `php://input` Stream Hardening (`CVE-2026-129289`): Micro-WAF JSON reader drains the request body up to `Content-Length` before inspection to mitigate leftover bytes on persistent FastCGI connections.
+* Active Micro-WAF Rules: Blocks PHP object injection payloads in `multipart/form-data`, filenames, session cookies, and unauthenticated requests, as well as conflicting `Content-Length` / `Transfer-Encoding` Request Smuggling headers and malicious `PATH_INFO` traversal.
+* Real-Time PHP CVE Thresholds: Updated vulnerability checks against patched PHP branches (`8.2.36+`, `8.3.37+`, `8.4.28+`, `8.5.13+`, `8.6.0+`).
+* Diagnostics & Site Health Enhancements: Live checks for `session.save_handler`, `zend.exception_ignore_args`, and `cgi.fix_pathinfo` with Nginx/Apache/php.ini mitigation snippets.
 
 = 2.8.0 =
-* Documentación Integral en Español: Actualización completa de la descripción del plugin y manual de características en español detallando los 6 pilares de ciberdefensa (Micro-WAF, Red de Inteligencia de Amenazas, Centinela de Base de Datos, Escáner CVE, Seguridad de Acceso 2FA y Gestión de Sesiones/Redirecciones/Informes).
-* Refuerzo del Bloqueo de Comentarios y Anti-Spam: El bloqueo de comentarios en entradas y páginas ahora cierra automáticamente los comentarios en archivos multimedia adjuntos (`attachment`) y plantillas de Elementor (`elementor_library`), e incorpora doble validación en `preprocess_comment` (HTTP 403) y verificación criptográfica estricta en el filtro Time-Gate.
-* Informe Ejecutivo Enriquecido: Incorporación de la matriz completa de los 6 pilares de ciberdefensa activos, diagnóstico visual de postura del servidor, banner de validación operacional de 3 meses en producción y distintivo corporativo "Solutiontech · INFORME DE CIBERSEGURIDAD".
-* Redirecciones hacia Dominios Externos: Soporte completo para redirigir rutas locales hacia URLs externas (`http://` y `https://`) conservando la protección contra bucles y rutas reservadas.
+* Comprehensive Feature Documentation & Enhanced Executive Report: Added full 6-pillar cybersecurity defense matrix, server posture overview, operational validation status, and corporate header branding.
+* Hardened Comment Blocking & Anti-Spam: Closing comments on posts and pages automatically closes comments on media `attachment` items and Elementor templates (`elementor_library`), backed by `preprocess_comment` HTTP 403 rejection and Time-Gate cryptographic verification.
+* External Redirect Support: Full support for redirecting local paths to external `http://` and `https://` destinations with loop and reserved-route protection.
 
 = 2.7.2 =
-* Informe Ejecutivo Enriquecido: Incorporación de la matriz completa de los 6 pilares de ciberdefensa activos (Micro-WAF, Centinela de BD HMAC, Perímetro de Acceso, Inmunidad Colectiva en Red, Hardening del CMS y Auditoría/Redirecciones). Diagnóstico visual de la postura del servidor y entorno de ejecución (versión PHP, mitigación de upload progress, integridad del núcleo e índice de controles activos).
-* Banner de Validación Operacional: Certificación en el informe de 3 meses de monitoreo activo y pruebas continuas en entornos de producción con un 100% de neutralización de hackeos e intrusiones.
-* Actualización de Marca en Encabezados: Homogeneización del distintivo superior del informe hacia "Solutiontech · INFORME DE CIBERSEGURIDAD".
+* Enriched Executive Report: Added 6-pillar active defense matrix, runtime environment posture summary, operational validation banner, and updated report header branding.
 
 = 2.7.1 =
-* Redirecciones hacia URLs Externas: Soporte completo para redirigir desde cualquier ruta de origen de este sitio hacia destinos externos absolutos (`http://` y `https://`), manteniendo la protección estricta del origen local y neutralizando bucles o accesos a funciones reservadas.
-* Mensajes y Ayudas Actualizados: Clarificación del aviso de validación de destino en el formulario y panel de redirecciones para reflejar el soporte de destinos internos y enlaces externos hacia otros dominios.
+* External Redirect Destinations: Enabled full `http://` and `https://` external redirect targets alongside internal site paths while preserving loop and system-route safeguards.
 
 = 2.7.0 =
-* Escudo Activo Micro-WAF contra PHP2Shell (CVE-2026-109618 y CVE-2026-109619): Inspección y neutralización en tiempo real de peticiones maliciosas que intentan explotar las fallas de corrupción de memoria OOM (`longjmp`) y estado global obsoleto / use-after-free en procesos worker PHP mediante manipulación de `PHP_SESSION_UPLOAD_PROGRESS` y desbordamiento/inyección de bytes nulos en cabeceras `multipart/form-data`. Auto-bloqueo e incorporación de la IP hostil a la lista negra permanente con alerta crítica.
-* Detección Heurística y Auditoría en Escáner CVE: Integración nativa de la auditoría del motor PHP del servidor (`php-runtime`) evaluando la versión en ejecución frente a las ramas parcheadas oficiales (PHP 8.2.35+, 8.3.36+, 8.4.27+, 8.5.12+) y el estado de la directiva `session.upload_progress.enabled`.
-* Tarjeta de Diagnóstico y Guía de Mitigación del Servidor: Nuevo panel interactivo `#st-card-php2shell` en Diagnóstico con visualización de estado en tiempo real, versión PHP actual, directivas activas y comandos de mitigación inmediata para `php.ini`, Apache (`.htaccess`) y Nginx FastCGI.
-* Nueva Verificación Oficial en Salud del Sitio: Incorporación de la prueba "Protección del Servidor frente a PHP2Shell (CVE-2026-109618 / 19)" en Herramientas > Salud del Sitio de WordPress, reportando advertencias calibradas y estado de mitigación WAF.
-* Integración en Perfiles de Blindaje: Habilitación por defecto de `waf_block_php2shell` en los 4 perfiles preestablecidos de seguridad (Básico, Recomendado, Tienda / WooCommerce y Blindaje Total).
+* Active PHP2Shell Micro-WAF Shield (`CVE-2026-109618` / `CVE-2026-109619`): Real-time blocking and auto-blacklisting of `PHP_SESSION_UPLOAD_PROGRESS` memory corruption exploits and null-byte/overflow `multipart/form-data` payloads.
+* PHP Runtime CVE Auditing & `#st-card-php2shell` Diagnostics Card: Evaluates live PHP branch versions (`8.2.35+`, `8.3.36+`, `8.4.27+`, `8.5.12+`) and `session.upload_progress.enabled` status with WordPress Site Health integration.
 
 = 2.6.0 =
-* Centinela de Administradores Fantasma por Inyección SQL (Ghost Admin Sentinel): Mantiene una línea base sellada con firma criptográfica HMAC-SHA256 de los IDs de administradores legítimos. Detecta cuentas con privilegios de Administrador inyectadas directamente en la base de datos (`wp_usermeta`) mediante SQL Injection que se hayan saltado los hooks de PHP, degradándolas automáticamente a Suscriptor, destruyendo sus sesiones y aislándolas en cuarentena de seguridad.
-* Escudo de Opciones Críticas de WordPress (`default_role`, `users_can_register`, `admin_email`, `siteurl`, `home`): Intercepta en tiempo real mediante filtros `pre_update_option_*` y verifica mediante firma criptográfica en base de datos cualquier intento no autorizado de cambiar el rol por defecto a Administrador, abrir el registro público o secuestrar las URLs y correo maestro del sitio, revirtiendo el sabotaje al instante.
-* Tarjeta de Diagnóstico y Resincronización Criptográfica en 1 Clic: Nuevo panel en la pestaña Diagnóstico que muestra los IDs de administradores sellados, el estado de las opciones críticas protegidas y un botón de resincronización manual para migraciones legítimas.
-* Nueva Verificación Oficial en Salud del Sitio: Incorporación de la prueba "Centinela de Integridad de Base de Datos (Ghost Admin & Opciones Críticas)" en Herramientas > Salud del Sitio de WordPress.
+* Ghost Admin Sentinel (`HMAC-SHA256`): Cryptographically seals legitimate administrator IDs to detect direct SQL injection admin creation in `wp_usermeta`, automatically demoting, revoking sessions, and quarantining injected accounts.
+* Critical WordPress Options Shield: Intercepts and reverts unauthorized changes to `default_role`, `users_can_register`, `admin_email`, `siteurl`, and `home`, with Diagnostics resync and Site Health integration.
 
 = 2.5.0 =
-* Vigilancia y Cuarentena de Administradores Rebeldes (Rogue Admin Watchdog): Intercepta en tiempo real cualquier creación o elevación de cuentas a rol de Administrador que se ejecute sin una sesión administrativa legítima activa (por ejemplo, a través de vulnerabilidades en plugins de terceros o inyecciones REST/AJAX no autenticadas). Revoca automáticamente los privilegios de administrador, degrada la cuenta a suscriptor en cuarentena, bloquea el inicio de sesión del atacante, añade la IP hostil a la lista negra permanente y despacha alertas urgentes por correo y webhooks.
-* Alerta Inmediata por Correo ante Creación de Administradores: Despacha una notificación crítica por correo electrónico y webhook cada vez que se cree o promueva cualquier usuario administrador en el sitio web (incluso con sesión legítima), con detalles del usuario, IP de origen y fecha exacta.
-* Bloqueo Estricto de Instalación y Modificación de Plugins y Temas (DISALLOW_FILE_MODS): Nueva directiva de seguridad que inhabilita por completo la instalación, subida de archivos ZIP y modificación de plugins y temas desde el panel de administración de WordPress, evitando que atacantes con credenciales administrativas puedan cargar extensiones maliciosas.
-* Escaneo Autónomo de Plugins Must-Use (MU-Plugins Shield): Detección e inspección heurística de firmas de malware y webshells (código ofuscado eval/base64, inyección por assert, preg_replace /e, shells públicas c99/r57/b374k/alfa y backdoors) en /wp-content/mu-plugins/ tanto en tiempo real, escaneos programados WP-Cron, pestaña de Diagnóstico e integración nativa con Salud del Sitio de WordPress.
-* Nueva Verificación Oficial en Salud del Sitio: Incorporación de la prueba "Inspección de Plugins Must-Use (/wp-content/mu-plugins/)" en Herramientas > Salud del Sitio de WordPress.
-* Gestión de Cuarentena en Usuarios: Insignia visual y acción de desquarentena segura en la lista de usuarios de WordPress para administradores autorizados.
+* Rogue Admin Watchdog: Detects and revokes administrator privileges created outside an active admin session, quarantines the account, blacklists the attacker IP, and sends urgent alerts.
+* Strict `DISALLOW_FILE_MODS` Lock, MU-Plugins Malware Scanner, and Admin-Creation Alerts integrated into Site Health and User Quarantine actions.
 
 = 2.4.0 =
-* Red de Agencia - Clasificación y Agrupación por Tipo de Plan: Incorporación de niveles de planes (Plan Básico / Mantenimiento, Plan Profesional / Estándar, Plan Enterprise / Crítico y Personalizado) con insignias visuales (badges) y filtrado interactivo por pestañas en la consola de clientes del Hub.
-* Red de Agencia - Edición en Línea de Clientes: Permite modificar el nombre de empresa, dominio, plan asignado y notas/identificadores internos de cualquier cliente sin necesidad de regenerar ni revocar su clave criptográfica de API.
-* Red de Agencia - Telemetría sin Límite Rígido de Incidentes: Eliminación del tope artificial de 5.000 eventos en la telemetría en vivo, reteniendo la totalidad de los incidentes neutralizados durante la ventana de retención de 120 días con soporte de paginación fluida.
-* Informes Ejecutivos Enriquecidos: El informe ejecutivo de ciberseguridad para clientes ahora destaca visualmente la categoría del plan asignado en el encabezado corporativo.
+* Agency Network Plan Tiers & Inline Editing: Added Basic, Professional, Enterprise, and Custom client tiers with tab filtering, inline editing without rotating API keys, unlimited 120-day live telemetry, and plan badges on executive reports.
 
 = 2.3.0 =
-* Despacho Automatizado de Informes Ejecutivos por Correo (WP-Cron): Envío periódico programado (semanal o mensual) de informes de ciberseguridad formateados en HTML para clientes y directiva con desglose de amenazas, índice de salud y alcance seleccionable (sitio local o consolidado de red de agencia), incluyendo botón de envío de prueba instantáneo.
-* Escaneo Autónomo de Malware y Webshells en Subidas: Detección proactiva en segundo plano vinculada a WP-Cron que inspecciona recursivamente wp-content/uploads/ para neutralizar scripts PHP ejecutables, puertas traseras y webshells ocultos, emitiendo alertas inmediatas por correo y registro forense.
-* Internacionalización Completa al 100%: Cobertura exhaustiva de las 1.359 cadenas en los 13 idiomas y variantes regionales soportados (Español ES/CL/MX/AR/CO/PE, Inglés en_US, Portugués pt_BR/pt_PT, Francés fr_FR, Italiano it_IT, Ruso ru_RU y Chino zh_CN).
-* Notificaciones Específicas de Detección de Malware: Nueva directiva de alerta por correo electrónico ante hallazgos de scripts sospechosos en el directorio de medios.
+* Scheduled Executive Reports via WP-Cron: Weekly or monthly HTML security summaries sent automatically by email for single sites or consolidated Agency Hubs.
+* Scheduled Uploads Malware Scanner & 100% i18n Coverage across all 13 supported locales.
 
 = 2.2.1 =
-* Informes Ejecutivos en Red de Agencia: Generación de Informes Ejecutivos de Seguridad multi-sitio consolidados de la red de agencia y reportes individuales filtrados por cliente desde el panel central.
-* Corrección de Error Crítico en Generador de Reportes: Resuelve la excepción en la invocación de la puntuación de seguridad en la exportación de informes ejecutivos.
-* Integración de Accesos Directos de Reportes: Nuevos botones de acceso en el Hub de Agencia y en la tabla de clientes para emitir informes ejecutivos en 1 clic.
+* Multi-Site Consolidated & Per-Client Executive Reports inside Agency Hub with 1-click report actions.
 
 = 2.2.0 =
-* Generador de Informes Ejecutivos de Ciberseguridad para Clientes (PDF / HTML): Vista corporativa ejecutiva imprimible (@media print / window.print()) y descargable como HTML autónomo, con índice de seguridad, resumen de amenazas neutralizadas por vector de ataque, estado de salud del CMS, distribución geográfica y recomendaciones técnicas personalizadas con el nombre de tu agencia.
-* Motor de Reglas WAF Personalizadas (Custom Firewall Rules): Interfaz de creación y gestión de reglas perimetrales personalizadas sobre URI, Query String, User-Agent y cuerpo POST con operadores contiene, igual, comienza con y expresiones regulares seguras (anti-ReDoS), con opciones de bloqueo inmediato (HTTP 403) o modo monitor/registro forense.
-* Procedencia Geográfica de Amenazas en Tiempo Real: Visualización gráfica de procedencia geográfica de los ataques neutralizados por el Firewall y las defensas de acceso, con banderas Unicode, conteo exacto de incidentes y porcentajes relativos en el Centro de Inteligencia de Amenazas.
-* Enriquecimiento Forense de Auditoría: Registro automático del código de país ISO en cada evento de auditoría para trazabilidad geográfica avanzada.
+* Executive Cybersecurity Reports (PDF/HTML), Custom Firewall Rules Engine, and Real-Time GeoIP Threat Origin Visualization.
 
 = 2.1.0 =
-* Protección contra Contraseñas Filtradas (HaveIBeenPwned k-Anonymity API): Valida en tiempo real durante la creación o cambio de clave que la contraseña no haya aparecido en filtraciones masivas de datos públicas, empleando k-Anonymity estricto donde solo se transmiten los primeros 5 caracteres del hash SHA-1 con encabezado Add-Padding.
-* Bloqueo Instantáneo por Usuarios Prohibidos de Diccionario: Bloquea automáticamente en el 1er intento fallido a cualquier IP o bot que intente autenticarse con nombres genéricos de atacante (admin, administrator, root, test, guest, user, demo, etc.) sin esperar al agotamiento de reintentos.
-* Botón de Pánico / Global Session Kill-Switch: Interruptor de emergencia en el panel de Dispositivos y Sesiones para invalidar masiva e instantáneamente todos los tokens de sesión activos en WordPress (con opción de preservar la sesión actual del administrador o revocar todo el sitio).
+* HaveIBeenPwned k-Anonymity Breached Password Protection, Instant Banned-Username Lockout, and Global Session Kill-Switch (Panic Button).
 
 = 2.0.0 =
-* Hardening Defensivo de Ciberseguridad: Auditoría integral de arquitectura con mitigación proactiva contra vectores OWASP y CWE.
-* Blindaje contra SSRF en Webhooks: Migración al transporte seguro wp_safe_remote_post() para las alertas de seguridad instantáneas (Discord, Slack, Telegram y JSON), previniendo pivotes hacia subredes privadas o metadatos de computación en la nube.
-* Rate-Limiting por IP en Endpoints REST: Control estricto de tasa en la Red de Amenazas (/hub/threat-feed, /hub/report-threat y /agency/push-rule) con bloqueo temporal (HTTP 429) tras 10 intentos fallidos continuos de API Key.
-* Micro-WAF con Inspección de Cuerpos JSON: El Firewall analiza cargas útiles transmitidas en application/json (php://input) en llamadas dinámicas y APIs REST, filtrando SQLi, XSS y LFI/RCE sin exponer contraseñas.
-* Resistencia a Evasión por Doble Codificación: Motor de decodificación profunda multinivel (Multi-Pass URL Decoding) en el WAF para desarticular vectores con secuencias anidadas (%252e%252e%252f).
-* Purga Total en Desinstalación: Ciclo de vida robusto en uninstall.php que limpia exhaustivamente datos de la Red de Agencia, CVE Scanner, transitorios y tareas programadas en WP-Cron tanto en sitios individuales como en redes Multisite.
+* Security Architecture Hardening: SSRF-safe webhooks (`wp_safe_remote_post()`), REST rate-limiting (HTTP 429), JSON body Micro-WAF inspection, multi-pass URL decoding, and full `uninstall.php` cleanup.
 
 = 1.50.2 =
-* Telemetría de Amenazas - Retención de 120 Días: Historial de telemetría de ataques conservado por al menos 120 días con poda automática diaria mediante WP-Cron.
-* Telemetría de Amenazas - Filtro por Fechas: Selector de rango de fechas (desde y hasta) para consultar incidentes históricos neutralizados en el Hub.
-* Telemetría de Amenazas - Paginación Numerada: Visualización paginada a 50 incidentes por vista con controles numéricos (« Anterior, 1, 2, 3..., Siguiente ») y preservación de navegación fluida.
-* Exportación CSV de Red Filtrada: El reporte CSV de estadísticas de red respeta los filtros de fecha seleccionados en la pantalla.
+* Agency Threat Telemetry 120-Day Retention, Date Range Filtering, Numbered Pagination, and Filtered CSV Exports.
 
 = 1.50.1 =
-* Auditoría de Seguridad Integral: Corrección de hallazgos de seguridad (A-01 a A-04, M-01 a M-08, B-03, B-04, B-06).
-* Red Agencia - Descarga de Estadísticas: Nueva función para exportar informes completos en CSV con clientes autorizados, listas de IPs distribuidas y telemetría de eventos neutralizados.
-* Telemetría de Amenazas en Vivo: Conexión automática de bloqueos de auditoría y Micro-WAF al stream de telemetría del Hub Central y nodos de la red.
-* Hardening 2FA / TOTP: Aislamiento de códigos QR y secretos por usuario, códigos de respaldo de 40 bits de entropía con random_bytes(), verificación estricta de secrets antes de activación y prevención anti-replay RFC 6238.
-* Verificación GeoIP Segura: Restricción de encabezados Cloudflare CF-IPCountry mediante verificación estricta de rangos IP CIDR oficiales de Cloudflare.
-* Micro-WAF Anti-CSRF y Suspensión Temporal: Detección de Sec-Fetch-Site para prevenir autobloqueos accidentales por CSRF cruzado y suspensión temporal de 24 horas para atacantes reincidentes.
-* Enlaces Directos de Configuración: Acceso directo en 1 clic a los paneles de control de Cloudflare Turnstile y Google reCAPTCHA v3.
-* Limpieza de Interfaz: Remoción del pie de página "Gracias por crear con WordPress" en las pantallas del plugin.
+* Comprehensive Security Audit Fixes, Agency Network CSV Stats Export, Live Threat Telemetry Stream, Hardened TOTP/Cloudflare GeoIP Verification, and Anti-CSRF WAF Safeguards.
 
 = 1.50.0 =
-* Modo Agencia y Red Global de Inteligencia de Amenazas (Threat Network): Conexión distribuida opcional para sincronizar listas negras y blancas de IPs en tiempo real con el servidor central de Solutiontech.
-* Soporte de Rol Dual (Modo Nodo Cliente vs Modo Servidor Central Hub): Permite operar como sitio cliente receptor de directivas de seguridad o como servidor central Hub para agencias de desarrollo y mantenimiento web.
-* Generador Criptográfico de Claves API de Clientes: Consola de administración en modo Hub para emitir, copiar con 1 clic, revocar y eliminar credenciales API seguras (`st_net_...`) para sitios clientes conectados.
-* Jerarquía Estricta Anti-Autobloqueo: La lista blanca local del cliente mantiene prioridad absoluta (#1) sobre cualquier regla de red global para evitar autobloqueos accidentales, con banner de advertencia prominente en la interfaz.
-* Endpoint REST API Seguro de Threat Feed y Telemetría: Endpoints autenticados vía `X-ST-Agency-Key` para entrega instantánea de feeds de ciberdefensa y stream de telemetría de ataques en vivo.
-* Cumplimiento Total de Directrices WordPress.org: Módulo 100% opt-in desactivado por defecto y sección formal de declaración de servicios externos en readme.txt.
+* Agency Mode & Distributed Threat Intelligence Network (Dual Hub/Client Node roles, API key management, anti-lockout whitelist hierarchy, and authenticated REST feeds).
 
 = 1.40.0 =
-* Escáner de Vulnerabilidades Conocidas (CVE): Audita el núcleo de WordPress, plugins y temas instalados contra la base de datos pública global de CVEs (WPVulnerability Intelligence) con soporte para evaluación de versiones afectadas, CVSS y enlaces oficiales.
-* Nuevo Panel y Menú Lateral "Escáner CVE": Sección dedicada en la barra de navegación del plugin con métricas de severidad (Crítica, Alta, Media, Baja), botón de escaneo inmediato y tabla detallada con parches recomendados.
-* Alertas Proactivas en WP-Cron: Escaneo diario en segundo plano con despacho automático de notificaciones por Correo y Webhooks (Discord, Slack, Telegram, JSON) al detectar vulnerabilidades críticas.
-* Chequeo Oficial en Salud del Sitio: Integración del 6º control de seguridad certificado en Herramientas > Salud del sitio de WordPress.
+* Known Vulnerability Scanner (CVE) powered by WPVulnerability Intelligence with CVSS scores, background WP-Cron alerts, and WordPress Site Health checks.
 
 = 1.30.0 =
-* Perfiles de Configuración Rápida en 1 Clic (Presets): Permite aplicar perfiles preconfigurados (Básico, Recomendado, Tienda / WooCommerce y Blindaje Total) directamente desde el panel de Resumen sin sobreescribir claves API ni datos sensibles.
-* Webhooks de Notificación Instantánea: Despacho asíncrono y en tiempo real de alertas de seguridad a canales de Discord (Embeds enriquecidos), Slack (Blocks interactivos), Telegram (Telegram Bot API con Chat ID) y Webhooks Genéricos (JSON REST) con botón de prueba en 1 clic.
-* Integración Oficial con Salud del Sitio (WP_Site_Health API): 5 chequeos certificados en la herramienta nativa Herramientas > Salud del sitio de WordPress (Micro-WAF, 2FA, Integridad del Core, Blindaje de Uploads y Protección de wp-login.php).
+* 1-Click Security Presets (Basic, Recommended, WooCommerce, Full Shield), Instant Notification Webhooks (Discord, Slack, Telegram, JSON), and 5 Official WordPress Site Health Checks.
 
 = 1.24.0 =
 * Threat Defense Center & Forensic Reports: Dedicated intelligence and monitoring panel with live threat KPI cards, visual attack vector distribution, Top 5 recurring hostile IPs with 1-click blacklist action, and custom Date Range Forensic CSV Report Generator (filter by date from/to, attack category, and severity).

@@ -4,6 +4,11 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
+## Versión 3.0.5
+
+- Traducción completa de `readme.txt` al inglés estándar exigido por WordPress.org Plugin Check (`readme_short_description_non_official_language` y `readme_description_non_official_language`) logrando **0 errores y 0 advertencias**.
+- Limpieza proactiva de caché de cabeceras de plugins (`wp_clean_plugins_cache( true )`) al completar actualizaciones en `upgrader_process_complete`.
+
 ## Versión 3.0.4
 
 - Ajuste final de compatibilidad con WordPress Plugin Check (PCP) en `includes/class-fim.php`.

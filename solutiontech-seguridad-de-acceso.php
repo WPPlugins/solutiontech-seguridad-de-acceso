@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Suite empresarial de ciberseguridad para WordPress v3: Escudo temprano MU-Plugin, Micro-WAF activo (SQLi, XSS, LFI/RCE, PHP2Shell, phpAfterShell y Request Smuggling), Monitor de Integridad FIM SHA-256 y Cuarentena, Passkeys WebAuthn FIDO2 + 2FA, WooCommerce & REST API Firewall, Constructor CSP, Tablas SQL de Auditoría, WP-CLI, Red de Inteligencia de Amenazas, Escáner CVE e Informes Ejecutivos Avanzados.
- * Version:           3.0.4
+ * Version:           3.0.5
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -37,7 +37,7 @@ require_once __DIR__ . '/includes/class-reports.php';
 require_once __DIR__ . '/includes/class-wp-cli.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                          = '3.0.4';
+	const VERSION                          = '3.0.5';
 	const OPTION_SLUG                      = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS                  = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS                      = 'solutiontech_seguridad_acceso_logs';
@@ -3750,6 +3750,9 @@ final class Solutiontech_Seguridad_Acceso {
 		$verb   = 'install' === $action ? __( 'Instaló', 'solutiontech-seguridad-de-acceso' ) : __( 'Actualizó', 'solutiontech-seguridad-de-acceso' );
 		/* translators: 1: action performed, 2: component type, 3: component identifier. */
 		$this->append_audit_event( $type . '_' . $action, sprintf( __( '%1$s %2$s: %3$s.', 'solutiontech-seguridad-de-acceso' ), $verb, $label, $object ), $object );
+		if ( 'plugin' === $type && function_exists( 'wp_clean_plugins_cache' ) ) {
+			wp_clean_plugins_cache( true );
+		}
 	}
 
 	public function audit_login_success( $user_login = '', $user = null ) {
