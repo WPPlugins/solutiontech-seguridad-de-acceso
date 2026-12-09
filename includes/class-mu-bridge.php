@@ -151,7 +151,7 @@ final class Solutiontech_Seguridad_Acceso_MU_Bridge {
 /**
  * __ST_MU_PLUGIN_HEADER__
  * Description: Puente perimetral de ejecución temprana generado por Solutiontech Seguridad de acceso para bloquear IPs maliciosas e inyecciones críticas antes de cargar plugins de terceros.
- * Version: 3.0.7
+ * Version: 3.0.8
  * Author: solutiontechcl
  */
 

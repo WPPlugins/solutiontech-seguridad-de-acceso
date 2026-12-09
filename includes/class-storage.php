@@ -67,8 +67,8 @@ final class Solutiontech_Seguridad_Acceso_Storage {
 		if ( self::DB_VERSION === $installed_ver && $this->tables_exist() ) {
 			return true;
 		}
-		// Never run DDL/upgrade.php on anonymous frontend page loads; fall back to wp_options until admin/cron/CLI runs.
-		if ( function_exists( 'is_admin' ) && ! is_admin() && ( ! function_exists( 'wp_doing_cron' ) || ! wp_doing_cron() ) && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+		// Never run DDL/upgrade.php on anonymous frontend page loads or AJAX/media-upload endpoints; fall back to wp_options until standard admin/cron/CLI runs.
+		if ( ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) || ( function_exists( 'is_admin' ) && ! is_admin() && ( ! function_exists( 'wp_doing_cron' ) || ! wp_doing_cron() ) && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) ) {
 			return $this->tables_exist();
 		}
 		return $this->install_tables();

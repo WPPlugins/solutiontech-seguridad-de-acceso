@@ -4,7 +4,7 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.7
+Stable tag: 3.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -150,6 +150,10 @@ This plugin does not collect or send telemetry without administrator consent. Al
 4. Live Forensic Audit Log with instant search, category filters, Executive Reports, and CSV/JSON exports.
 
 == Changelog ==
+
+= 3.0.8 =
+* Gutenberg & REST Media Upload Compatibility Fix (`Invalid parameter(s): url`): Automatically strips legacy Apache/Nginx `mod_rewrite` query artifacts (`?url=wp-json/...` injected by non-standard `RewriteRule ^(.*)$ index.php?url=$1` server rules) on REST API requests before `WP_REST_Server` schema validation so WordPress 7.1+ media uploads (`POST /wp-json/wp/v2/media`) succeed cleanly without affecting legitimate external URL parameters (`https://...`).
+* Lightweight AJAX & Media Upload Path (PHP 7.4+ Optimization): Skips redundant `dbDelta()` / cron verification checks during `DOING_AJAX` and `async-upload.php` requests and extends Micro-WAF authenticated content-author exemptions to custom roles holding `upload_files`.
 
 = 3.0.7 =
 * Critical Fix for Logged-Out Visitors (Infinite Recursion): Removed `wp_get_current_user()` call inside `filter_app_passwords_global()` (`wp_is_application_passwords_available`), which previously triggered infinite recursion via `determine_current_user` -> `wp_validate_application_password()` whenever a visitor had no active login cookie. Per-user rules (`admins_only`) continue to be enforced cleanly in `filter_app_passwords_user()`.

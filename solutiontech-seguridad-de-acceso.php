@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
  * Description:       Suite empresarial de ciberseguridad para WordPress v3: Escudo temprano MU-Plugin, Micro-WAF activo (SQLi, XSS, LFI/RCE, PHP2Shell, phpAfterShell y Request Smuggling), Monitor de Integridad FIM SHA-256 y Cuarentena, Passkeys WebAuthn FIDO2 + 2FA, WooCommerce & REST API Firewall, Constructor CSP, Tablas SQL de Auditoría, WP-CLI, Red de Inteligencia de Amenazas, Escáner CVE e Informes Ejecutivos Avanzados.
- * Version:           3.0.7
+ * Version:           3.0.8
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -37,7 +37,7 @@ require_once __DIR__ . '/includes/class-reports.php';
 require_once __DIR__ . '/includes/class-wp-cli.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                          = '3.0.7';
+	const VERSION                          = '3.0.8';
 	const OPTION_SLUG                      = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS                  = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS                      = 'solutiontech_seguridad_acceso_logs';
@@ -137,6 +137,8 @@ final class Solutiontech_Seguridad_Acceso {
 		add_action( 'template_redirect', array( $this, 'record_not_found_request' ), 50 );
 		add_filter( 'rest_authentication_errors', array( $this, 'protect_rest_users' ) );
 		add_filter( 'rest_authentication_errors', array( $this, 'filter_rest_api_firewall' ), 15 );
+		add_action( 'init', array( $this, 'clean_rest_rewrite_url_artifact' ), 0 );
+		add_action( 'parse_request', array( $this, 'clean_rest_rewrite_url_artifact' ), 0 );
 		add_action( 'rest_api_init', array( $this, 'register_v3_rest_routes' ) );
 		add_filter( 'wp_is_application_passwords_available', array( $this, 'filter_app_passwords_global' ), 20 );
 		add_filter( 'wp_is_application_passwords_available_for_user', array( $this, 'filter_app_passwords_user' ), 20, 2 );
@@ -538,6 +540,9 @@ final class Solutiontech_Seguridad_Acceso {
 	}
 
 	public function maybe_schedule_cron() {
+		if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+			return;
+		}
 		if ( class_exists( 'Solutiontech_Seguridad_Acceso_Storage' ) ) {
 			Solutiontech_Seguridad_Acceso_Storage::instance()->maybe_install_and_migrate();
 		}
@@ -675,6 +680,28 @@ final class Solutiontech_Seguridad_Acceso {
 		$prefix = '' !== $prefix ? $prefix : 'wp-json';
 		$path   = trim( $this->request_path(), '/' );
 		return $path === $prefix || 0 === strpos( $path, $prefix . '/' );
+	}
+
+	/**
+	 * Limpia artefactos de reescritura Apache/Nginx (?url=wp-json/...) en solicitudes REST API
+	 * para evitar errores rest_invalid_param ("Parámetro(s) no válido(s): url") al subir medios en Gutenberg (WP 7.1+).
+	 */
+	public function clean_rest_rewrite_url_artifact() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Cleaning server mod_rewrite query artifact (?url=wp-json/...) prior to WP_REST_Server parameter validation.
+		if ( ! isset( $_GET['url'] ) || ! is_string( $_GET['url'] ) || ! $this->is_rest_request() ) {
+			return;
+		}
+		$raw_url = trim( rawurldecode( sanitize_text_field( wp_unslash( $_GET['url'] ) ) ) );
+		if ( '' === $raw_url || 0 === strpos( $raw_url, '//' ) || 1 === preg_match( '#^[a-z][a-z0-9+.-]*://#i', $raw_url ) ) {
+			return;
+		}
+		$prefix = function_exists( 'rest_get_url_prefix' ) ? rest_get_url_prefix() : 'wp-json';
+		$prefix = is_string( $prefix ) && '' !== trim( $prefix, '/' ) ? trim( $prefix, '/' ) : 'wp-json';
+		$norm   = trim( str_replace( '\\', '/', $raw_url ), '/' );
+		if ( $norm === $prefix || 0 === strpos( $norm, $prefix . '/' ) || false !== strpos( '/' . $norm . '/', '/' . $prefix . '/' ) ) {
+			unset( $_GET['url'], $_REQUEST['url'] );
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 
 	private function is_custom_login_request() {
@@ -1013,8 +1040,8 @@ final class Solutiontech_Seguridad_Acceso {
 		if ( $this->is_ip_whitelisted( $ip ) ) {
 			return;
 		}
-		// Eximir administradores y editores de contenido para evitar falsos positivos al redactar posts (Audit B-03)
-		if ( is_user_logged_in() && ( current_user_can( 'manage_options' ) || current_user_can( 'edit_posts' ) ) ) {
+		// Eximir administradores, editores y roles con capacidad de subida de medios para evitar falsos positivos al redactar posts o subir archivos (Audit B-03)
+		if ( is_user_logged_in() && ( current_user_can( 'manage_options' ) || current_user_can( 'edit_posts' ) || current_user_can( 'upload_files' ) ) ) {
 			return;
 		}
 		if ( defined( 'DOING_CRON' ) && DOING_CRON ) {

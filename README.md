@@ -4,6 +4,11 @@ Plugin de seguridad ligero para WordPress desarrollado por **solutiontechcl**.
 
 Sitio web: https://solutiontech.cl/
 
+## Versión 3.0.8
+
+- **Compatibilidad de subida de imágenes en Gutenberg y REST API (`Parámetro(s) no válido(s): url`):** limpieza automática de artefactos de reescritura de servidores Apache/Nginx heredados (`?url=wp-json/...` inyectados por reglas `RewriteRule ^(.*)$ index.php?url=$1`) antes de la validación de esquema de `WP_REST_Server` en WordPress 7.1+, permitiendo subir imágenes en `/wp-json/wp/v2/media` sin afectar parámetros `url` legítimos con esquema (`https://...`) como oEmbed o importación externa.
+- **Optimización para subidas AJAX/Medios y PHP 7.4+:** omisión de comprobaciones redundantes de `dbDelta()` y cron durante peticiones `DOING_AJAX` / `async-upload.php`, y extensión de la exención del Micro-WAF a roles personalizados autenticados con capacidad `upload_files`.
+
 ## Versión 3.0.7
 
 - **Corrección crítica para visitantes sin sesión (recursión infinita):** eliminada la llamada a `wp_get_current_user()` dentro de `filter_app_passwords_global()` (`wp_is_application_passwords_available`), que provocaba recursión infinita con `determine_current_user` → `wp_validate_application_password()` y caía la web para cualquier usuario no logueado. Las reglas por usuario (`admins_only`) siguen activas en `filter_app_passwords_user()`.
