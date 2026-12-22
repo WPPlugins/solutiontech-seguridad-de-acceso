@@ -151,7 +151,7 @@ final class Solutiontech_Seguridad_Acceso_MU_Bridge {
 /**
  * __ST_MU_PLUGIN_HEADER__
  * Description: Puente perimetral de ejecución temprana generado por Solutiontech Seguridad de acceso para bloquear IPs maliciosas e inyecciones críticas antes de cargar plugins de terceros.
- * Version: 3.0.8
+ * Version: 3.1.0
  * Author: solutiontechcl
  */
 
@@ -249,12 +249,40 @@ if ( ( defined( 'WP_CLI' ) && WP_CLI ) || ( defined( 'SOLUTIONTECH_ACCESS_RECOVE
 		if ( '' === $up_name ) {
 			$up_name = 'PHP_SESSION_UPLOAD_PROGRESS';
 		}
+		$ct_hdr = isset( $_SERVER['CONTENT_TYPE'] ) && is_string( $_SERVER['CONTENT_TYPE'] ) ? strtolower( (string) $_SERVER['CONTENT_TYPE'] ) : '';
+		$te_hdr = isset( $_SERVER['HTTP_TRANSFER_ENCODING'] ) && is_string( $_SERVER['HTTP_TRANSFER_ENCODING'] ) ? strtolower( (string) $_SERVER['HTTP_TRANSFER_ENCODING'] ) : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_REQUEST[ $up_name ] ) || isset( $_REQUEST['PHP_SESSION_UPLOAD_PROGRESS'] ) || false !== stripos( $payload, 'PHP_SESSION_UPLOAD_PROGRESS' ) ) {
+		if (
+			isset( $_REQUEST[ $up_name ] )
+			|| isset( $_REQUEST['PHP_SESSION_UPLOAD_PROGRESS'] )
+			|| false !== stripos( $payload, 'PHP_SESSION_UPLOAD_PROGRESS' )
+			|| ( false !== strpos( $ct_hdr, 'multipart/form-data' ) && false !== strpos( $te_hdr, 'chunked' ) )
+		) {
 			status_header( 403 );
 			nocache_headers();
 			exit( 'Blocked by Solutiontech Early PHP Shield (403).' );
 		}
+	}
+
+	if ( ! empty( $settings['waf_block_sensitive_paths'] ) ) {
+		$uri_path = (string) wp_parse_url( $raw_uri, PHP_URL_PATH );
+		if (
+			'' !== $uri_path && (
+				preg_match( '#/(?:wp-content/upgrade(?:/|$)|wp-admin/(?:setup-config|install)\.php$)#i', $uri_path )
+				|| preg_match( '#/wp-content/uploads/.*\.php[0-9]?$#i', $uri_path )
+				|| preg_match( '#/(?:\.env(?:\.[a-z0-9_-]+)?|\.git(?:/|$)|wp-config\.php(?:\.bak|\.old|\.save|~)$|wp-content/debug\.log$)#i', $uri_path )
+			)
+		) {
+			status_header( 403 );
+			nocache_headers();
+			exit( 'Blocked by Solutiontech Early Sensitive Path Shield (403).' );
+		}
+	}
+
+	if ( ! empty( $settings['waf_block_php_wrappers'] ) && preg_match( '/(?:php:\/\/(?:filter|input|output|memory|temp|fd)|phar:\/\/|expect:\/\/|zip:\/\/|data:\/\/text)/i', $payload ) ) {
+		status_header( 403 );
+		nocache_headers();
+		exit( 'Blocked by Solutiontech Early PHP Stream Wrapper Shield (403).' );
 	}
 
 	if ( ! empty( $settings['waf_block_sqli'] ) && preg_match( '/(?:union\s+(?:all\s+)?select|information_schema|benchmark\s*\(|sleep\s*\(\s*\d+\s*\)|into\s+(?:outfile|dumpfile))/i', $payload ) ) {

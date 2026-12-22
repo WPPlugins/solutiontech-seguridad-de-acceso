@@ -157,6 +157,57 @@ final class Solutiontech_Seguridad_Acceso_Compliance_Auditor {
 				: __( 'Activa un certificado SSL/TLS válido para proteger credenciales y cookies.', 'solutiontech-seguridad-de-acceso' ),
 		);
 
+		// 5. Residuos ejecutables en /wp-content/upgrade/ (CVE-2026-119977 CISA KEV).
+		$upgrade_dir      = defined( 'WP_CONTENT_DIR' ) ? WP_CONTENT_DIR . '/upgrade' : ABSPATH . 'wp-content/upgrade';
+		$upgrade_php_hits = 0;
+		if ( is_dir( $upgrade_dir ) ) {
+			try {
+				$up_it = new RecursiveIteratorIterator(
+					new RecursiveDirectoryIterator( $upgrade_dir, RecursiveDirectoryIterator::SKIP_DOTS ),
+					RecursiveIteratorIterator::SELF_FIRST
+				);
+				foreach ( $up_it as $up_item ) {
+					if ( $up_item->isFile() && preg_match( '/\.php[0-9]?$/i', $up_item->getFilename() ) ) {
+						if ( class_exists( 'Solutiontech_Seguridad_Acceso_Malware_Scanner' ) && Solutiontech_Seguridad_Acceso_Malware_Scanner::is_benign_index_stub( $up_item->getPathname() ) ) {
+							continue;
+						}
+						$upgrade_php_hits++;
+						if ( $upgrade_php_hits >= 20 ) {
+							break;
+						}
+					}
+				}
+			} catch ( Exception $e ) {
+				// Fail-safe.
+			}
+		}
+		$checks[] = array(
+			'key'    => 'upgrade_dir_residue',
+			'label'  => __( 'Directorio /wp-content/upgrade/ (CVE-2026-119977)', 'solutiontech-seguridad-de-acceso' ),
+			'status' => $upgrade_php_hits > 0 ? 'warn' : 'ok',
+			/* translators: %d: number of residual PHP files */
+			'value'  => $upgrade_php_hits > 0 ? sprintf( __( '%d archivo(s) PHP residuales', 'solutiontech-seguridad-de-acceso' ), $upgrade_php_hits ) : __( 'Limpio', 'solutiontech-seguridad-de-acceso' ),
+			'note'   => $upgrade_php_hits > 0
+				? __( 'Se detectaron scripts PHP residuales en /wp-content/upgrade/. Limpia ese directorio y actualiza a WordPress 7.1.4+ para cerrar el vector Upgrade-Window RCE.', 'solutiontech-seguridad-de-acceso' )
+				: __( 'Sin archivos PHP residuales expuestos en /wp-content/upgrade/.', 'solutiontech-seguridad-de-acceso' ),
+		);
+
+		// 6. Versión de WordPress Core frente a CVE-2026-119977 (< 7.1.4).
+		global $wp_version;
+		$wp_clean = ! empty( $wp_version ) ? explode( '-', (string) $wp_version )[0] : '';
+		if ( '' !== $wp_clean ) {
+			$wp_vuln  = version_compare( $wp_clean, '4.7', '>=' ) && version_compare( $wp_clean, '7.1.4', '<' );
+			$checks[] = array(
+				'key'    => 'wp_core_kev',
+				'label'  => __( 'Núcleo WordPress (Parche CVE-2026-119977)', 'solutiontech-seguridad-de-acceso' ),
+				'status' => $wp_vuln ? 'warn' : 'ok',
+				'value'  => 'WordPress ' . $wp_clean,
+				'note'   => $wp_vuln
+					? __( 'WordPress anterior a 7.1.4 está expuesto a CVE-2026-119977 (Upgrade-Window RCE, CISA KEV). Actualiza a 7.1.4+ y mantén activo el bloqueo de rutas sensibles en el WAF.', 'solutiontech-seguridad-de-acceso' )
+					: __( 'Versión del núcleo libre de la ventana vulnerable de CVE-2026-119977.', 'solutiontech-seguridad-de-acceso' ),
+			);
+		}
+
 		return $checks;
 	}
 
@@ -167,16 +218,18 @@ final class Solutiontech_Seguridad_Acceso_Compliance_Auditor {
 	 * @param array $php_status
 	 * @param array $fim_scan
 	 * @param int   $cve_count
+	 * @param array $malware_scan
 	 * @return array
 	 */
-	public function get_compliance_matrix( $settings, $php_status = array(), $fim_scan = array(), $cve_count = 0 ) {
-		$has_waf    = ! empty( $settings['waf_enabled'] ) && ! empty( $settings['waf_block_sqli'] ) && ! empty( $settings['waf_block_xss'] );
-		$has_auth   = ! empty( $settings['limit_attempts'] ) && ( ! empty( $settings['two_factor_enabled'] ) || ! empty( $settings['webauthn_enabled'] ) );
-		$has_crypto = ! empty( $settings['security_headers_enabled'] ) && ( ! empty( $settings['header_hsts'] ) || is_ssl() );
-		$has_fim    = ! empty( $settings['ghost_admin_sentinel'] ) && ( empty( $fim_scan ) || 'clean' === ( isset( $fim_scan['status'] ) ? $fim_scan['status'] : 'clean' ) );
-		$has_php_ok = empty( $php_status['is_vulnerable'] ) || ( ! empty( $settings['waf_enabled'] ) && ! empty( $settings['waf_block_php2shell'] ) );
-		$has_audit  = ! empty( $settings['activity_log'] );
-		$has_zero_c = ( 0 === (int) $cve_count );
+	public function get_compliance_matrix( $settings, $php_status = array(), $fim_scan = array(), $cve_count = 0, $malware_scan = array() ) {
+		$has_waf     = ! empty( $settings['waf_enabled'] ) && ! empty( $settings['waf_block_sqli'] ) && ! empty( $settings['waf_block_xss'] ) && ! empty( $settings['waf_block_sensitive_paths'] );
+		$has_auth    = ! empty( $settings['limit_attempts'] ) && ( ! empty( $settings['two_factor_enabled'] ) || ! empty( $settings['webauthn_enabled'] ) );
+		$has_crypto  = ! empty( $settings['security_headers_enabled'] ) && ( ! empty( $settings['header_hsts'] ) || is_ssl() );
+		$malware_ok  = empty( $malware_scan ) || 'clean' === ( isset( $malware_scan['status'] ) ? $malware_scan['status'] : 'clean' );
+		$has_fim     = ! empty( $settings['ghost_admin_sentinel'] ) && ! empty( $settings['mu_watchdog_enabled'] ) && $malware_ok && ( empty( $fim_scan ) || 'clean' === ( isset( $fim_scan['status'] ) ? $fim_scan['status'] : 'clean' ) );
+		$has_php_ok  = empty( $php_status['is_vulnerable'] ) || ( ! empty( $settings['waf_enabled'] ) && ! empty( $settings['waf_block_php2shell'] ) );
+		$has_audit   = ! empty( $settings['activity_log'] );
+		$has_zero_c  = ( 0 === (int) $cve_count );
 
 		return array(
 			array(
@@ -212,7 +265,7 @@ final class Solutiontech_Seguridad_Acceso_Compliance_Auditor {
 			array(
 				'standard' => 'OWASP A08:2021 · Integridad de Software',
 				'iso_ref'  => 'ISO 27001 A.8.9',
-				'control'  => __( 'Monitor FIM SHA-256, Centinela Ghost Admin y Cuarentena', 'solutiontech-seguridad-de-acceso' ),
+				'control'  => __( 'Monitor FIM SHA-256, Escáner de Malware, Centinela MU-Plugins y Ghost Admin', 'solutiontech-seguridad-de-acceso' ),
 				'status'   => $has_fim ? 'compliant' : 'attention',
 			),
 			array(

@@ -32,11 +32,12 @@ final class Solutiontech_Seguridad_Acceso_CLI {
 		$storage  = Solutiontech_Seguridad_Acceso_Storage::instance();
 		$mu       = Solutiontech_Seguridad_Acceso_MU_Bridge::instance()->get_status();
 		$quar     = Solutiontech_Seguridad_Acceso_FIM::instance()->get_quarantine_list();
+		$mu_audit = class_exists( 'Solutiontech_Seguridad_Acceso_Malware_Scanner' ) ? Solutiontech_Seguridad_Acceso_Malware_Scanner::instance()->audit_mu_plugins() : array( 'status' => 'clean', 'total_files' => 0, 'threats' => array(), 'unauthorized_files' => array() );
 
 		WP_CLI::log( sprintf( 'Solutiontech Seguridad de acceso v%s', Solutiontech_Seguridad_Acceso::VERSION ) );
 		WP_CLI::log( sprintf( 'Score de Seguridad: %d%% (%s) - %d/%d controles activos', $status['score'], $status['level'], $status['enabled'], $status['total'] ) );
 		WP_CLI::log( sprintf( 'Motor PHP: %s (%s)', $php_info['clean_version'], ! empty( $php_info['is_vulnerable'] ) ? 'VULNERABLE -> ' . $php_info['patched_version'] : 'Parcheado / Seguro' ) );
-		WP_CLI::log( sprintf( 'Escudo MU-Plugin Temprano: %s', ! empty( $mu['installed'] ) ? 'Instalado' : 'No instalado' ) );
+		WP_CLI::log( sprintf( 'Escudo MU-Plugin Temprano: %s | MU-Plugins: %d archivo(s) (Amenazas: %d, No autorizados: %d)', ! empty( $mu['installed'] ) ? 'Instalado' : 'No instalado', (int) $mu_audit['total_files'], count( $mu_audit['threats'] ), count( $mu_audit['unauthorized_files'] ) ) );
 		WP_CLI::log( sprintf( 'Eventos en Audit Log SQL: %d | Archivos en Cuarentena: %d', $storage->count_audit_logs(), count( $quar ) ) );
 	}
 
@@ -152,6 +153,154 @@ final class Solutiontech_Seguridad_Acceso_CLI {
 	public function resync_sentinel() {
 		Solutiontech_Seguridad_Acceso::instance()->cli_resync_sentinel();
 		WP_CLI::success( 'Firmas HMAC-SHA256 de administradores y opciones críticas resincronizadas.' );
+	}
+
+	/**
+	 * Ejecuta el analizador profundo de scripts y código malicioso (MU-Plugins, Uploads, Upgrade, Raíz, BD, Plugins y Temas).
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--scope=<scope>]
+	 * : Alcance del escaneo: quick (por defecto) o deep.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp solutiontech scan-malware
+	 *     wp solutiontech scan-malware --scope=deep
+	 *
+	 * @subcommand scan-malware
+	 */
+	public function scan_malware( $args, $assoc_args ) {
+		unset( $args );
+		$scope = isset( $assoc_args['scope'] ) && 'deep' === $assoc_args['scope'] ? 'deep' : 'quick';
+		WP_CLI::log( sprintf( 'Ejecutando escaneo de malware (%s)...', $scope ) );
+		$res = Solutiontech_Seguridad_Acceso_Malware_Scanner::instance()->run_scan( $scope );
+		WP_CLI::log(
+			sprintf(
+				'Archivos analizados: %d (%d ms) | Hallazgos: %d (Críticos: %d, Altos: %d, Medios: %d) | MU-Plugins no autorizados: %d',
+				$res['files_scanned'],
+				$res['duration_ms'],
+				$res['total_findings'],
+				$res['critical_count'],
+				$res['high_count'],
+				$res['medium_count'],
+				$res['mu_unauthorized']
+			)
+		);
+		if ( ! empty( $res['findings'] ) ) {
+			WP_CLI\Utils\format_items( 'table', $res['findings'], array( 'severity', 'score', 'context', 'file', 'line', 'type' ) );
+			WP_CLI::warning( 'Se detectaron amenazas o archivos sospechosos.' );
+		} else {
+			WP_CLI::success( 'Sin amenazas de código malicioso detectadas.' );
+		}
+	}
+
+	/**
+	 * Audita o sella criptográficamente el directorio /wp-content/mu-plugins/.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--seal]
+	 * : Sella todos los archivos actuales de /wp-content/mu-plugins/ en la lista blanca HMAC-SHA256.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp solutiontech audit-mu
+	 *     wp solutiontech audit-mu --seal
+	 *
+	 * @subcommand audit-mu
+	 */
+	public function audit_mu( $args, $assoc_args ) {
+		unset( $args );
+		$scanner = Solutiontech_Seguridad_Acceso_Malware_Scanner::instance();
+		if ( ! empty( $assoc_args['seal'] ) ) {
+			$sealed = $scanner->seal_current_mu_plugins();
+			WP_CLI::success( sprintf( 'Línea base HMAC de MU-Plugins sellada (%d archivo(s)).', count( $sealed['files'] ) ) );
+			return;
+		}
+		$audit = $scanner->audit_mu_plugins();
+		WP_CLI::log( sprintf( 'Estado MU-Plugins: %s | Archivos: %d | Amenazas: %d | No autorizados/Modificados: %d', $audit['status'], $audit['total_files'], count( $audit['threats'] ), count( $audit['unauthorized_files'] ) ) );
+		if ( ! empty( $audit['files'] ) ) {
+			WP_CLI\Utils\format_items( 'table', $audit['files'], array( 'rel_path', 'trust_state', 'severity', 'risk_score', 'size' ) );
+		}
+		if ( 'clean' === $audit['status'] ) {
+			WP_CLI::success( 'Directorio /wp-content/mu-plugins/ verificado sin anomalías.' );
+		} else {
+			WP_CLI::warning( 'Se detectaron archivos sospechosos o no autorizados en /wp-content/mu-plugins/.' );
+		}
+	}
+
+	/**
+	 * Limpia restos temporales de /wp-content/upgrade/ y lista/limpia carpetas huérfanas que causan "La carpeta de destino ya existe".
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--purge-orphans]
+	 * : Elimina también las carpetas huérfanas/corruptas sin cabecera válida en plugins y temas.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp solutiontech clean-upgrade
+	 *     wp solutiontech clean-upgrade --purge-orphans
+	 *
+	 * @subcommand clean-upgrade
+	 */
+	public function clean_upgrade( $args, $assoc_args ) {
+		unset( $args );
+		$plugin  = Solutiontech_Seguridad_Acceso::instance();
+		$removed = $plugin->clean_upgrade_directory();
+		WP_CLI::log( sprintf( 'Elementos temporales eliminados de /wp-content/upgrade/: %d', $removed ) );
+
+		$scan    = $plugin->scan_orphan_upgrader_folders();
+		$orphans = array_merge( $scan['plugins'], $scan['themes'] );
+		if ( empty( $orphans ) ) {
+			WP_CLI::success( 'No hay carpetas huérfanas conflictivas en plugins o temas.' );
+			return;
+		}
+		WP_CLI\Utils\format_items( 'table', $orphans, array( 'type', 'name', 'rel_path' ) );
+		if ( ! empty( $assoc_args['purge-orphans'] ) ) {
+			$purged = 0;
+			foreach ( $orphans as $orph ) {
+				$res = $plugin->delete_orphan_upgrader_folder( $orph['type'], $orph['name'] );
+				if ( true === $res ) {
+					$purged++;
+				}
+			}
+			WP_CLI::success( sprintf( 'Se eliminaron %d carpeta(s) huérfana(s).', $purged ) );
+		} else {
+			WP_CLI::warning( 'Ejecuta con --purge-orphans para eliminar las carpetas huérfanas listadas.' );
+		}
+	}
+
+	/**
+	 * Lista todos los plugins instalados con auditoría de origen (quién los instaló, método y fecha).
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--format=<format>]
+	 * : Formato de salida: table (por defecto), json o csv.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp solutiontech plugins
+	 *     wp solutiontech plugins --format=json
+	 */
+	public function plugins( $args, $assoc_args ) {
+		unset( $args );
+		$format = isset( $assoc_args['format'] ) && in_array( $assoc_args['format'], array( 'table', 'json', 'csv' ), true ) ? $assoc_args['format'] : 'table';
+		$inv    = Solutiontech_Seguridad_Acceso::instance()->get_installed_plugins_inventory();
+		$rows   = array();
+		foreach ( $inv as $p ) {
+			$rows[] = array(
+				'plugin'       => $p['file'],
+				'version'      => $p['version'],
+				'status'       => ! empty( $p['active'] ) ? 'active' : 'inactive',
+				'installed_by' => $p['installer_label'],
+				'source'       => $p['source_label'],
+				'date'         => ! empty( $p['event_time'] ) ? wp_date( 'Y-m-d H:i', (int) $p['event_time'] ) : '—',
+			);
+		}
+		WP_CLI\Utils\format_items( $format, $rows, array( 'plugin', 'version', 'status', 'installed_by', 'source', 'date' ) );
 	}
 }
 

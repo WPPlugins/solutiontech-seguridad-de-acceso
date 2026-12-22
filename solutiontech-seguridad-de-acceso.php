@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Solutiontech Seguridad de acceso
- * Description:       Suite empresarial de ciberseguridad para WordPress v3: Escudo temprano MU-Plugin, Micro-WAF activo (SQLi, XSS, LFI/RCE, PHP2Shell, phpAfterShell y Request Smuggling), Monitor de Integridad FIM SHA-256 y Cuarentena, Passkeys WebAuthn FIDO2 + 2FA, WooCommerce & REST API Firewall, Constructor CSP, Tablas SQL de Auditoría, WP-CLI, Red de Inteligencia de Amenazas, Escáner CVE e Informes Ejecutivos Avanzados.
- * Version:           3.0.8
+ * Description:       Suite empresarial de ciberseguridad para WordPress v3.1: Analizador profundo de scripts y código malicioso (firmas + entropía + BD), Centinela HMAC de /wp-content/mu-plugins/, Escudo temprano MU-Plugin, Micro-WAF activo (SQLi, XSS, LFI/RCE, rutas sensibles CVE-2026-119977, wrappers PHP, PHP2Shell, phpAfterShell y parches PHP dic. 2026), Monitor FIM SHA-256 y Cuarentena, Passkeys WebAuthn FIDO2 + 2FA, WooCommerce & REST API Firewall, Constructor CSP, Tablas SQL de Auditoría, WP-CLI, Red de Agencia, Escáner CVE e Informes Ejecutivos.
+ * Version:           3.1.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            solutiontechcl
@@ -33,11 +33,12 @@ require_once __DIR__ . '/includes/class-fim.php';
 require_once __DIR__ . '/includes/class-webauthn.php';
 require_once __DIR__ . '/includes/class-csp-api.php';
 require_once __DIR__ . '/includes/class-compliance-auditor.php';
+require_once __DIR__ . '/includes/class-malware-scanner.php';
 require_once __DIR__ . '/includes/class-reports.php';
 require_once __DIR__ . '/includes/class-wp-cli.php';
 
 final class Solutiontech_Seguridad_Acceso {
-	const VERSION                          = '3.0.8';
+	const VERSION                          = '3.1.0';
 	const OPTION_SLUG                      = 'solutiontech_seguridad_acceso_slug';
 	const OPTION_SETTINGS                  = 'solutiontech_seguridad_acceso_settings';
 	const OPTION_LOGS                      = 'solutiontech_seguridad_acceso_logs';
@@ -46,6 +47,7 @@ final class Solutiontech_Seguridad_Acceso {
 	const OPTION_CORE_INTEGRITY            = 'solutiontech_seguridad_acceso_core_integrity';
 	const OPTION_ADMIN_SNAPSHOT            = 'solutiontech_seguridad_acceso_admin_snapshot';
 	const OPTION_CRITICAL_OPTIONS_SNAPSHOT = 'solutiontech_seguridad_acceso_critical_opts';
+	const OPTION_PLUGIN_PROVENANCE         = 'solutiontech_seguridad_acceso_plugin_provenance';
 	const SETTINGS_GROUP                   = 'solutiontech_seguridad_acceso_group';
 	const SETTINGS_PAGE                    = 'solutiontech-seguridad-de-acceso';
 	const CRON_DAILY_CLEANUP               = 'solutiontech_seguridad_acceso_daily_cleanup';
@@ -199,6 +201,7 @@ final class Solutiontech_Seguridad_Acceso {
 		add_action( 'activated_plugin', array( $this, 'audit_plugin_activated' ), 10, 2 );
 		add_action( 'deactivated_plugin', array( $this, 'audit_plugin_deactivated' ), 10, 2 );
 		add_action( 'upgrader_process_complete', array( $this, 'audit_upgrader_complete' ), 10, 2 );
+		add_filter( 'upgrader_source_selection', array( $this, 'resolve_upgrader_destination_conflict' ), 5, 4 );
 		add_action( 'wp_login', array( $this, 'audit_login_success' ), 20, 2 );
 		add_action( 'wp_logout', array( $this, 'audit_logout' ), 10, 1 );
 		add_action( 'user_register', array( $this, 'audit_user_registered' ), 10, 2 );
@@ -214,8 +217,10 @@ final class Solutiontech_Seguridad_Acceso {
 		add_filter( 'user_row_actions', array( $this, 'filter_quarantined_user_row_actions' ), 10, 2 );
 		add_action( 'admin_notices', array( $this, 'show_quarantined_user_profile_notice' ) );
 
-		// Centinela de Integridad de Base de Datos (Ghost Admin & Opciones Críticas).
+		// Centinela de Integridad de Base de Datos (Ghost Admin & Opciones Críticas) y Centinela MU-Plugins.
 		add_action( 'admin_init', array( $this, 'run_database_integrity_sentinel' ), 5 );
+		add_action( 'admin_init', array( $this, 'run_mu_plugins_watchdog' ), 6 );
+		add_action( 'admin_notices', array( $this, 'show_mu_plugins_security_notice' ) );
 		add_action( 'wp_login', array( $this, 'sentinel_verify_on_login' ), 5, 2 );
 		add_action( 'deleted_user', array( $this, 'sentinel_sync_on_user_deleted' ), 10, 1 );
 		add_filter( 'pre_update_option_default_role', array( $this, 'protect_critical_option_default_role' ), 10, 2 );
@@ -285,6 +290,15 @@ final class Solutiontech_Seguridad_Acceso {
 			add_action( 'admin_post_solutiontech_seguridad_acceso_demote_inactive_admin', array( $this, 'handle_demote_inactive_admin' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_clear_csp_reports', array( $this, 'handle_clear_csp_reports' ) );
 			add_action( 'admin_post_solutiontech_seguridad_acceso_migrate_sql', array( $this, 'handle_migrate_sql' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_run_malware_scan', array( $this, 'handle_run_malware_scan' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_approve_mu_plugin', array( $this, 'handle_approve_mu_plugin' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_seal_mu_plugins', array( $this, 'handle_seal_mu_plugins' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_ignore_malware_finding', array( $this, 'handle_ignore_malware_finding' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_clear_malware_ignores', array( $this, 'handle_clear_malware_ignores' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_delete_orphan_folder', array( $this, 'handle_delete_orphan_folder' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_clean_upgrade_dir', array( $this, 'handle_clean_upgrade_dir' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_delete_installed_plugin', array( $this, 'handle_delete_installed_plugin' ) );
+			add_action( 'admin_post_solutiontech_seguridad_acceso_deactivate_installed_plugin', array( $this, 'handle_deactivate_installed_plugin' ) );
 			add_filter( 'admin_footer_text', array( $this, 'filter_admin_footer_text' ), 99 );
 			add_filter( 'update_footer', array( $this, 'filter_admin_footer_text' ), 99 );
 			add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( $this, 'plugin_action_links' ) );
@@ -358,11 +372,14 @@ final class Solutiontech_Seguridad_Acceso {
 		}
 
 		if ( ! empty( $settings['activity_log'] ) ) {
+			$auto_ban_tpl = did_action( 'init' )
+				/* translators: 1: IP address, 2: Threat reason, 3: Number of offenses */
+				? __( 'IP %1$s bloqueada automáticamente tras acumular %3$d infracciones WAF: %2$s.', 'solutiontech-seguridad-de-acceso' )
+				: 'IP %1$s bloqueada automáticamente tras acumular %3$d infracciones WAF: %2$s.';
 			$this->append_audit_event(
 				'ip_auto_blacklisted',
 				sprintf(
-					/* translators: 1: IP address, 2: Threat reason, 3: Number of offenses */
-					__( 'IP %1$s bloqueada automáticamente tras acumular %3$d infracciones WAF: %2$s.', 'solutiontech-seguridad-de-acceso' ),
+					$auto_ban_tpl,
 					$ip,
 					$threat_reason,
 					$offenses
@@ -452,10 +469,13 @@ final class Solutiontech_Seguridad_Acceso {
 			'waf_block_lfi'             => 1,
 			'waf_block_scanners'        => 1,
 			'waf_block_php2shell'       => 1,
+			'waf_block_sensitive_paths' => 1,
+			'waf_block_php_wrappers'    => 1,
 			'waf_auto_blacklist'        => 1,
 			'force_autoupdate_plugins'  => 0,
 			'force_autoupdate_themes'   => 0,
 			'force_autoupdate_core'     => 1,
+			'fix_upgrader_folder_exists'=> 1,
 			'geoip_enabled'          => 0,
 			'geoip_mode'             => 'block_list',
 			'geoip_countries'        => array(),
@@ -480,6 +500,9 @@ final class Solutiontech_Seguridad_Acceso {
 			'email_alert_admin_created' => 1,
 			'disallow_file_mods'        => 0,
 			'scan_mu_plugins'           => 1,
+			'mu_watchdog_enabled'       => 1,
+			'mu_auto_quarantine_critical' => 0,
+			'malware_scheduled_scan'    => 1,
 			'ghost_admin_sentinel'      => 1,
 			'protect_critical_options'  => 1,
 			'mu_early_waf_enabled'      => 0,
@@ -984,13 +1007,10 @@ final class Solutiontech_Seguridad_Acceso {
 		if ( $is_local_blacklisted || $is_agency_blacklisted || $is_temp_banned ) {
 			if ( ! empty( $settings['activity_log'] ) ) {
 				$msg = $is_temp_banned
-					/* translators: %s: Blocked IP address. */
-					? sprintf( __( 'Solicitud rechazada desde la dirección IP “%s” (bloqueada temporalmente por reincidencia WAF).', 'solutiontech-seguridad-de-acceso' ), $ip )
+					? sprintf( 'Solicitud rechazada desde la dirección IP “%s” (bloqueada temporalmente por reincidencia WAF).', $ip )
 					: ( $is_local_blacklisted
-						/* translators: %s: Blocked IP address. */
-						? sprintf( __( 'Solicitud rechazada desde la dirección IP bloqueada localmente “%s”.', 'solutiontech-seguridad-de-acceso' ), $ip )
-						/* translators: %s: Blocked IP address. */
-						: sprintf( __( 'Solicitud rechazada desde la dirección IP “%s” (bloqueada por la Red Global de Solutiontech).', 'solutiontech-seguridad-de-acceso' ), $ip ) );
+						? sprintf( 'Solicitud rechazada desde la dirección IP bloqueada localmente “%s”.', $ip )
+						: sprintf( 'Solicitud rechazada desde la dirección IP “%s” (bloqueada por la Red Global de Solutiontech).', $ip ) );
 
 				$this->append_audit_event(
 					'ip_blacklist_blocked',
@@ -999,8 +1019,8 @@ final class Solutiontech_Seguridad_Acceso {
 				);
 			}
 			wp_die(
-				esc_html__( 'Acceso denegado: tu dirección IP ha sido bloqueada por las directivas de seguridad del sitio o la Red Global Solutiontech.', 'solutiontech-seguridad-de-acceso' ),
-				esc_html__( 'Acceso Bloqueado (403)', 'solutiontech-seguridad-de-acceso' ),
+				esc_html( 'Acceso denegado: tu dirección IP ha sido bloqueada por las directivas de seguridad del sitio o la Red Global Solutiontech.' ),
+				esc_html( 'Acceso Bloqueado (403)' ),
 				array( 'response' => 403 )
 			);
 		}
@@ -1055,27 +1075,22 @@ final class Solutiontech_Seguridad_Acceso {
 				if ( ! empty( $settings['activity_log'] ) ) {
 					$this->append_audit_event(
 						'waf_blocked_request',
-						sprintf(
-							/* translators: 1: Signature name, 2: User agent. */
-							__( 'Firewall (WAF): escáner/herramienta bloqueada (%1$s). User-Agent: %2$s', 'solutiontech-seguridad-de-acceso' ),
-							'Malicious Scanner',
-							$ua
-						),
+						sprintf( 'Firewall (WAF): escáner/herramienta bloqueada (%1$s). User-Agent: %2$s', 'Malicious Scanner', $ua ),
 						'anonymous'
 					);
 				}
 				if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
 					$this->send_security_alert_email(
 						'waf_blocked',
-						__( 'Alerta de Seguridad: Escáner malicioso bloqueado por el Firewall (WAF)', 'solutiontech-seguridad-de-acceso' ),
+						'Alerta de Seguridad: Escáner malicioso bloqueado por el Firewall (WAF)',
 						sprintf(
 							'<p>%s</p><ul><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li></ul>',
-							esc_html__( 'El Firewall de Aplicación Web (Micro-WAF) ha bloqueado un escáner automatizado.', 'solutiontech-seguridad-de-acceso' ),
-							esc_html__( 'Dirección IP', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( 'El Firewall de Aplicación Web (Micro-WAF) ha bloqueado un escáner automatizado.' ),
+							esc_html( 'Dirección IP' ),
 							esc_html( $ip ),
-							esc_html__( 'User-Agent', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( 'User-Agent' ),
 							esc_html( $ua ),
-							esc_html__( 'Fecha / Hora', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( 'Fecha / Hora' ),
 							esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
 						),
 						$ip . '_scanner'
@@ -1083,15 +1098,11 @@ final class Solutiontech_Seguridad_Acceso {
 				}
 				$this->maybe_auto_blacklist_ip(
 					$ip,
-					sprintf(
-						/* translators: %s: User-Agent string. */
-						__( 'Escáner o herramienta automatizada no permitida (%s)', 'solutiontech-seguridad-de-acceso' ),
-						$ua
-					)
+					sprintf( 'Escáner o herramienta automatizada no permitida (%s)', $ua )
 				);
 				wp_die(
-					esc_html__( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Escáner o herramienta automatizada no permitida).', 'solutiontech-seguridad-de-acceso' ),
-					esc_html__( 'Solicitud Bloqueada por WAF (403)', 'solutiontech-seguridad-de-acceso' ),
+					esc_html( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Escáner o herramienta automatizada no permitida).' ),
+					esc_html( 'Solicitud Bloqueada por WAF (403)' ),
 					array( 'response' => 403 )
 				);
 			}
@@ -1147,38 +1158,89 @@ final class Solutiontech_Seguridad_Acceso {
 
 		$payload = implode( ' ', $targets );
 
+		// 0.5. Escudo de Rutas Sensibles y CVE-2026-119977 (Upgrade-Window RCE CISA KEV, setup-config, .env, .git, PHP en uploads).
+		if ( ! empty( $settings['waf_block_sensitive_paths'] ) ) {
+			$check_paths = array(
+				(string) wp_parse_url( $uri, PHP_URL_PATH ),
+				(string) wp_parse_url( $deep_uri, PHP_URL_PATH ),
+			);
+			foreach ( $check_paths as $cpath ) {
+				$cpath_norm = str_replace( '\\', '/', $cpath );
+				if ( '' === $cpath_norm ) {
+					continue;
+				}
+				if (
+					preg_match( '#/(?:wp-content/upgrade(?:/|$)|wp-admin/(?:setup-config|install)\.php$)#i', $cpath_norm )
+					|| preg_match( '#/wp-content/uploads/.*\.php[0-9]?$#i', $cpath_norm )
+					|| preg_match( '#/(?:\.env(?:\.[a-z0-9_-]+)?|\.git(?:/|$)|wp-config\.php(?:\.bak|\.old|\.save|~)$|wp-content/debug\.log$)#i', $cpath_norm )
+				) {
+					if ( ! empty( $settings['activity_log'] ) ) {
+						$this->append_audit_event(
+							'waf_blocked_request',
+							sprintf( 'Firewall (WAF): acceso bloqueado a ruta sensible / vector CVE-2026-119977 (%s).', $cpath_norm ),
+							'anonymous'
+						);
+					}
+					if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
+						$this->send_security_alert_email(
+							'waf_blocked',
+							'Alerta Crítica: Intento de acceso a ruta sensible / CVE-2026-119977 bloqueado por el WAF',
+							sprintf(
+								'<p>%s</p><ul><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li></ul>',
+								esc_html( 'El Micro-WAF bloqueó una solicitud dirigida a una ruta crítica (/wp-content/upgrade/, setup-config.php, /uploads/*.php o archivos de configuración expuestos).' ),
+								esc_html( 'Dirección IP' ),
+								esc_html( $ip ),
+								esc_html( 'Ruta solicitada' ),
+								esc_html( $cpath_norm ),
+								esc_html( 'Fecha / Hora' ),
+								esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
+							),
+							$ip . '_sensitive_path',
+							'CRITICA'
+						);
+					}
+					$this->maybe_auto_blacklist_ip( $ip, 'Intento de explotación de ruta sensible / CVE-2026-119977' );
+					wp_die(
+						esc_html( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Escudo de Rutas Sensibles / CVE-2026-119977).' ),
+						esc_html( 'Solicitud Bloqueada por WAF (403)' ),
+						array( 'response' => 403 )
+					);
+				}
+			}
+		}
+
 		// 1. SQL Injection inspection
 		if ( ! empty( $settings['waf_block_sqli'] ) ) {
 			if ( preg_match( '/(?:union\s+(?:all\s+)?select|concat\s*\(|group_concat|information_schema|benchmark\s*\(|sleep\s*\(\s*\d+\s*\)|load_file\s*\(|into\s+(?:outfile|dumpfile))/i', $payload ) ) {
 				if ( ! empty( $settings['activity_log'] ) ) {
 					$this->append_audit_event(
 						'waf_blocked_request',
-						__( 'Firewall (WAF): intento de inyección SQL (SQLi) neutralizado.', 'solutiontech-seguridad-de-acceso' ),
+						'Firewall (WAF): intento de inyección SQL (SQLi) neutralizado.',
 						'anonymous'
 					);
 				}
 				if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
 					$this->send_security_alert_email(
 						'waf_blocked',
-						__( 'Alerta Crítica: Intento de Inyección SQL (SQLi) bloqueado por el WAF', 'solutiontech-seguridad-de-acceso' ),
+						'Alerta Crítica: Intento de Inyección SQL (SQLi) bloqueado por el WAF',
 						sprintf(
 							'<p>%s</p><ul><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li></ul>',
-							esc_html__( 'El Firewall de Aplicación Web (Micro-WAF) ha neutralizado un intento de inyección SQL a la base de datos.', 'solutiontech-seguridad-de-acceso' ),
-							esc_html__( 'Dirección IP', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( 'El Firewall de Aplicación Web (Micro-WAF) ha neutralizado un intento de inyección SQL a la base de datos.' ),
+							esc_html( 'Dirección IP' ),
 							esc_html( $ip ),
-							esc_html__( 'Ruta solicitada', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( 'Ruta solicitada' ),
 							esc_html( $uri ),
-							esc_html__( 'Fecha / Hora', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( 'Fecha / Hora' ),
 							esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
 						),
 						$ip . '_sqli',
 						'CRITICA'
 					);
 				}
-				$this->maybe_auto_blacklist_ip( $ip, __( 'Intento de Inyección SQL a la base de datos (SQLi)', 'solutiontech-seguridad-de-acceso' ) );
+				$this->maybe_auto_blacklist_ip( $ip, 'Intento de Inyección SQL a la base de datos (SQLi)' );
 				wp_die(
-					esc_html__( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro de Inyección SQL).', 'solutiontech-seguridad-de-acceso' ),
-					esc_html__( 'Solicitud Bloqueada por WAF (403)', 'solutiontech-seguridad-de-acceso' ),
+					esc_html( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro de Inyección SQL).' ),
+					esc_html( 'Solicitud Bloqueada por WAF (403)' ),
 					array( 'response' => 403 )
 				);
 			}
@@ -1190,22 +1252,22 @@ final class Solutiontech_Seguridad_Acceso {
 				if ( ! empty( $settings['activity_log'] ) ) {
 					$this->append_audit_event(
 						'waf_blocked_request',
-						__( 'Firewall (WAF): intento de Cross-Site Scripting (XSS) neutralizado.', 'solutiontech-seguridad-de-acceso' ),
+						'Firewall (WAF): intento de Cross-Site Scripting (XSS) neutralizado.',
 						'anonymous'
 					);
 				}
 				if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
 					$this->send_security_alert_email(
 						'waf_blocked',
-						__( 'Alerta de Seguridad: Intento de Cross-Site Scripting (XSS) bloqueado por el WAF', 'solutiontech-seguridad-de-acceso' ),
+						'Alerta de Seguridad: Intento de Cross-Site Scripting (XSS) bloqueado por el WAF',
 						sprintf(
 							'<p>%s</p><ul><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li></ul>',
-							esc_html__( 'El Firewall de Aplicación Web (Micro-WAF) ha neutralizado una inyección de script malicioso (XSS).', 'solutiontech-seguridad-de-acceso' ),
-							esc_html__( 'Dirección IP', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( 'El Firewall de Aplicación Web (Micro-WAF) ha neutralizado una inyección de script malicioso (XSS).' ),
+							esc_html( 'Dirección IP' ),
 							esc_html( $ip ),
-							esc_html__( 'Ruta solicitada', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( 'Ruta solicitada' ),
 							esc_html( $uri ),
-							esc_html__( 'Fecha / Hora', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( 'Fecha / Hora' ),
 							esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
 						),
 						$ip . '_xss',
@@ -1213,8 +1275,8 @@ final class Solutiontech_Seguridad_Acceso {
 					);
 				}
 				wp_die(
-					esc_html__( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro XSS).', 'solutiontech-seguridad-de-acceso' ),
-					esc_html__( 'Solicitud Bloqueada por WAF (403)', 'solutiontech-seguridad-de-acceso' ),
+					esc_html( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro XSS).' ),
+					esc_html( 'Solicitud Bloqueada por WAF (403)' ),
 					array( 'response' => 403 )
 				);
 			}
@@ -1226,38 +1288,75 @@ final class Solutiontech_Seguridad_Acceso {
 				if ( ! empty( $settings['activity_log'] ) ) {
 					$this->append_audit_event(
 						'waf_blocked_request',
-						__( 'Firewall (WAF): intento de inclusión de archivos / ejecución remota (LFI/RCE) neutralizado.', 'solutiontech-seguridad-de-acceso' ),
+						'Firewall (WAF): intento de inclusión de archivos / ejecución remota (LFI/RCE) neutralizado.',
 						'anonymous'
 					);
 				}
 				if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
 					$this->send_security_alert_email(
 						'waf_blocked',
-						__( 'Alerta Crítica: Intento de LFI / RCE bloqueado por el WAF', 'solutiontech-seguridad-de-acceso' ),
+						'Alerta Crítica: Intento de LFI / RCE bloqueado por el WAF',
 						sprintf(
 							'<p>%s</p><ul><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li></ul>',
-							esc_html__( 'El Firewall de Aplicación Web (Micro-WAF) ha neutralizado un intento de inclusión de archivos o ejecución remota de comandos (LFI/RCE).', 'solutiontech-seguridad-de-acceso' ),
-							esc_html__( 'Dirección IP', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( 'El Firewall de Aplicación Web (Micro-WAF) ha neutralizado un intento de inclusión de archivos o ejecución remota de comandos (LFI/RCE).' ),
+							esc_html( 'Dirección IP' ),
 							esc_html( $ip ),
-							esc_html__( 'Ruta solicitada', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( 'Ruta solicitada' ),
 							esc_html( $uri ),
-							esc_html__( 'Fecha / Hora', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( 'Fecha / Hora' ),
 							esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
 						),
 						$ip . '_lfi',
 						'CRITICA'
 					);
 				}
-				$this->maybe_auto_blacklist_ip( $ip, __( 'Intento de inclusión de archivos / ejecución remota de comandos (LFI/RCE)', 'solutiontech-seguridad-de-acceso' ) );
+				$this->maybe_auto_blacklist_ip( $ip, 'Intento de inclusión de archivos / ejecución remota de comandos (LFI/RCE)' );
 				wp_die(
-					esc_html__( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro LFI / RCE).', 'solutiontech-seguridad-de-acceso' ),
-					esc_html__( 'Solicitud Bloqueada por WAF (403)', 'solutiontech-seguridad-de-acceso' ),
+					esc_html( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro LFI / RCE).' ),
+					esc_html( 'Solicitud Bloqueada por WAF (403)' ),
 					array( 'response' => 403 )
 				);
 			}
 		}
 
-		// 3.5. Escudo Activo PHP2Shell, phpAfterShell y CVE PHP de noviembre 2026 (CVE-2026-109618/19, CVE-2026-126714, CVE-2026-115560, CVE-2026-129289, CVE-2026-129538)
+		// 3.2. Escudo contra flujos PHP peligrosos (Stream Wrappers: php://filter, php://input, phar://, expect://, data://text — mitigación wp2shell / LFI-to-RCE).
+		if ( ! empty( $settings['waf_block_php_wrappers'] ) ) {
+			if ( preg_match( '/(?:php:\/\/(?:filter|input|output|memory|temp|fd)|phar:\/\/|expect:\/\/|zip:\/\/|data:\/\/text)/i', $payload ) ) {
+				if ( ! empty( $settings['activity_log'] ) ) {
+					$this->append_audit_event(
+						'waf_blocked_request',
+						'Firewall (WAF): intento de abuso de PHP Stream Wrapper (LFI / RCE) neutralizado.',
+						'anonymous'
+					);
+				}
+				if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
+					$this->send_security_alert_email(
+						'waf_blocked',
+						'Alerta Crítica: Intento de explotación con PHP Stream Wrapper bloqueado por el WAF',
+						sprintf(
+							'<p>%s</p><ul><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li></ul>',
+							esc_html( 'El Micro-WAF neutralizó una solicitud con flujos PHP peligrosos (php://filter, php://input, phar://, expect:// o data://text).' ),
+							esc_html( 'Dirección IP' ),
+							esc_html( $ip ),
+							esc_html( 'Ruta solicitada' ),
+							esc_html( $uri ),
+							esc_html( 'Fecha / Hora' ),
+							esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
+						),
+						$ip . '_php_wrapper',
+						'CRITICA'
+					);
+				}
+				$this->maybe_auto_blacklist_ip( $ip, 'Intento de inclusión/RCE vía PHP Stream Wrapper' );
+				wp_die(
+					esc_html( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Filtro PHP Stream Wrappers / RCE).' ),
+					esc_html( 'Solicitud Bloqueada por WAF (403)' ),
+					array( 'response' => 403 )
+				);
+			}
+		}
+
+		// 3.5. Escudo Activo PHP2Shell, phpAfterShell y CVEs PHP de noviembre y diciembre 2026 (CVE-2026-109618/19, 126714, 115560, 129289, 129538, 151113 y 109555)
 		if ( ! empty( $settings['waf_block_php2shell'] ) ) {
 			$upload_progress_name = function_exists( 'ini_get' ) ? (string) ini_get( 'session.upload_progress.name' ) : 'PHP_SESSION_UPLOAD_PROGRESS';
 			if ( '' === $upload_progress_name ) {
@@ -1274,12 +1373,17 @@ final class Solutiontech_Seguridad_Acceso {
 				$has_upload_progress = true;
 			}
 
-			// Verificación de anomalías en cabecera multipart/form-data y nombres de archivo en $_FILES (phpAfterShell / CVE-2026-126714 / CVE-2026-115560)
+			// Verificación de anomalías en cabecera multipart/form-data y nombres de archivo en $_FILES (phpAfterShell / CVE-2026-126714 / CVE-2026-115560 / CVE-2026-151113)
 			$raw_content_type        = isset( $_SERVER['CONTENT_TYPE'] ) && is_string( $_SERVER['CONTENT_TYPE'] ) ? (string) wp_unslash( $_SERVER['CONTENT_TYPE'] ) : '';
+			$raw_te_check            = isset( $_SERVER['HTTP_TRANSFER_ENCODING'] ) && is_string( $_SERVER['HTTP_TRANSFER_ENCODING'] ) ? strtolower( trim( (string) wp_unslash( $_SERVER['HTTP_TRANSFER_ENCODING'] ) ) ) : '';
 			$multipart_anomaly       = false;
+			$chunked_multipart_uaf   = false;
 			$object_injection_attack = false;
 			if ( false !== stripos( $raw_content_type, 'multipart/form-data' ) ) {
-				if ( preg_match( '/[\x00\r\n]|(?:\.\.\/|\.\.\\\\)/', $raw_content_type ) || substr_count( strtolower( $raw_content_type ), 'boundary=' ) > 1 ) {
+				if ( '' !== $raw_te_check && false !== strpos( $raw_te_check, 'chunked' ) ) {
+					$multipart_anomaly     = true;
+					$chunked_multipart_uaf = true;
+				} elseif ( preg_match( '/[\x00\r\n]|(?:\.\.\/|\.\.\\\\)/', $raw_content_type ) || substr_count( strtolower( $raw_content_type ), 'boundary=' ) > 1 ) {
 					$multipart_anomaly = true;
 				} elseif ( preg_match( '/boundary\s*=\s*([^\s;]+)/i', $raw_content_type, $bm ) ) {
 					$boundary = trim( $bm[1], '"\' ' );
@@ -1334,8 +1438,8 @@ final class Solutiontech_Seguridad_Acceso {
 				}
 			}
 
-			// Detección de cadenas de inyección de objetos PHP (Deserialization Gadget Chains) en peticiones públicas no autenticadas
-			if ( ! $object_injection_attack && ! is_user_logged_in() && ! ( defined( 'DOING_CRON' ) && DOING_CRON ) ) {
+			// Detección de cadenas de inyección de objetos PHP (Deserialization Gadget Chains) en peticiones públicas o usuarios sin privilegios (mitigación CVE-2026-115560 y CVE-2026-109555; admins/editores/uploaders ya están exentos arriba)
+			if ( ! $object_injection_attack && ! ( defined( 'DOING_CRON' ) && DOING_CRON ) ) {
 				if ( preg_match( '/(?:^|[^a-zA-Z0-9_])(?:O|C):\+?\d+:"[a-zA-Z_\\\\][a-zA-Z0-9_\\\\]*":\d+:\{/', $payload ) ) {
 					$object_injection_attack = true;
 				}
@@ -1393,8 +1497,11 @@ final class Solutiontech_Seguridad_Acceso {
 					$detected_vector = 'PHP-CGI PATH_INFO Out-of-Bounds / Traversal (CVE-2026-129538)';
 					$shield_tag      = 'PHP-CGI PATH_INFO Shield (CVE-2026-129538)';
 				} elseif ( $object_injection_attack ) {
-					$detected_vector = 'PHP Object Injection / Deserialization Chain (phpAfterShell / CVE-2026-115560)';
-					$shield_tag      = 'phpAfterShell / Session Deserialization (CVE-2026-126714 / CVE-2026-115560)';
+					$detected_vector = 'PHP Object Injection / Deserialization Chain (phpAfterShell / CVE-2026-115560 / CVE-2026-109555)';
+					$shield_tag      = 'phpAfterShell / Object Injection (CVE-2026-126714 / CVE-2026-109555)';
+				} elseif ( $chunked_multipart_uaf ) {
+					$detected_vector = 'Apache mod_php Chunked Multipart UAF (CVE-2026-151113)';
+					$shield_tag      = 'PHP Apache mod_php Chunked Multipart UAF (CVE-2026-151113)';
 				} elseif ( $multipart_anomaly ) {
 					$detected_vector = 'Multipart boundary / header anomaly';
 				}
@@ -1402,31 +1509,26 @@ final class Solutiontech_Seguridad_Acceso {
 				if ( ! empty( $settings['activity_log'] ) ) {
 					$this->append_audit_event(
 						'waf_blocked_request',
-						sprintf(
-							/* translators: %s: Shield identifier */
-							__( 'Firewall (WAF): intento de explotación PHP2Shell / phpAfterShell (%s) neutralizado.', 'solutiontech-seguridad-de-acceso' ),
-							$shield_tag
-						),
+						sprintf( 'Firewall (WAF): intento de explotación PHP2Shell / phpAfterShell (%s) neutralizado.', $shield_tag ),
 						'anonymous'
 					);
 				}
 				if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
-					/* translators: 1: Description, 2: IP Label, 3: IP value, 4: Route label, 5: Route value, 6: Vector label, 7: Vector value, 8: Date label, 9: Date value */
 					$alert_body = sprintf(
 						'<p>%1$s</p><ul><li><strong>%2$s:</strong> %3$s</li><li><strong>%4$s:</strong> %5$s</li><li><strong>%6$s:</strong> %7$s</li><li><strong>%8$s:</strong> %9$s</li></ul>',
-						esc_html__( 'El Firewall de Aplicación Web (Micro-WAF) ha neutralizado una solicitud con firma de ataque crítico al motor PHP (PHP2Shell / phpAfterShell / Request Smuggling).', 'solutiontech-seguridad-de-acceso' ),
-						esc_html__( 'Dirección IP', 'solutiontech-seguridad-de-acceso' ),
+						esc_html( 'El Firewall de Aplicación Web (Micro-WAF) ha neutralizado una solicitud con firma de ataque crítico al motor PHP (PHP2Shell / phpAfterShell / Request Smuggling).' ),
+						esc_html( 'Dirección IP' ),
 						esc_html( $ip ),
-						esc_html__( 'Ruta solicitada', 'solutiontech-seguridad-de-acceso' ),
+						esc_html( 'Ruta solicitada' ),
 						esc_html( $uri ),
-						esc_html__( 'Vector detectado', 'solutiontech-seguridad-de-acceso' ),
+						esc_html( 'Vector detectado' ),
 						esc_html( $detected_vector ),
-						esc_html__( 'Fecha / Hora', 'solutiontech-seguridad-de-acceso' ),
+						esc_html( 'Fecha / Hora' ),
 						esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
 					);
 					$this->send_security_alert_email(
 						'waf_blocked',
-						__( 'Alerta Crítica: Intento de explotación PHP RCE / Smuggling bloqueado por el WAF', 'solutiontech-seguridad-de-acceso' ),
+						'Alerta Crítica: Intento de explotación PHP RCE / Smuggling bloqueado por el WAF',
 						$alert_body,
 						$ip . '_php2shell',
 						'CRITICA'
@@ -1434,15 +1536,11 @@ final class Solutiontech_Seguridad_Acceso {
 				}
 				$this->maybe_auto_blacklist_ip(
 					$ip,
-					sprintf(
-						/* translators: %s: Shield identifier */
-						__( 'Intento de explotación crítica PHP RCE (%s)', 'solutiontech-seguridad-de-acceso' ),
-						$shield_tag
-					)
+					sprintf( 'Intento de explotación crítica PHP RCE (%s)', $shield_tag )
 				);
 				wp_die(
-					esc_html__( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Escudo Activo PHP2Shell / phpAfterShell / PHP-FPM).', 'solutiontech-seguridad-de-acceso' ),
-					esc_html__( 'Solicitud Bloqueada por WAF (403)', 'solutiontech-seguridad-de-acceso' ),
+					esc_html( 'Tu solicitud ha sido bloqueada por el Firewall de Seguridad de Solutiontech (Escudo Activo PHP2Shell / phpAfterShell / PHP-FPM).' ),
+					esc_html( 'Solicitud Bloqueada por WAF (403)' ),
 					array( 'response' => 403 )
 				);
 			}
@@ -1468,7 +1566,7 @@ final class Solutiontech_Seguridad_Acceso {
 				$c_operator = isset( $crule['operator'] ) ? $crule['operator'] : 'contains';
 				$c_value    = isset( $crule['value'] ) ? (string) $crule['value'] : '';
 				$c_action   = isset( $crule['action'] ) ? $crule['action'] : 'block';
-				$c_name     = ! empty( $crule['name'] ) ? $crule['name'] : __( 'Regla Personalizada', 'solutiontech-seguridad-de-acceso' );
+				$c_name     = ! empty( $crule['name'] ) ? $crule['name'] : 'Regla Personalizada';
 
 				if ( '' === $c_value ) {
 					continue;
@@ -1511,12 +1609,7 @@ final class Solutiontech_Seguridad_Acceso {
 					if ( ! empty( $settings['activity_log'] ) ) {
 						$this->append_audit_event(
 							'waf_blocked_request',
-							sprintf(
-								/* translators: 1: Rule name, 2: Action. */
-								__( 'Firewall (WAF Regla Personalizada): coincidencia con regla "%1$s" (Acción: %2$s).', 'solutiontech-seguridad-de-acceso' ),
-								$c_name,
-								$c_action
-							),
+							sprintf( 'Firewall (WAF Regla Personalizada): coincidencia con regla "%1$s" (Acción: %2$s).', $c_name, $c_action ),
 							'anonymous'
 						);
 					}
@@ -1525,21 +1618,17 @@ final class Solutiontech_Seguridad_Acceso {
 						if ( ( ! empty( $settings['email_alerts'] ) || ! empty( $settings['webhook_alerts'] ) ) && ! empty( $settings['email_alert_waf'] ) ) {
 							$this->send_security_alert_email(
 								'waf_blocked',
-								sprintf(
-									/* translators: %s: Rule name. */
-									__( 'Alerta WAF: Regla personalizada activada (%s)', 'solutiontech-seguridad-de-acceso' ),
-									$c_name
-								),
+								sprintf( 'Alerta WAF: Regla personalizada activada (%s)', $c_name ),
 								sprintf(
 									'<p>%s</p><ul><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li><li><strong>%s:</strong> %s</li></ul>',
-									esc_html__( 'El Firewall de Aplicación Web bloqueó una petición según una regla personalizada.', 'solutiontech-seguridad-de-acceso' ),
-									esc_html__( 'Regla', 'solutiontech-seguridad-de-acceso' ),
+									esc_html( 'El Firewall de Aplicación Web bloqueó una petición según una regla personalizada.' ),
+									esc_html( 'Regla' ),
 									esc_html( $c_name ),
-									esc_html__( 'Dirección IP', 'solutiontech-seguridad-de-acceso' ),
+									esc_html( 'Dirección IP' ),
 									esc_html( $ip ),
-									esc_html__( 'Ruta solicitada', 'solutiontech-seguridad-de-acceso' ),
+									esc_html( 'Ruta solicitada' ),
 									esc_html( $uri ),
-									esc_html__( 'Fecha / Hora', 'solutiontech-seguridad-de-acceso' ),
+									esc_html( 'Fecha / Hora' ),
 									esc_html( gmdate( 'Y-m-d H:i:s' ) . ' UTC' )
 								),
 								$ip . '_custom_rule',
@@ -1548,21 +1637,11 @@ final class Solutiontech_Seguridad_Acceso {
 						}
 						$this->maybe_auto_blacklist_ip(
 							$ip,
-							sprintf(
-								/* translators: %s: Rule name. */
-								__( 'Violación de regla WAF personalizada: %s', 'solutiontech-seguridad-de-acceso' ),
-								$c_name
-							)
+							sprintf( 'Violación de regla WAF personalizada: %s', $c_name )
 						);
 						wp_die(
-							esc_html(
-								sprintf(
-									/* translators: %s: Rule name. */
-									__( 'Tu solicitud ha sido bloqueada por una regla personalizada del Firewall de Seguridad (%s).', 'solutiontech-seguridad-de-acceso' ),
-									$c_name
-								)
-							),
-							esc_html__( 'Solicitud Bloqueada por WAF (403)', 'solutiontech-seguridad-de-acceso' ),
+							esc_html( sprintf( 'Tu solicitud ha sido bloqueada por una regla personalizada del Firewall de Seguridad (%s).', $c_name ) ),
+							esc_html( 'Solicitud Bloqueada por WAF (403)' ),
 							array( 'response' => 403 )
 						);
 					}
@@ -3030,12 +3109,7 @@ final class Solutiontech_Seguridad_Acceso {
 			if ( ! empty( $settings['activity_log'] ) ) {
 				$this->append_audit_event(
 					'geoip_blocked',
-					sprintf(
-						/* translators: 1: Country code, 2: Mode ('allow_list' or 'block_list'). */
-						__( 'Acceso bloqueado por restricción geográfica GeoIP (País detectado: %1$s, Modo: %2$s).', 'solutiontech-seguridad-de-acceso' ),
-						$country,
-						$mode
-					),
+					sprintf( 'Acceso bloqueado por restricción geográfica GeoIP (País detectado: %1$s, Modo: %2$s).', $country, $mode ),
 					'anonymous'
 				);
 			}
@@ -3043,8 +3117,8 @@ final class Solutiontech_Seguridad_Acceso {
 			status_header( 403 );
 			nocache_headers();
 			wp_die(
-				esc_html__( 'Acceso denegado: las políticas de seguridad de este sitio restringen el acceso desde tu país o región geográfica.', 'solutiontech-seguridad-de-acceso' ),
-				esc_html__( 'Acceso Restringido por GeoIP (403)', 'solutiontech-seguridad-de-acceso' ),
+				esc_html( 'Acceso denegado: las políticas de seguridad de este sitio restringen el acceso desde tu país o región geográfica.' ),
+				esc_html( 'Acceso Restringido por GeoIP (403)' ),
 				array( 'response' => 403 )
 			);
 		}
@@ -3758,9 +3832,13 @@ final class Solutiontech_Seguridad_Acceso {
 	}
 
 	public function audit_plugin_activated( $plugin = '', $network_wide = false ) {
+		$plugin_clean = sanitize_text_field( (string) $plugin );
 		/* translators: 1: plugin file, 2: optional network-wide suffix. */
-		$details = sprintf( __( 'Activó el plugin %1$s%2$s.', 'solutiontech-seguridad-de-acceso' ), sanitize_text_field( $plugin ), $network_wide ? __( ' en toda la red', 'solutiontech-seguridad-de-acceso' ) : '' );
-		$this->append_audit_event( 'plugin_activated', $details, sanitize_text_field( $plugin ) );
+		$details = sprintf( __( 'Activó el plugin %1$s%2$s.', 'solutiontech-seguridad-de-acceso' ), $plugin_clean, $network_wide ? __( ' en toda la red', 'solutiontech-seguridad-de-acceso' ) : '' );
+		$this->append_audit_event( 'plugin_activated', $details, $plugin_clean );
+		if ( '' !== $plugin_clean ) {
+			$this->record_plugin_provenance_event( $plugin_clean, 'activated' );
+		}
 	}
 
 	public function audit_plugin_deactivated( $plugin = '', $network_deactivating = false ) {
@@ -3770,7 +3848,6 @@ final class Solutiontech_Seguridad_Acceso {
 	}
 
 	public function audit_upgrader_complete( $upgrader = null, $options = array() ) {
-		unset( $upgrader );
 		if ( ! is_array( $options ) || empty( $options['type'] ) || empty( $options['action'] ) ) {
 			return;
 		}
@@ -3790,13 +3867,26 @@ final class Solutiontech_Seguridad_Acceso {
 				$objects = array_merge( $objects, array_map( 'sanitize_text_field', $options[ $multi_key ] ) );
 			}
 		}
-		$object = $objects ? implode( ', ', $objects ) : $type;
-		$label  = 'plugin' === $type ? __( 'plugin', 'solutiontech-seguridad-de-acceso' ) : __( 'tema', 'solutiontech-seguridad-de-acceso' );
-		$verb   = 'install' === $action ? __( 'Instaló', 'solutiontech-seguridad-de-acceso' ) : __( 'Actualizó', 'solutiontech-seguridad-de-acceso' );
+		if ( 'plugin' === $type && empty( $objects ) && is_object( $upgrader ) && method_exists( $upgrader, 'plugin_info' ) ) {
+			$resolved_plugin = $upgrader->plugin_info();
+			if ( is_string( $resolved_plugin ) && '' !== $resolved_plugin ) {
+				$objects[] = sanitize_text_field( $resolved_plugin );
+			}
+		}
+		$objects = array_values( array_unique( $objects ) );
+		$object  = $objects ? implode( ', ', $objects ) : $type;
+		$label   = 'plugin' === $type ? __( 'plugin', 'solutiontech-seguridad-de-acceso' ) : __( 'tema', 'solutiontech-seguridad-de-acceso' );
+		$verb    = 'install' === $action ? __( 'Instaló', 'solutiontech-seguridad-de-acceso' ) : __( 'Actualizó', 'solutiontech-seguridad-de-acceso' );
 		/* translators: 1: action performed, 2: component type, 3: component identifier. */
 		$this->append_audit_event( $type . '_' . $action, sprintf( __( '%1$s %2$s: %3$s.', 'solutiontech-seguridad-de-acceso' ), $verb, $label, $object ), $object );
-		if ( 'plugin' === $type && function_exists( 'wp_clean_plugins_cache' ) ) {
-			wp_clean_plugins_cache( true );
+
+		if ( 'plugin' === $type ) {
+			foreach ( $objects as $p_file ) {
+				$this->record_plugin_provenance_event( $p_file, 'install' === $action ? 'installed' : 'updated' );
+			}
+			if ( function_exists( 'wp_clean_plugins_cache' ) ) {
+				wp_clean_plugins_cache( true );
+			}
 		}
 	}
 
@@ -5770,7 +5860,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		$value    = is_array( $value ) ? $value : array();
 		$defaults = self::defaults();
 		$clean    = $defaults;
-		$checkboxes = array( 'enable_login_protection', 'limit_attempts', 'progressive_lockout', 'generic_errors', 'instant_lockout_forbidden_usernames', 'recaptcha_v3_enable', 'recaptcha_v3_lostpassword', 'turnstile_enable', 'turnstile_lostpassword', 'two_factor_enabled', 'enforce_strong_passwords', 'block_pwned_passwords', 'webauthn_enabled', 'woocommerce_2fa_compat', 'fim_enabled', 'waf_enabled', 'waf_block_sqli', 'waf_block_xss', 'waf_block_lfi', 'waf_block_scanners', 'waf_block_php2shell', 'waf_auto_blacklist', 'force_autoupdate_plugins', 'force_autoupdate_themes', 'force_autoupdate_core', 'geoip_enabled', 'security_headers_enabled', 'header_x_content_type_options', 'header_hsts', 'block_enumeration', 'protect_rest_users', 'disable_xmlrpc', 'hide_wp_version', 'remove_discovery_tags', 'disable_file_edit', 'disallow_file_mods', 'watchdog_rogue_admin', 'email_alert_admin_created', 'scan_mu_plugins', 'ghost_admin_sentinel', 'protect_critical_options', 'honeypot_protection', 'disable_pingbacks', 'honeypot_time_gate', 'activity_log', 'block_comments_posts', 'block_comments_pages', 'block_new_users', 'allow_admin_user_creation', 'allow_woocommerce_registration', 'email_alerts', 'webhook_alerts', 'email_alert_brute_force', 'email_alert_waf', 'email_alert_core_compromise', 'email_alert_suspicious_files', 'scheduled_reports_enabled', 'protect_images', 'protect_text', 'block_context_menu', 'block_image_drag', 'block_copy_shortcuts', 'exclude_admins', 'catalog_disable_store', 'catalog_mode_admins', 'catalog_hide_variations', 'delete_data_on_uninstall', 'session_single_login', 'session_new_device_alert', 'monitor_404', 'monitor_404_ignore_bots' );
+		$checkboxes = array( 'enable_login_protection', 'limit_attempts', 'progressive_lockout', 'generic_errors', 'instant_lockout_forbidden_usernames', 'recaptcha_v3_enable', 'recaptcha_v3_lostpassword', 'turnstile_enable', 'turnstile_lostpassword', 'two_factor_enabled', 'enforce_strong_passwords', 'block_pwned_passwords', 'webauthn_enabled', 'woocommerce_2fa_compat', 'fim_enabled', 'waf_enabled', 'waf_block_sqli', 'waf_block_xss', 'waf_block_lfi', 'waf_block_scanners', 'waf_block_php2shell', 'waf_block_sensitive_paths', 'waf_block_php_wrappers', 'waf_auto_blacklist', 'force_autoupdate_plugins', 'force_autoupdate_themes', 'force_autoupdate_core', 'fix_upgrader_folder_exists', 'geoip_enabled', 'security_headers_enabled', 'header_x_content_type_options', 'header_hsts', 'block_enumeration', 'protect_rest_users', 'disable_xmlrpc', 'hide_wp_version', 'remove_discovery_tags', 'disable_file_edit', 'disallow_file_mods', 'watchdog_rogue_admin', 'email_alert_admin_created', 'scan_mu_plugins', 'mu_watchdog_enabled', 'mu_auto_quarantine_critical', 'malware_scheduled_scan', 'ghost_admin_sentinel', 'protect_critical_options', 'honeypot_protection', 'disable_pingbacks', 'honeypot_time_gate', 'activity_log', 'block_comments_posts', 'block_comments_pages', 'block_new_users', 'allow_admin_user_creation', 'allow_woocommerce_registration', 'email_alerts', 'webhook_alerts', 'email_alert_brute_force', 'email_alert_waf', 'email_alert_core_compromise', 'email_alert_suspicious_files', 'scheduled_reports_enabled', 'protect_images', 'protect_text', 'block_context_menu', 'block_image_drag', 'block_copy_shortcuts', 'exclude_admins', 'catalog_disable_store', 'catalog_mode_admins', 'catalog_hide_variations', 'delete_data_on_uninstall', 'session_single_login', 'session_new_device_alert', 'monitor_404', 'monitor_404_ignore_bots' );
 		foreach ( $checkboxes as $key ) {
 			$clean[ $key ] = empty( $value[ $key ] ) ? 0 : 1;
 		}
@@ -6315,11 +6405,25 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				'target'  => '#st-card-waf',
 			),
 			array(
-				'label'   => __( 'Escudo Activo PHP2Shell y phpAfterShell', 'solutiontech-seguridad-de-acceso' ),
+				'label'   => __( 'Escudo Activo PHP2Shell, phpAfterShell y Parches PHP Dic 2026', 'solutiontech-seguridad-de-acceso' ),
 				'enabled' => ! empty( $settings['waf_block_php2shell'] ),
-				'note'    => __( 'Protege el motor PHP frente a explotación RCE por upload progress, deserialización de sesiones, PHP-FPM Request Smuggling y PATH_INFO.', 'solutiontech-seguridad-de-acceso' ),
+				'note'    => __( 'Protege el motor PHP frente a explotación RCE por upload progress, deserialización, PHP-FPM Request Smuggling, chunked multipart UAF (CVE-2026-151113) y PATH_INFO.', 'solutiontech-seguridad-de-acceso' ),
 				'section' => 'hardening',
 				'target'  => '#st-card-waf',
+			),
+			array(
+				'label'   => __( 'Escudo de Rutas Sensibles y Wrappers PHP (CVE-2026-119977)', 'solutiontech-seguridad-de-acceso' ),
+				'enabled' => ! empty( $settings['waf_block_sensitive_paths'] ) && ! empty( $settings['waf_block_php_wrappers'] ),
+				'note'    => __( 'Bloquea accesos a /wp-content/upgrade/, setup-config.php, /uploads/*.php, .env/.git y flujos php://filter o phar://.', 'solutiontech-seguridad-de-acceso' ),
+				'section' => 'hardening',
+				'target'  => '#st-card-waf',
+			),
+			array(
+				'label'   => __( 'Analizador Profundo de Malware y Centinela HMAC de MU-Plugins', 'solutiontech-seguridad-de-acceso' ),
+				'enabled' => ! empty( $settings['mu_watchdog_enabled'] ) && ! empty( $settings['scan_mu_plugins'] ),
+				'note'    => __( 'Audita scripts ofuscados, entropía de Shannon, base de datos e instalaciones no autorizadas en /wp-content/mu-plugins/.', 'solutiontech-seguridad-de-acceso' ),
+				'section' => 'malware',
+				'target'  => '#st-card-mu-watchdog',
 			),
 			array(
 				'label'   => __( 'Integridad del Core de WordPress', 'solutiontech-seguridad-de-acceso' ),
@@ -7221,20 +7325,51 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			);
 		}
 
-		// 2. Inspección heurística y de firmas en /wp-content/mu-plugins/
-		if ( ! empty( $settings['scan_mu_plugins'] ) ) {
+		// 2. Inspección profunda y Centinela HMAC en /wp-content/mu-plugins/
+		if ( ! empty( $settings['scan_mu_plugins'] ) || ! empty( $settings['mu_watchdog_enabled'] ) ) {
 			$mu_scan = $this->scan_mu_plugins_for_threats();
+
+			// Cuarentena automática opcional únicamente para MU-Plugins no autorizados con puntuación crítica (>= 90).
+			$auto_quarantined = array();
+			if ( ! empty( $settings['mu_auto_quarantine_critical'] ) && ! empty( $mu_scan['files'] ) && class_exists( 'Solutiontech_Seguridad_Acceso_FIM' ) ) {
+				foreach ( $mu_scan['files'] as $mf ) {
+					$trust = isset( $mf['trust_state'] ) ? $mf['trust_state'] : '';
+					$score = isset( $mf['risk_score'] ) ? (int) $mf['risk_score'] : 0;
+					if ( 'own_bridge' !== $trust && 'approved' !== $trust && $score >= 90 && ! empty( $mf['rel_path'] ) ) {
+						$q_res = Solutiontech_Seguridad_Acceso_FIM::instance()->quarantine_file(
+							$mf['rel_path'],
+							__( 'Cuarentena automática: MU-Plugin malicioso crítico detectado por el analizador.', 'solutiontech-seguridad-de-acceso' )
+						);
+						if ( ! is_wp_error( $q_res ) ) {
+							$auto_quarantined[] = $mf['rel_path'];
+						}
+					}
+				}
+				if ( ! empty( $auto_quarantined ) ) {
+					delete_transient( 'solutiontech_mu_watchdog_cache' );
+					$this->append_audit_event(
+						'file_quarantined',
+						sprintf(
+							/* translators: %s: comma-separated list of auto-quarantined MU-plugin paths */
+							__( 'Cuarentena automática: aislados MU-Plugins maliciosos críticos (%s).', 'solutiontech-seguridad-de-acceso' ),
+							implode( ', ', $auto_quarantined )
+						),
+						'mu_watchdog'
+					);
+				}
+			}
+
 			if ( 'danger' === $mu_scan['status'] && ! empty( $mu_scan['threats'] ) ) {
 				if ( ! empty( $settings['email_alert_suspicious_files'] ) ) {
 					$threat_list_html = '<ul style="margin: 10px 0; padding-left: 20px;">';
-					foreach ( $mu_scan['threats'] as $threat ) {
+					foreach ( array_slice( $mu_scan['threats'], 0, 20 ) as $threat ) {
 						$threat_list_html .= '<li style="color: #b91c1c; font-family: monospace;"><strong>' . esc_html( $threat['file'] ) . '</strong>: ' . esc_html( $threat['label'] ) . '</li>';
 					}
 					$threat_list_html .= '</ul>';
 
 					$body = sprintf(
 						/* translators: 1: number of threats, 2: HTML list of threats. */
-						__( '<p><strong>¡PELIGRO CRÍTICO: Webshell o Puerta Trasera Detectada!</strong></p><p>El escáner automático de Solutiontech detectó <strong>%1$d amenaza(s) crítica(s) de código malicioso</strong> dentro de la carpeta de extensiones obligatorias <code>/wp-content/mu-plugins/</code>:</p>%2$s<p>Los archivos en <code>mu-plugins</code> se ejecutan automáticamente en cada petición de WordPress. Te recomendamos inspeccionar inmediatamente el servidor y eliminar los archivos sospechosos desde el panel de Diagnóstico o vía SFTP/SSH.</p>', 'solutiontech-seguridad-de-acceso' ),
+						__( '<p><strong>¡PELIGRO CRÍTICO: Webshell o Puerta Trasera Detectada!</strong></p><p>El escáner automático de Solutiontech detectó <strong>%1$d amenaza(s) crítica(s) de código malicioso</strong> dentro de la carpeta de extensiones obligatorias <code>/wp-content/mu-plugins/</code>:</p>%2$s<p>Los archivos en <code>mu-plugins</code> se ejecutan automáticamente en cada petición de WordPress. Te recomendamos inspeccionar inmediatamente el servidor y aislar los archivos sospechosos desde la pestaña Escáner Malware.</p>', 'solutiontech-seguridad-de-acceso' ),
 						count( $mu_scan['threats'] ),
 						$threat_list_html
 					);
@@ -7256,6 +7391,42 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						count( $mu_scan['threats'] )
 					),
 					'mu_plugins_scanner'
+				);
+			} elseif ( ! empty( $mu_scan['unauthorized_files'] ) ) {
+				$unauth_names = array();
+				foreach ( $mu_scan['unauthorized_files'] as $uf ) {
+					if ( ! empty( $uf['rel_path'] ) ) {
+						$unauth_names[] = $uf['rel_path'];
+					}
+				}
+				if ( ! empty( $unauth_names ) ) {
+					$this->append_audit_event(
+						'mu_plugin_unauthorized',
+						sprintf(
+							/* translators: %s: comma-separated list of unauthorized MU-plugin paths */
+							__( 'Centinela MU-Plugins: detectados archivos nuevos o modificados fuera de la lista blanca HMAC (%s).', 'solutiontech-seguridad-de-acceso' ),
+							implode( ', ', array_slice( $unauth_names, 0, 10 ) )
+						),
+						'mu_watchdog'
+					);
+				}
+			}
+		}
+
+		// 2.5. Analizador profundo programado (MU-Plugins, Uploads, Upgrade, Raíz y Base de Datos).
+		if ( ! empty( $settings['malware_scheduled_scan'] ) && class_exists( 'Solutiontech_Seguridad_Acceso_Malware_Scanner' ) ) {
+			$deep_report = Solutiontech_Seguridad_Acceso_Malware_Scanner::instance()->run_scan( 'quick' );
+			if ( ! empty( $deep_report['critical_count'] ) || ! empty( $deep_report['high_count'] ) ) {
+				$this->append_audit_event(
+					'malware_detected',
+					sprintf(
+						/* translators: 1: critical findings count, 2: high findings count, 3: files scanned */
+						__( 'Escáner de Malware programado: %1$d hallazgo(s) críticos y %2$d altos en %3$d archivos analizados.', 'solutiontech-seguridad-de-acceso' ),
+						(int) $deep_report['critical_count'],
+						(int) $deep_report['high_count'],
+						(int) $deep_report['files_scanned']
+					),
+					'malware_scanner'
 				);
 			}
 		}
@@ -7792,6 +7963,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 						<p class="st-nav-group"><?php esc_html_e( 'Supervisión y Red Global', 'solutiontech-seguridad-de-acceso' ); ?></p>
 						<button type="button" class="st-nav-item" data-st-nav="threats"><span class="dashicons dashicons-shield" aria-hidden="true"></span><?php esc_html_e( 'Centro de Amenazas', 'solutiontech-seguridad-de-acceso' ); ?></button>
+						<button type="button" class="st-nav-item" data-st-nav="malware"><span class="dashicons dashicons-bug" aria-hidden="true"></span><?php esc_html_e( 'Escáner Malware', 'solutiontech-seguridad-de-acceso' ); ?></button>
 						<button type="button" class="st-nav-item" data-st-nav="cve"><span class="dashicons dashicons-search" aria-hidden="true"></span><?php esc_html_e( 'Escáner CVE', 'solutiontech-seguridad-de-acceso' ); ?></button>
 						<button type="button" class="st-nav-item" data-st-nav="agency"><span class="dashicons dashicons-networking" aria-hidden="true"></span><?php esc_html_e( 'Red Agencia', 'solutiontech-seguridad-de-acceso' ); ?></button>
 						<button type="button" class="st-nav-item" data-st-nav="activity"><span class="dashicons dashicons-list-view" aria-hidden="true"></span><?php esc_html_e( 'Actividad', 'solutiontech-seguridad-de-acceso' ); ?></button>
@@ -7893,6 +8065,24 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				<div class="notice notice-info is-dismissible inline"><p><?php esc_html_e( 'Registro de violaciones Content-Security-Policy (CSP) vaciado.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
 			<?php elseif ( 'sql_migrated' === $st_notice ) : ?>
 				<div class="notice notice-success is-dismissible inline"><p><?php esc_html_e( 'Esquema de tablas SQL dedicadas verificado y optimizado.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'malware_scanned' === $st_notice ) : ?>
+				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( '¡Escaneo de scripts y código malicioso completado!', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Revisa el detalle de hallazgos, puntuaciones de riesgo e inventario de MU-Plugins abajo.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'mu_approved' === $st_notice ) : ?>
+				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( 'MU-Plugin autorizado y sellado con HMAC-SHA256.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Si este archivo cambia en el futuro, el centinela volverá a alertar automáticamente.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'mu_sealed' === $st_notice ) : ?>
+				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( 'Línea base HMAC-SHA256 de /wp-content/mu-plugins/ sellada correctamente.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Cualquier archivo nuevo o alterado en esta carpeta disparará una alerta inmediata en el panel.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'finding_ignored' === $st_notice ) : ?>
+				<div class="notice notice-info is-dismissible inline"><p><?php esc_html_e( 'Hallazgo marcado como falso positivo para su hash SHA-256 actual. Si el archivo se modifica volverá a ser analizado.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'ignores_cleared' === $st_notice ) : ?>
+				<div class="notice notice-info is-dismissible inline"><p><?php esc_html_e( 'Lista de falsos positivos ignorados restablecida.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'orphan_folder_deleted' === $st_notice ) : ?>
+				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( 'Carpeta residual eliminada correctamente.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Ya puedes instalar el plugin o tema desde el repositorio oficial sin el error de carpeta de destino existente.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'upgrade_dir_cleaned' === $st_notice ) : ?>
+				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( 'Directorio /wp-content/upgrade/ limpiado correctamente.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'Se eliminaron los restos temporales de actualizaciones fallidas (también cierra el vector residual CVE-2026-119977).', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'plugin_deleted' === $st_notice ) : ?>
+				<div class="notice notice-success is-dismissible inline"><p><strong><?php esc_html_e( 'Plugin eliminado permanentemente del servidor.', 'solutiontech-seguridad-de-acceso' ); ?></strong> <?php esc_html_e( 'La operación quedó registrada en el Audit Log de seguridad.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
+			<?php elseif ( 'plugin_deactivated' === $st_notice ) : ?>
+				<div class="notice notice-info is-dismissible inline"><p><?php esc_html_e( 'Plugin desactivado correctamente.', 'solutiontech-seguridad-de-acceso' ); ?></p></div>
 			<?php elseif ( 'file_preview' === $st_notice ) : ?>
 				<?php
 				$preview_data = get_transient( 'solutiontech_file_preview_' . get_current_user_id() );
@@ -8275,7 +8465,9 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<?php $this->toggle( 'waf_block_xss', __( 'Filtro de Cross-Site Scripting (XSS)', 'solutiontech-seguridad-de-acceso' ), __( 'Bloquea inyecciones de código HTML/JavaScript malicioso en parámetros públicos.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_block_xss'] ); ?>
 						<?php $this->toggle( 'waf_block_lfi', __( 'Filtro de Inclusión de Archivos y Ejecución (LFI / Path Traversal / RCE)', 'solutiontech-seguridad-de-acceso' ), __( 'Impide la navegación entre directorios del servidor (../) y llamadas a funciones de sistema en peticiones.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_block_lfi'] ); ?>
 						<?php $this->toggle( 'waf_block_scanners', __( 'Bloquear herramientas de escaneo y bots maliciosos', 'solutiontech-seguridad-de-acceso' ), __( 'Detecta y bloquea User-Agents de escáneres automáticos conocidos como SQLMap, WPScan, Nikto y Acunetix.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_block_scanners'] ); ?>
-						<?php $this->toggle( 'waf_block_php2shell', __( 'Escudo Activo PHP2Shell, phpAfterShell y PHP-FPM (CVE-2026-109618/19, 126714, 115560, 129289)', 'solutiontech-seguridad-de-acceso' ), __( 'Intercepta vectores de ataque críticos contra el motor PHP: abuso de session.upload_progress, inyección de objetos en sesiones y cargas multipart, PHP-FPM HTTP Request Smuggling y anomalías PATH_INFO en php-cgi.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_block_php2shell'] ); ?>
+						<?php $this->toggle( 'waf_block_php2shell', __( 'Escudo Activo PHP2Shell, phpAfterShell y Parches PHP Dic 2026 (CVE-2026-109618/19, 126714, 129289, 151113, 109555)', 'solutiontech-seguridad-de-acceso' ), __( 'Intercepta vectores de ataque críticos contra el motor PHP: abuso de session.upload_progress, inyección de objetos/deserialización (incluso desde usuarios sin privilegios), PHP-FPM Request Smuggling, cargas multipart/form-data en modo chunked (mod_php UAF CVE-2026-151113) y anomalías PATH_INFO en php-cgi.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_block_php2shell'] ); ?>
+						<?php $this->toggle( 'waf_block_sensitive_paths', __( 'Escudo de Rutas Sensibles y Upgrade-Window RCE (CVE-2026-119977 CISA KEV)', 'solutiontech-seguridad-de-acceso' ), __( 'Bloquea accesos HTTP no autorizados a /wp-content/upgrade/, wp-admin/setup-config.php, install.php, scripts .php en /wp-content/uploads/ y archivos expuestos (.env, .git, wp-config.bak, debug.log).', 'solutiontech-seguridad-de-acceso' ), ! empty( $settings['waf_block_sensitive_paths'] ) ); ?>
+						<?php $this->toggle( 'waf_block_php_wrappers', __( 'Bloqueo de PHP Stream Wrappers peligrosos (CVE-2026-87902 / LFI-to-RCE)', 'solutiontech-seguridad-de-acceso' ), __( 'Neutraliza intentos de inclusión o ejecución remota mediante php://filter, php://input, phar://, expect://, zip:// o data://text en parámetros públicos.', 'solutiontech-seguridad-de-acceso' ), ! empty( $settings['waf_block_php_wrappers'] ) ); ?>
 						<?php $this->toggle( 'waf_auto_blacklist', __( 'Lista Negra automática ante ataques críticos (SQLi / RCE / Scanners)', 'solutiontech-seguridad-de-acceso' ), __( 'Añade automáticamente a la Lista Negra permanente la dirección IP atacante cuando se detecta un intento de Inyección SQL, Path Traversal / RCE o herramientas automatizadas.', 'solutiontech-seguridad-de-acceso' ), $settings['waf_auto_blacklist'] ); ?>
 
 						<div class="st-section-divider" style="margin: 24px 0 16px; border-top: 1px solid #e2e8f0;"></div>
@@ -8658,6 +8850,9 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 							</div>
 						</div>
 						<?php $this->toggle( 'fim_enabled', __( 'Activar escaneo automático diario de integridad (FIM SHA-256)', 'solutiontech-seguridad-de-acceso' ), __( 'Detecta modificaciones inesperadas en wp-config.php, .htaccess, index.php, plugins y temas enviando alerta automática.', 'solutiontech-seguridad-de-acceso' ), ! empty( $settings['fim_enabled'] ) ); ?>
+						<?php $this->toggle( 'mu_watchdog_enabled', __( 'Centinela HMAC continuo de /wp-content/mu-plugins/', 'solutiontech-seguridad-de-acceso' ), __( 'Vigila la aparición o alteración de plugins must-use no autorizados frente a la lista blanca sellada y muestra una alerta inmediata en el escritorio de WordPress.', 'solutiontech-seguridad-de-acceso' ), ! empty( $settings['mu_watchdog_enabled'] ) ); ?>
+						<?php $this->toggle( 'malware_scheduled_scan', __( 'Escaneo automático diario de scripts y código malicioso', 'solutiontech-seguridad-de-acceso' ), __( 'Analiza diariamente mu-plugins, /uploads/, /upgrade/, raíz (.htaccess/wp-config.php) e inyecciones de scripts en base de datos.', 'solutiontech-seguridad-de-acceso' ), ! empty( $settings['malware_scheduled_scan'] ) ); ?>
+						<?php $this->toggle( 'mu_auto_quarantine_critical', __( 'Cuarentena automática de MU-Plugins maliciosos críticos (Opcional)', 'solutiontech-seguridad-de-acceso' ), __( 'Si el escaneo programado detecta un archivo no autorizado en /wp-content/mu-plugins/ con firma crítica de backdoor/webshell (puntuación >= 90), lo aísla automáticamente en la Bóveda de Cuarentena.', 'solutiontech-seguridad-de-acceso' ), ! empty( $settings['mu_auto_quarantine_critical'] ) ); ?>
 						<label>
 							<span><?php esc_html_e( 'Umbral de inactividad para auditoría de Administradores (días)', 'solutiontech-seguridad-de-acceso' ); ?></span>
 							<input type="number" min="7" max="3650" name="<?php echo esc_attr( self::OPTION_SETTINGS . '[inactive_admin_days]' ); ?>" value="<?php echo esc_attr( (string) absint( isset( $settings['inactive_admin_days'] ) ? $settings['inactive_admin_days'] : 90 ) ); ?>">
@@ -8669,6 +8864,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<?php $this->toggle( 'force_autoupdate_core', __( 'Actualizaciones automáticas del Core de WordPress (Parches de seguridad)', 'solutiontech-seguridad-de-acceso' ), __( 'Garantiza que los parches de seguridad y mantenimiento del núcleo de WordPress se apliquen de forma inmediata en segundo plano.', 'solutiontech-seguridad-de-acceso' ), $settings['force_autoupdate_core'] ); ?>
 						<?php $this->toggle( 'force_autoupdate_plugins', __( 'Forzar actualización automática de todos los plugins', 'solutiontech-seguridad-de-acceso' ), __( 'Aplica la directiva nativa de WordPress para mantener todos los plugins instalados siempre en su última versión segura.', 'solutiontech-seguridad-de-acceso' ), $settings['force_autoupdate_plugins'] ); ?>
 						<?php $this->toggle( 'force_autoupdate_themes', __( 'Forzar actualización automática de temas', 'solutiontech-seguridad-de-acceso' ), __( 'Aplica la directiva nativa de WordPress para que los temas instalados se actualicen automáticamente sin intervención manual.', 'solutiontech-seguridad-de-acceso' ), $settings['force_autoupdate_themes'] ); ?>
+						<?php $this->toggle( 'fix_upgrader_folder_exists', __( 'Resolver automáticamente el error «La carpeta de destino ya existe» al instalar plugins/temas', 'solutiontech-seguridad-de-acceso' ), __( 'Si quedó una carpeta residual, incompleta o inactiva tras una instalación/actualización fallida, la limpia de forma segura antes de copiar el nuevo paquete del repositorio oficial (nunca sobrescribe plugins o temas activos ni reemplaza subidas ZIP válidas).', 'solutiontech-seguridad-de-acceso' ), ! empty( $settings['fix_upgrader_folder_exists'] ) ); ?>
 					</section>
 
 					<section id="st-card-content-protection" class="st-card st-card-wide" data-st-panel="content" data-st-settings-panel>
@@ -8898,6 +9094,617 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				</div>
 			</section>
 
+			<?php $orphan_scan = $this->scan_orphan_upgrader_folders(); ?>
+			<section id="st-card-upgrader-cleaner" class="st-card st-card-wide st-logs-card" data-st-panel="tools">
+				<div class="st-card-head">
+					<div>
+						<h2><?php esc_html_e( 'Reparador de Instalaciones: «La carpeta de destino ya existe»', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+						<p><?php esc_html_e( 'Detecta y elimina carpetas residuales o corruptas en /wp-content/plugins/, /wp-content/themes/ y restos temporales en /wp-content/upgrade/ que impiden instalar plugins desde el repositorio oficial.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					</div>
+					<span class="st-badge <?php echo ( empty( $orphan_scan['plugins'] ) && empty( $orphan_scan['themes'] ) && empty( $orphan_scan['upgrade'] ) ) ? 'st-ok' : ''; ?>">
+						<?php echo ( empty( $orphan_scan['plugins'] ) && empty( $orphan_scan['themes'] ) && empty( $orphan_scan['upgrade'] ) ) ? esc_html__( 'Sin carpetas conflictivas', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Restos detectados', 'solutiontech-seguridad-de-acceso' ); ?>
+					</span>
+				</div>
+				<div class="st-notice-soft" style="margin-bottom:14px; border-left-color:<?php echo ! empty( $settings['fix_upgrader_folder_exists'] ) ? '#16a34a' : '#d97706'; ?>;">
+					<strong><?php esc_html_e( 'Autoreparación en tiempo real:', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+					<?php
+					if ( ! empty( $settings['fix_upgrader_folder_exists'] ) ) {
+						esc_html_e( 'Activa. Cuando instales un plugin o tema desde el repositorio de WordPress.org y exista una carpeta residual inactiva o corrupta con el mismo nombre, Solutiontech la limpiará automáticamente para que la instalación finalice con éxito.', 'solutiontech-seguridad-de-acceso' );
+					} else {
+						esc_html_e( 'Desactivada. Puedes activarla en Protección del sitio > Actualizaciones Automáticas.', 'solutiontech-seguridad-de-acceso' );
+					}
+					?>
+				</div>
+
+				<?php if ( ! empty( $orphan_scan['plugins'] ) || ! empty( $orphan_scan['themes'] ) ) : ?>
+					<h3 style="margin:0 0 8px;font-size:14px;"><?php esc_html_e( 'Carpetas huérfanas o corruptas detectadas (sin cabecera válida)', 'solutiontech-seguridad-de-acceso' ); ?></h3>
+					<div class="st-table-wrap" style="margin-bottom:16px;">
+						<table class="widefat striped">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'Tipo', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Carpeta', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Motivo', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th style="text-align:right;"><?php esc_html_e( 'Acción', 'solutiontech-seguridad-de-acceso' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( array_merge( $orphan_scan['plugins'], $orphan_scan['themes'] ) as $orph ) : ?>
+									<tr>
+										<td><span class="st-badge"><?php echo 'theme' === $orph['type'] ? esc_html__( 'Tema', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Plugin', 'solutiontech-seguridad-de-acceso' ); ?></span></td>
+										<td><code><?php echo esc_html( $orph['rel_path'] ); ?></code></td>
+										<td><?php echo esc_html( $orph['reason'] ); ?></td>
+										<td style="text-align:right;">
+											<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return window.confirm('<?php echo esc_js( __( '¿Eliminar permanentemente esta carpeta residual incompleta para desbloquear la instalación?', 'solutiontech-seguridad-de-acceso' ) ); ?>');">
+												<input type="hidden" name="action" value="solutiontech_seguridad_acceso_delete_orphan_folder">
+												<input type="hidden" name="folder_type" value="<?php echo esc_attr( $orph['type'] ); ?>">
+												<input type="hidden" name="folder_name" value="<?php echo esc_attr( $orph['name'] ); ?>">
+												<?php wp_nonce_field( 'solutiontech_seguridad_acceso_delete_orphan_folder' ); ?>
+												<button type="submit" class="button button-small st-danger-action"><?php esc_html_e( 'Eliminar carpeta residual', 'solutiontech-seguridad-de-acceso' ); ?></button>
+											</form>
+										</td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+				<?php else : ?>
+					<p class="description" style="margin-bottom:14px;"><?php esc_html_e( 'No se detectaron carpetas huérfanas o rotas en /wp-content/plugins/ ni en /wp-content/themes/.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+				<?php endif; ?>
+
+				<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
+					<div>
+						<strong><?php esc_html_e( 'Restos temporales en /wp-content/upgrade/', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+						<p class="description" style="margin:2px 0 0;">
+							<?php
+							if ( empty( $orphan_scan['upgrade'] ) ) {
+								esc_html_e( 'Directorio /wp-content/upgrade/ limpio (0 restos temporales).', 'solutiontech-seguridad-de-acceso' );
+							} else {
+								echo esc_html(
+									sprintf(
+										/* translators: %d: count of residual upgrade entries */
+										__( 'Se detectaron %d elemento(s) temporales residuales en /wp-content/upgrade/. Limpiarlos evita errores al descomprimir y elimina vectores CVE-2026-119977.', 'solutiontech-seguridad-de-acceso' ),
+										count( $orphan_scan['upgrade'] )
+									)
+								);
+							}
+							?>
+						</p>
+					</div>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="solutiontech_seguridad_acceso_clean_upgrade_dir">
+						<?php wp_nonce_field( 'solutiontech_seguridad_acceso_clean_upgrade_dir' ); ?>
+						<button type="submit" class="button button-secondary"<?php echo empty( $orphan_scan['upgrade'] ) ? ' disabled="disabled"' : ''; ?>><?php esc_html_e( 'Limpiar /wp-content/upgrade/', 'solutiontech-seguridad-de-acceso' ); ?></button>
+					</form>
+				</div>
+			</section>
+
+			<?php $installed_plugins_inv = $this->get_installed_plugins_inventory(); ?>
+			<section id="st-card-installed-plugins" class="st-card st-card-wide st-logs-card" data-st-panel="tools">
+				<div class="st-card-head">
+					<div>
+						<h2><?php esc_html_e( 'Inventario Forense de Plugins Instalados y Auditoría de Origen', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+						<p><?php esc_html_e( 'Lista todos los plugins instalados en el servidor, quién los instaló o activó, el método de instalación (Repositorio, ZIP, WP-CLI o SFTP/Disco) y permite desactivarlos o eliminarlos de forma segura.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					</div>
+					<span class="st-badge st-ok">
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %d: count of installed plugins */
+								__( '%d plugin(s)', 'solutiontech-seguridad-de-acceso' ),
+								count( $installed_plugins_inv )
+							)
+						);
+						?>
+					</span>
+				</div>
+
+				<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+					<div style="display:flex; gap:6px; flex-wrap:wrap;" id="st-plugins-inv-filters">
+						<button type="button" class="button button-small button-primary" data-st-pfilter="all"><?php esc_html_e( 'Todos', 'solutiontech-seguridad-de-acceso' ); ?></button>
+						<button type="button" class="button button-small" data-st-pfilter="active"><?php esc_html_e( 'Activos', 'solutiontech-seguridad-de-acceso' ); ?></button>
+						<button type="button" class="button button-small" data-st-pfilter="inactive"><?php esc_html_e( 'Inactivos', 'solutiontech-seguridad-de-acceso' ); ?></button>
+						<button type="button" class="button button-small" data-st-pfilter="external"><?php esc_html_e( 'Externos / SFTP', 'solutiontech-seguridad-de-acceso' ); ?></button>
+					</div>
+					<input type="search" id="st-plugins-inv-search" class="regular-text" style="max-width:260px;" placeholder="<?php esc_attr_e( 'Buscar plugin, autor o usuario...', 'solutiontech-seguridad-de-acceso' ); ?>">
+				</div>
+
+				<?php if ( empty( $installed_plugins_inv ) ) : ?>
+					<div class="st-empty"><?php esc_html_e( 'No se encontraron plugins instalados en /wp-content/plugins/.', 'solutiontech-seguridad-de-acceso' ); ?></div>
+				<?php else : ?>
+					<div class="st-table-wrap">
+						<table class="widefat striped" id="st-plugins-inv-table">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'Plugin y Versión', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Estado', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Instalado por / Origen', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Fecha / Disco', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th style="text-align:right;"><?php esc_html_e( 'Acciones', 'solutiontech-seguridad-de-acceso' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $installed_plugins_inv as $pinv ) :
+									$is_act  = ! empty( $pinv['active'] );
+									$is_net  = ! empty( $pinv['network_active'] );
+									$is_self = ! empty( $pinv['is_self'] );
+									$is_ext  = ! empty( $pinv['is_external_drop'] );
+									$has_cve = ! empty( $pinv['cve_count'] );
+									$row_st  = $is_act ? 'active' : 'inactive';
+								?>
+									<tr data-st-pstatus="<?php echo esc_attr( $row_st ); ?>" data-st-pext="<?php echo $is_ext ? '1' : '0'; ?>">
+										<td>
+											<strong><?php echo esc_html( $pinv['name'] ); ?></strong>
+											<span style="color:#64748b;font-size:12px;">v<?php echo esc_html( $pinv['version'] ); ?></span>
+											<?php if ( $has_cve ) : ?>
+												<span class="st-badge" style="background:#fee2e2;color:#b91c1c;margin-left:4px;">
+													<?php
+													echo esc_html(
+														sprintf(
+															/* translators: %d: CVE count for plugin */
+															__( '%d CVE', 'solutiontech-seguridad-de-acceso' ),
+															(int) $pinv['cve_count']
+														)
+													);
+													?>
+												</span>
+											<?php endif; ?>
+											<div style="font-size:11.5px;color:#64748b;margin-top:2px;">
+												<code><?php echo esc_html( $pinv['file'] ); ?></code>
+												<?php if ( '' !== $pinv['author'] ) : ?>
+													· <?php echo esc_html( $pinv['author'] ); ?>
+												<?php endif; ?>
+											</div>
+										</td>
+										<td style="white-space:nowrap;">
+											<?php if ( $is_net ) : ?>
+												<span class="st-badge" style="background:#dbeafe;color:#1d4ed8;"><?php esc_html_e( 'Activo en Red', 'solutiontech-seguridad-de-acceso' ); ?></span>
+											<?php elseif ( $is_act ) : ?>
+												<span class="st-badge st-ok"><?php esc_html_e( 'Activo', 'solutiontech-seguridad-de-acceso' ); ?></span>
+											<?php else : ?>
+												<span class="st-badge"><?php esc_html_e( 'Inactivo', 'solutiontech-seguridad-de-acceso' ); ?></span>
+											<?php endif; ?>
+										</td>
+										<td>
+											<strong><?php echo esc_html( $pinv['installer_label'] ); ?></strong>
+											<div style="margin-top:3px;">
+												<span class="st-badge" style="font-size:10.5px;<?php echo $is_ext ? 'background:#fef3c7;color:#92400e;' : 'background:#f1f5f9;color:#334155;'; ?>"><?php echo esc_html( $pinv['source_label'] ); ?></span>
+												<?php if ( '' !== $pinv['installer_ip'] ) : ?>
+													<code style="font-size:11px;margin-left:4px;"><?php echo esc_html( $this->mask_ip_public( $pinv['installer_ip'] ) ); ?></code>
+												<?php endif; ?>
+											</div>
+											<?php if ( '' !== $pinv['activator_note'] ) : ?>
+												<div style="font-size:11px;color:#64748b;margin-top:2px;"><?php echo esc_html( $pinv['activator_note'] ); ?></div>
+											<?php endif; ?>
+										</td>
+										<td style="font-size:12px;color:#475569;white-space:nowrap;">
+											<?php echo esc_html( ! empty( $pinv['event_time'] ) ? wp_date( 'Y-m-d H:i', (int) $pinv['event_time'] ) : '—' ); ?>
+											<?php if ( '' !== $pinv['fs_owner'] ) : ?>
+												<div style="font-size:11px;color:#64748b;">
+													<?php
+													echo esc_html(
+														sprintf(
+															/* translators: %s: filesystem owner user */
+															__( 'OS: %s', 'solutiontech-seguridad-de-acceso' ),
+															$pinv['fs_owner']
+														)
+													);
+													?>
+												</div>
+											<?php endif; ?>
+										</td>
+										<td style="text-align:right;white-space:nowrap;">
+											<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin:0 2px 4px 0;">
+												<input type="hidden" name="action" value="solutiontech_seguridad_acceso_inspect_file">
+												<input type="hidden" name="rel_path" value="<?php echo esc_attr( 'wp-content/plugins/' . $pinv['file'] ); ?>">
+												<input type="hidden" name="return_to" value="tools">
+												<?php wp_nonce_field( 'solutiontech_seguridad_acceso_inspect_file' ); ?>
+												<button type="submit" class="button button-small"><?php esc_html_e( 'Inspeccionar', 'solutiontech-seguridad-de-acceso' ); ?></button>
+											</form>
+											<?php if ( $is_self ) : ?>
+												<span class="st-badge" style="background:#dbeafe;color:#1d4ed8;"><?php esc_html_e( 'Protegido', 'solutiontech-seguridad-de-acceso' ); ?></span>
+											<?php else : ?>
+												<?php if ( $is_act && current_user_can( 'activate_plugins' ) ) : ?>
+													<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin:0 2px 4px 0;">
+														<input type="hidden" name="action" value="solutiontech_seguridad_acceso_deactivate_installed_plugin">
+														<input type="hidden" name="plugin_file" value="<?php echo esc_attr( $pinv['file'] ); ?>">
+														<?php wp_nonce_field( 'solutiontech_seguridad_acceso_deactivate_installed_plugin' ); ?>
+														<button type="submit" class="button button-small"><?php esc_html_e( 'Desactivar', 'solutiontech-seguridad-de-acceso' ); ?></button>
+													</form>
+												<?php endif; ?>
+												<?php if ( current_user_can( 'delete_plugins' ) ) : ?>
+													<?php
+													$del_confirm = $is_act
+														/* translators: %s: plugin name */
+														? sprintf( __( 'El plugin “%s” está ACTIVO. ¿Desactivarlo y eliminarlo permanentemente del servidor?', 'solutiontech-seguridad-de-acceso' ), $pinv['name'] )
+														/* translators: %s: plugin name */
+														: sprintf( __( '¿Eliminar permanentemente el plugin “%s” y todos sus archivos del servidor?', 'solutiontech-seguridad-de-acceso' ), $pinv['name'] );
+													?>
+													<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin:0 0 4px 0;" onsubmit="return window.confirm('<?php echo esc_js( $del_confirm ); ?>');">
+														<input type="hidden" name="action" value="solutiontech_seguridad_acceso_delete_installed_plugin">
+														<input type="hidden" name="plugin_file" value="<?php echo esc_attr( $pinv['file'] ); ?>">
+														<?php wp_nonce_field( 'solutiontech_seguridad_acceso_delete_installed_plugin' ); ?>
+														<button type="submit" class="button button-small st-danger-action"><?php esc_html_e( 'Eliminar', 'solutiontech-seguridad-de-acceso' ); ?></button>
+													</form>
+												<?php endif; ?>
+											<?php endif; ?>
+										</td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+					<script>
+					(function(){
+						var filterWrap = document.getElementById('st-plugins-inv-filters');
+						var searchInp  = document.getElementById('st-plugins-inv-search');
+						var activeMode = 'all';
+						function applyPluginFilters() {
+							var q = searchInp ? searchInp.value.toLowerCase().trim() : '';
+							document.querySelectorAll('#st-plugins-inv-table tbody tr').forEach(function(tr){
+								var st  = tr.getAttribute('data-st-pstatus');
+								var ext = tr.getAttribute('data-st-pext') === '1';
+								var okMode = (activeMode === 'all') || (activeMode === 'external' ? ext : st === activeMode);
+								var okText = !q || tr.textContent.toLowerCase().indexOf(q) !== -1;
+								tr.style.display = (okMode && okText) ? '' : 'none';
+							});
+						}
+						if (filterWrap) {
+							filterWrap.querySelectorAll('button[data-st-pfilter]').forEach(function(btn){
+								btn.addEventListener('click', function(){
+									activeMode = btn.getAttribute('data-st-pfilter');
+									filterWrap.querySelectorAll('button[data-st-pfilter]').forEach(function(b){ b.classList.remove('button-primary'); });
+									btn.classList.add('button-primary');
+									applyPluginFilters();
+								});
+							});
+						}
+						if (searchInp) {
+							searchInp.addEventListener('input', applyPluginFilters);
+						}
+					})();
+					</script>
+				<?php endif; ?>
+			</section>
+
+			<?php
+			$mal_scanner   = class_exists( 'Solutiontech_Seguridad_Acceso_Malware_Scanner' ) ? Solutiontech_Seguridad_Acceso_Malware_Scanner::instance() : null;
+			$mal_report    = $mal_scanner ? $mal_scanner->get_last_scan() : array();
+			$mu_audit_full = $mal_scanner ? $mal_scanner->audit_mu_plugins() : array( 'status' => 'clean', 'exists' => false, 'allowlist_init' => false, 'allowlist_valid' => true, 'files' => array(), 'threats' => array(), 'unauthorized_files' => array(), 'total_files' => 0 );
+			$mal_ignores   = $mal_scanner ? $mal_scanner->get_ignored_files() : array();
+			$mal_findings  = isset( $mal_report['findings'] ) && is_array( $mal_report['findings'] ) ? $mal_report['findings'] : array();
+			$mal_status    = isset( $mal_report['status'] ) ? $mal_report['status'] : 'none';
+			?>
+			<section id="st-card-malware-analyzer" class="st-card st-logs-card" data-st-panel="malware">
+				<div class="st-card-head">
+					<div>
+						<h2><?php esc_html_e( 'Analizador Profundo de Scripts y Código Malicioso', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+						<p><?php esc_html_e( 'Motor estático + heurístico (entropía de Shannon) contra webshells, droppers ROT13/Base64 en mu-plugins, skimmers JS, .htaccess maliciosos, residuos en /upgrade/ (CVE-2026-119977) e inyecciones en base de datos.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					</div>
+					<div style="display:flex; gap:8px; flex-wrap:wrap;">
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;">
+							<input type="hidden" name="action" value="solutiontech_seguridad_acceso_run_malware_scan">
+							<input type="hidden" name="scope" value="quick">
+							<?php wp_nonce_field( 'solutiontech_seguridad_acceso_run_malware_scan' ); ?>
+							<button type="submit" class="button button-primary"><span class="dashicons dashicons-search" style="vertical-align:middle;margin-top:-2px;"></span> <?php esc_html_e( 'Escaneo Rápido (MU, Uploads, Upgrade, Raíz y BD)', 'solutiontech-seguridad-de-acceso' ); ?></button>
+						</form>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;">
+							<input type="hidden" name="action" value="solutiontech_seguridad_acceso_run_malware_scan">
+							<input type="hidden" name="scope" value="deep">
+							<?php wp_nonce_field( 'solutiontech_seguridad_acceso_run_malware_scan' ); ?>
+							<button type="submit" class="button button-secondary"><span class="dashicons dashicons-shield-alt" style="vertical-align:middle;margin-top:-2px;"></span> <?php esc_html_e( 'Escaneo Profundo (+ Plugins y Temas)', 'solutiontech-seguridad-de-acceso' ); ?></button>
+						</form>
+					</div>
+				</div>
+
+				<?php if ( empty( $mal_report ) ) : ?>
+					<div class="st-empty">
+						<?php esc_html_e( 'Aún no se ha ejecutado un escaneo completo de malware. Haz clic en “Escaneo Rápido” o “Escaneo Profundo” para auditar scripts, mu-plugins, subidas, archivos raíz y base de datos.', 'solutiontech-seguridad-de-acceso' ); ?>
+					</div>
+				<?php else : ?>
+					<div class="st-diagnostics-grid" style="margin-bottom: 16px;">
+						<div class="st-diagnostic-item">
+							<span class="dashicons <?php echo 'clean' === $mal_status ? 'dashicons-yes-alt' : 'dashicons-warning'; ?>" style="color:<?php echo 'clean' === $mal_status ? '#16a34a' : ( 'danger' === $mal_status ? '#dc2626' : '#d97706' ); ?>;" aria-hidden="true"></span>
+							<div class="st-diagnostic-copy">
+								<strong><?php esc_html_e( 'Estado del último análisis', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+								<p>
+									<?php
+									echo esc_html(
+										sprintf(
+											/* translators: 1: scan scope, 2: scan timestamp, 3: duration in milliseconds */
+											__( 'Modo: %1$s · Fecha: %2$s · Duración: %3$d ms', 'solutiontech-seguridad-de-acceso' ),
+											'deep' === ( isset( $mal_report['scope'] ) ? $mal_report['scope'] : 'quick' ) ? __( 'Profundo', 'solutiontech-seguridad-de-acceso' ) : __( 'Rápido', 'solutiontech-seguridad-de-acceso' ),
+											! empty( $mal_report['scanned_at'] ) ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $mal_report['scanned_at'] ) : '—',
+											isset( $mal_report['duration_ms'] ) ? (int) $mal_report['duration_ms'] : 0
+										)
+									);
+									?>
+								</p>
+							</div>
+							<span class="st-diagnostic-value st-badge <?php echo 'clean' === $mal_status ? 'st-ok' : ''; ?>" style="<?php echo 'danger' === $mal_status ? 'background:#fee2e2;color:#b91c1c;' : ( 'warning' === $mal_status ? 'background:#fef3c7;color:#92400e;' : '' ); ?>">
+								<?php echo 'clean' === $mal_status ? esc_html__( 'Limpio', 'solutiontech-seguridad-de-acceso' ) : ( 'danger' === $mal_status ? esc_html__( 'Amenazas Detectadas', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Revisar', 'solutiontech-seguridad-de-acceso' ) ); ?>
+							</span>
+						</div>
+						<div class="st-diagnostic-item">
+							<span class="dashicons dashicons-media-code" aria-hidden="true"></span>
+							<div class="st-diagnostic-copy">
+								<strong><?php esc_html_e( 'Archivos analizados', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+								<p><?php esc_html_e( 'Scripts PHP, JavaScript, .htaccess y tablas wp_options / wp_posts inspeccionados.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+							</div>
+							<span class="st-diagnostic-value"><?php echo esc_html( number_format_i18n( isset( $mal_report['files_scanned'] ) ? (int) $mal_report['files_scanned'] : 0 ) ); ?></span>
+						</div>
+						<div class="st-diagnostic-item">
+							<span class="dashicons dashicons-dismiss" style="color:<?php echo ! empty( $mal_report['critical_count'] ) ? '#dc2626' : '#16a34a'; ?>;" aria-hidden="true"></span>
+							<div class="st-diagnostic-copy">
+								<strong><?php esc_html_e( 'Hallazgos Críticos / Altos / Medios', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+								<p>
+									<?php
+									echo esc_html(
+										sprintf(
+											/* translators: 1: critical count, 2: high count, 3: medium count */
+											__( 'Críticos: %1$d · Altos: %2$d · Medios: %3$d', 'solutiontech-seguridad-de-acceso' ),
+											isset( $mal_report['critical_count'] ) ? (int) $mal_report['critical_count'] : 0,
+											isset( $mal_report['high_count'] ) ? (int) $mal_report['high_count'] : 0,
+											isset( $mal_report['medium_count'] ) ? (int) $mal_report['medium_count'] : 0
+										)
+									);
+									?>
+								</p>
+							</div>
+							<span class="st-diagnostic-value" style="<?php echo ! empty( $mal_report['total_findings'] ) ? 'color:#b91c1c;font-weight:700;' : ''; ?>"><?php echo esc_html( (string) ( isset( $mal_report['total_findings'] ) ? (int) $mal_report['total_findings'] : 0 ) ); ?></span>
+						</div>
+					</div>
+
+					<?php if ( ! empty( $mal_findings ) ) : ?>
+						<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+							<div style="display:flex; gap:6px; flex-wrap:wrap;" id="st-malware-sev-filters">
+								<button type="button" class="button button-small button-primary" data-st-mfilter="all"><?php esc_html_e( 'Todos', 'solutiontech-seguridad-de-acceso' ); ?> (<?php echo esc_html( (string) count( $mal_findings ) ); ?>)</button>
+								<button type="button" class="button button-small" data-st-mfilter="critical"><?php esc_html_e( 'Crítica', 'solutiontech-seguridad-de-acceso' ); ?> (<?php echo esc_html( (string) ( isset( $mal_report['critical_count'] ) ? (int) $mal_report['critical_count'] : 0 ) ); ?>)</button>
+								<button type="button" class="button button-small" data-st-mfilter="high"><?php esc_html_e( 'Alta', 'solutiontech-seguridad-de-acceso' ); ?> (<?php echo esc_html( (string) ( isset( $mal_report['high_count'] ) ? (int) $mal_report['high_count'] : 0 ) ); ?>)</button>
+								<button type="button" class="button button-small" data-st-mfilter="medium"><?php esc_html_e( 'Media', 'solutiontech-seguridad-de-acceso' ); ?> (<?php echo esc_html( (string) ( isset( $mal_report['medium_count'] ) ? (int) $mal_report['medium_count'] : 0 ) ); ?>)</button>
+							</div>
+						</div>
+						<div class="st-table-wrap">
+							<table class="widefat striped" id="st-malware-findings-table">
+								<thead>
+									<tr>
+										<th><?php esc_html_e( 'Severidad', 'solutiontech-seguridad-de-acceso' ); ?></th>
+										<th><?php esc_html_e( 'Archivo / Objetivo', 'solutiontech-seguridad-de-acceso' ); ?></th>
+										<th><?php esc_html_e( 'Amenaza y Extracto Forense', 'solutiontech-seguridad-de-acceso' ); ?></th>
+										<th style="text-align:right;"><?php esc_html_e( 'Acciones', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									</tr>
+								</thead>
+								<tbody>
+									<?php foreach ( $mal_findings as $mf_item ) :
+										$sev       = isset( $mf_item['severity'] ) ? $mf_item['severity'] : 'medium';
+										$is_db     = ( isset( $mf_item['context'] ) && 'database' === $mf_item['context'] );
+										$sev_style = 'critical' === $sev ? 'background:#fee2e2;color:#b91c1c;' : ( 'high' === $sev ? 'background:#ffedd5;color:#c2410c;' : 'background:#fef3c7;color:#92400e;' );
+										$sev_label = 'critical' === $sev ? __( 'CRÍTICA', 'solutiontech-seguridad-de-acceso' ) : ( 'high' === $sev ? __( 'ALTA', 'solutiontech-seguridad-de-acceso' ) : __( 'MEDIA', 'solutiontech-seguridad-de-acceso' ) );
+									?>
+										<tr data-st-msev="<?php echo esc_attr( $sev ); ?>">
+											<td style="white-space:nowrap;">
+												<span class="st-badge" style="<?php echo esc_attr( $sev_style ); ?>"><?php echo esc_html( $sev_label ); ?></span>
+												<div style="font-size:11px;color:#64748b;margin-top:3px;"><?php echo esc_html( ( isset( $mf_item['score'] ) ? (int) $mf_item['score'] : 0 ) . '/100' ); ?></div>
+											</td>
+											<td>
+												<span class="st-badge" style="font-size:10px;margin-bottom:4px;display:inline-block;"><?php echo esc_html( strtoupper( isset( $mf_item['context'] ) ? $mf_item['context'] : 'file' ) ); ?></span><br>
+												<code style="word-break:break-all;color:#0f172a;"><?php echo esc_html( isset( $mf_item['file'] ) ? $mf_item['file'] : '' ); ?></code>
+												<?php if ( ! empty( $mf_item['line'] ) && ! $is_db ) : ?>
+													<div style="font-size:11px;color:#64748b;">
+														<?php
+														echo esc_html(
+															sprintf(
+																/* translators: %d: line number in source file */
+																__( 'Línea %d', 'solutiontech-seguridad-de-acceso' ),
+																(int) $mf_item['line']
+															)
+														);
+														?>
+													</div>
+												<?php endif; ?>
+											</td>
+											<td>
+												<strong><?php echo esc_html( isset( $mf_item['label'] ) ? $mf_item['label'] : '' ); ?></strong>
+												<?php if ( ! empty( $mf_item['snippet'] ) ) : ?>
+													<div style="margin-top:4px;background:#0f172a;color:#e2e8f0;padding:4px 8px;border-radius:4px;font-family:monospace;font-size:11px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><?php echo esc_html( $mf_item['snippet'] ); ?></div>
+												<?php endif; ?>
+											</td>
+											<td style="text-align:right;white-space:nowrap;">
+												<?php if ( ! $is_db ) : ?>
+													<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin:0 2px 4px 0;">
+														<input type="hidden" name="action" value="solutiontech_seguridad_acceso_inspect_file">
+														<input type="hidden" name="rel_path" value="<?php echo esc_attr( $mf_item['file'] ); ?>">
+														<input type="hidden" name="return_to" value="malware">
+														<?php wp_nonce_field( 'solutiontech_seguridad_acceso_inspect_file' ); ?>
+														<button type="submit" class="button button-small"><?php esc_html_e( 'Inspeccionar', 'solutiontech-seguridad-de-acceso' ); ?></button>
+													</form>
+													<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin:0 2px 4px 0;" onsubmit="return window.confirm('<?php echo esc_js( __( '¿Aislar este archivo en la Bóveda de Cuarentena segura? Podrás restaurarlo o eliminarlo desde Diagnóstico > FIM.', 'solutiontech-seguridad-de-acceso' ) ); ?>');">
+														<input type="hidden" name="action" value="solutiontech_seguridad_acceso_quarantine_file">
+														<input type="hidden" name="rel_path" value="<?php echo esc_attr( $mf_item['file'] ); ?>">
+														<input type="hidden" name="reason" value="<?php echo esc_attr( isset( $mf_item['label'] ) ? $mf_item['label'] : '' ); ?>">
+														<input type="hidden" name="return_to" value="malware">
+														<?php wp_nonce_field( 'solutiontech_seguridad_acceso_quarantine_file' ); ?>
+														<button type="submit" class="button button-small st-danger-action"><?php esc_html_e( 'Cuarentena', 'solutiontech-seguridad-de-acceso' ); ?></button>
+													</form>
+													<?php if ( ! empty( $mf_item['sha256'] ) ) : ?>
+														<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin:0 0 4px 0;">
+															<input type="hidden" name="action" value="solutiontech_seguridad_acceso_ignore_malware_finding">
+															<input type="hidden" name="rel_path" value="<?php echo esc_attr( $mf_item['file'] ); ?>">
+															<input type="hidden" name="sha256" value="<?php echo esc_attr( $mf_item['sha256'] ); ?>">
+															<?php wp_nonce_field( 'solutiontech_seguridad_acceso_ignore_malware_finding' ); ?>
+															<button type="submit" class="button button-small"><?php esc_html_e( 'Ignorar', 'solutiontech-seguridad-de-acceso' ); ?></button>
+														</form>
+													<?php endif; ?>
+												<?php else : ?>
+													<span class="description"><?php esc_html_e( 'Revisar en BD', 'solutiontech-seguridad-de-acceso' ); ?></span>
+												<?php endif; ?>
+											</td>
+										</tr>
+									<?php endforeach; ?>
+								</tbody>
+							</table>
+						</div>
+						<script>
+						(function(){
+							var wrap = document.getElementById('st-malware-sev-filters');
+							if (!wrap) return;
+							wrap.querySelectorAll('button[data-st-mfilter]').forEach(function(btn){
+								btn.addEventListener('click', function(){
+									var f = btn.getAttribute('data-st-mfilter');
+									wrap.querySelectorAll('button[data-st-mfilter]').forEach(function(b){ b.classList.remove('button-primary'); });
+									btn.classList.add('button-primary');
+									document.querySelectorAll('#st-malware-findings-table tbody tr').forEach(function(tr){
+										tr.style.display = (f === 'all' || tr.getAttribute('data-st-msev') === f) ? '' : 'none';
+									});
+								});
+							});
+						})();
+						</script>
+					<?php else : ?>
+						<div class="st-notice-soft" style="border-left-color:#16a34a;">
+							<strong><?php esc_html_e( 'Sin código malicioso detectado en el último análisis.', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+						</div>
+					<?php endif; ?>
+
+					<?php if ( ! empty( $mal_ignores ) ) : ?>
+						<div style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+							<span class="description">
+								<?php
+								echo esc_html(
+									sprintf(
+										/* translators: %d: count of ignored files */
+										__( 'Hay %d archivo(s) ignorados por hash SHA-256 (falsos positivos aceptados).', 'solutiontech-seguridad-de-acceso' ),
+										count( $mal_ignores )
+									)
+								);
+								?>
+							</span>
+							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;">
+								<input type="hidden" name="action" value="solutiontech_seguridad_acceso_clear_malware_ignores">
+								<?php wp_nonce_field( 'solutiontech_seguridad_acceso_clear_malware_ignores' ); ?>
+								<button type="submit" class="button button-small"><?php esc_html_e( 'Restablecer ignorados', 'solutiontech-seguridad-de-acceso' ); ?></button>
+							</form>
+						</div>
+					<?php endif; ?>
+				<?php endif; ?>
+			</section>
+
+			<section id="st-card-mu-watchdog" class="st-card st-logs-card" data-st-panel="malware">
+				<div class="st-card-head">
+					<div>
+						<h2><?php esc_html_e( 'Centinela e Inventario Criptográfico de /wp-content/mu-plugins/', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+						<p><?php esc_html_e( 'Los plugins Must-Use se cargan automáticamente en cada petición y son un objetivo frecuente de atacantes para persistencia oculta. Sella tus archivos legítimos con HMAC-SHA256 para detectar cualquier instalación intrusa al instante.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+					</div>
+					<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+						<button type="button" class="button button-secondary" data-st-status-link="tools" data-st-target="#st-card-installed-plugins"><span class="dashicons dashicons-admin-plugins" style="vertical-align:middle;margin-top:-2px;"></span> <?php esc_html_e( 'Ver inventario de plugins instalados', 'solutiontech-seguridad-de-acceso' ); ?></button>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return window.confirm('<?php echo esc_js( __( '¿Sellar los archivos actuales de /wp-content/mu-plugins/ como línea base legítima HMAC-SHA256? Asegúrate primero de que no exista ningún archivo sospechoso.', 'solutiontech-seguridad-de-acceso' ) ); ?>');">
+							<input type="hidden" name="action" value="solutiontech_seguridad_acceso_seal_mu_plugins">
+							<?php wp_nonce_field( 'solutiontech_seguridad_acceso_seal_mu_plugins' ); ?>
+							<button type="submit" class="button button-secondary"><span class="dashicons dashicons-lock" style="vertical-align:middle;margin-top:-2px;"></span> <?php esc_html_e( 'Sellar línea base actual de MU-Plugins', 'solutiontech-seguridad-de-acceso' ); ?></button>
+						</form>
+					</div>
+				</div>
+
+				<?php if ( empty( $mu_audit_full['allowlist_valid'] ) ) : ?>
+					<div class="st-notice-soft" style="border-left-color:#dc2626; margin-bottom:14px;">
+						<strong><?php esc_html_e( '¡Alerta de manipulación HMAC!', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+						<?php esc_html_e( 'La firma criptográfica de la lista blanca de MU-Plugins no coincide. Revisa todos los archivos listados y vuelve a sellar solo cuando el directorio esté limpio.', 'solutiontech-seguridad-de-acceso' ); ?>
+					</div>
+				<?php elseif ( empty( $mu_audit_full['allowlist_init'] ) ) : ?>
+					<div class="st-notice-soft" style="border-left-color:#0284c7; margin-bottom:14px;">
+						<strong><?php esc_html_e( 'Línea base pendiente de sellado:', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+						<?php esc_html_e( 'Verifica los archivos listados abajo (o confirma que la carpeta está vacía) y pulsa “Sellar línea base actual de MU-Plugins” para que el centinela alerte ante cualquier archivo nuevo que un atacante intente plantar aquí.', 'solutiontech-seguridad-de-acceso' ); ?>
+					</div>
+				<?php endif; ?>
+
+				<?php if ( empty( $mu_audit_full['files'] ) ) : ?>
+					<div class="st-empty">
+						<?php esc_html_e( 'No existen archivos PHP en /wp-content/mu-plugins/. Puedes sellar ahora esta línea base vacía para recibir alertas inmediatas si algún script llega a instalarse en esta carpeta.', 'solutiontech-seguridad-de-acceso' ); ?>
+					</div>
+				<?php else : ?>
+					<div class="st-table-wrap">
+						<table class="widefat striped">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'Archivo MU-Plugin', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Estado de Confianza', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Tamaño / Modificado', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th><?php esc_html_e( 'Firma SHA-256', 'solutiontech-seguridad-de-acceso' ); ?></th>
+									<th style="text-align:right;"><?php esc_html_e( 'Acciones', 'solutiontech-seguridad-de-acceso' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $mu_audit_full['files'] as $mu_f ) :
+									$tstate     = isset( $mu_f['trust_state'] ) ? $mu_f['trust_state'] : 'unverified';
+									$has_threat = ! empty( $mu_f['findings'] );
+									if ( $has_threat ) {
+										$badge_lbl   = __( 'Amenaza Detectada', 'solutiontech-seguridad-de-acceso' );
+										$badge_style = 'background:#fee2e2;color:#b91c1c;';
+									} elseif ( 'own_bridge' === $tstate ) {
+										$badge_lbl   = __( 'Puente Solutiontech', 'solutiontech-seguridad-de-acceso' );
+										$badge_style = 'background:#dbeafe;color:#1d4ed8;';
+									} elseif ( 'approved' === $tstate ) {
+										$badge_lbl   = __( 'Autorizado HMAC', 'solutiontech-seguridad-de-acceso' );
+										$badge_style = 'background:#dcfce7;color:#15803d;';
+									} elseif ( 'modified' === $tstate ) {
+										$badge_lbl   = __( 'Modificado (Hash distinto)', 'solutiontech-seguridad-de-acceso' );
+										$badge_style = 'background:#fef3c7;color:#92400e;';
+									} elseif ( 'unauthorized' === $tstate ) {
+										$badge_lbl   = __( 'No Autorizado (Nuevo)', 'solutiontech-seguridad-de-acceso' );
+										$badge_style = 'background:#fee2e2;color:#b91c1c;';
+									} else {
+										$badge_lbl   = __( 'Sin sellar', 'solutiontech-seguridad-de-acceso' );
+										$badge_style = 'background:#f1f5f9;color:#475569;';
+									}
+								?>
+									<tr>
+										<td>
+											<code><?php echo esc_html( $mu_f['rel_path'] ); ?></code>
+											<?php if ( $has_threat ) : ?>
+												<div style="font-size:11.5px;color:#b91c1c;margin-top:3px;"><?php echo esc_html( $mu_f['findings'][0]['label'] ); ?></div>
+											<?php endif; ?>
+										</td>
+										<td><span class="st-badge" style="<?php echo esc_attr( $badge_style ); ?>"><?php echo esc_html( $badge_lbl ); ?></span></td>
+										<td style="font-size:12px;color:#475569;">
+											<?php echo esc_html( size_format( (int) $mu_f['size'] ) ); ?><br>
+											<?php echo esc_html( ! empty( $mu_f['modified'] ) ? wp_date( 'Y-m-d H:i', (int) $mu_f['modified'] ) : '—' ); ?>
+										</td>
+										<td><code><?php echo esc_html( ! empty( $mu_f['sha256'] ) ? substr( $mu_f['sha256'], 0, 14 ) . '…' : '—' ); ?></code></td>
+										<td style="text-align:right;white-space:nowrap;">
+											<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin-right:4px;">
+												<input type="hidden" name="action" value="solutiontech_seguridad_acceso_inspect_file">
+												<input type="hidden" name="rel_path" value="<?php echo esc_attr( $mu_f['rel_path'] ); ?>">
+												<input type="hidden" name="return_to" value="malware">
+												<?php wp_nonce_field( 'solutiontech_seguridad_acceso_inspect_file' ); ?>
+												<button type="submit" class="button button-small"><?php esc_html_e( 'Inspeccionar', 'solutiontech-seguridad-de-acceso' ); ?></button>
+											</form>
+											<?php if ( 'own_bridge' !== $tstate && 'approved' !== $tstate ) : ?>
+												<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin-right:4px;">
+													<input type="hidden" name="action" value="solutiontech_seguridad_acceso_approve_mu_plugin">
+													<input type="hidden" name="rel_path" value="<?php echo esc_attr( $mu_f['rel_path'] ); ?>">
+													<?php wp_nonce_field( 'solutiontech_seguridad_acceso_approve_mu_plugin' ); ?>
+													<button type="submit" class="button button-small"><?php esc_html_e( 'Autorizar', 'solutiontech-seguridad-de-acceso' ); ?></button>
+												</form>
+											<?php endif; ?>
+											<?php if ( 'own_bridge' !== $tstate ) : ?>
+												<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;" onsubmit="return window.confirm('<?php echo esc_js( __( '¿Mover este MU-Plugin a la Bóveda de Cuarentena? Dejará de ejecutarse de inmediato.', 'solutiontech-seguridad-de-acceso' ) ); ?>');">
+													<input type="hidden" name="action" value="solutiontech_seguridad_acceso_quarantine_file">
+													<input type="hidden" name="rel_path" value="<?php echo esc_attr( $mu_f['rel_path'] ); ?>">
+													<input type="hidden" name="reason" value="<?php echo esc_attr( $has_threat ? $mu_f['findings'][0]['label'] : __( 'MU-Plugin no autorizado puesto en cuarentena.', 'solutiontech-seguridad-de-acceso' ) ); ?>">
+													<input type="hidden" name="return_to" value="malware">
+													<?php wp_nonce_field( 'solutiontech_seguridad_acceso_quarantine_file' ); ?>
+													<button type="submit" class="button button-small st-danger-action"><?php esc_html_e( 'Cuarentena', 'solutiontech-seguridad-de-acceso' ); ?></button>
+												</form>
+											<?php endif; ?>
+										</td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+				<?php endif; ?>
+			</section>
+
 			<section id="st-card-core-integrity" class="st-card st-logs-card" data-st-panel="diagnostics">
 				<div class="st-card-head">
 					<div>
@@ -9068,19 +9875,23 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 								if ( ! $mu_scan['exists'] ) {
 									esc_html_e( 'El directorio no existe (no hay plugins must-use instalados en el sitio).', 'solutiontech-seguridad-de-acceso' );
 								} elseif ( 'clean' === $mu_scan['status'] ) {
-									esc_html_e( 'Directorio analizado sin firmas de webshells ni backdoors detectadas.', 'solutiontech-seguridad-de-acceso' );
+									esc_html_e( 'Directorio analizado sin firmas de webshells ni archivos no autorizados detectados.', 'solutiontech-seguridad-de-acceso' );
+								} elseif ( 'warning' === $mu_scan['status'] ) {
+									esc_html_e( 'Se detectaron archivos nuevos o modificados en mu-plugins fuera de la lista blanca HMAC. Revísalos en Escáner Malware.', 'solutiontech-seguridad-de-acceso' );
 								} else {
 									esc_html_e( '¡Alerta crítica! Se detectaron scripts con firmas de webshell o malware en mu-plugins.', 'solutiontech-seguridad-de-acceso' );
 								}
 								?>
 							</p>
 						</div>
-						<span class="st-diagnostic-value <?php echo 'clean' === $mu_scan['status'] ? 'st-badge st-ok' : 'st-badge'; ?>" style="<?php echo 'danger' === $mu_scan['status'] ? 'background:#fee2e2; color:#b91c1c;' : ''; ?>">
+						<span class="st-diagnostic-value <?php echo 'clean' === $mu_scan['status'] ? 'st-badge st-ok' : 'st-badge'; ?>" style="<?php echo 'danger' === $mu_scan['status'] ? 'background:#fee2e2; color:#b91c1c;' : ( 'warning' === $mu_scan['status'] ? 'background:#fef3c7; color:#92400e;' : '' ); ?>">
 							<?php
 							if ( ! $mu_scan['exists'] ) {
 								esc_html_e( 'Inexistente', 'solutiontech-seguridad-de-acceso' );
 							} elseif ( 'clean' === $mu_scan['status'] ) {
 								esc_html_e( 'Limpio', 'solutiontech-seguridad-de-acceso' );
+							} elseif ( 'warning' === $mu_scan['status'] ) {
+								esc_html_e( 'No Autorizado', 'solutiontech-seguridad-de-acceso' );
 							} else {
 								esc_html_e( 'Peligro', 'solutiontech-seguridad-de-acceso' );
 							}
@@ -9091,7 +9902,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						<span class="dashicons dashicons-admin-plugins" aria-hidden="true"></span>
 						<div class="st-diagnostic-copy">
 							<strong><?php esc_html_e( 'Archivos analizados', 'solutiontech-seguridad-de-acceso' ); ?></strong>
-							<p><?php esc_html_e( 'Los plugins mu-plugins se ejecutan automáticamente antes que cualquier plugin estándar.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+							<p><?php esc_html_e( 'Gestiona autorizaciones HMAC, cuarentena y escaneo profundo en la pestaña Escáner Malware.', 'solutiontech-seguridad-de-acceso' ); ?> <button type="button" class="button button-small" data-st-status-link="malware" data-st-target="#st-card-mu-watchdog"><?php esc_html_e( 'Abrir Centinela MU-Plugins', 'solutiontech-seguridad-de-acceso' ); ?></button></p>
 						</div>
 						<span class="st-diagnostic-value"><?php echo esc_html( (string) $mu_scan['total_files'] ); ?></span>
 					</div>
@@ -9206,8 +10017,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			<section id="st-card-php2shell" class="st-card st-logs-card" data-st-panel="diagnostics">
 				<div class="st-card-head">
 					<div>
-						<h2><?php esc_html_e( 'Diagnóstico y Mitigación PHP (PHP2Shell, phpAfterShell y PHP-FPM)', 'solutiontech-seguridad-de-acceso' ); ?></h2>
-						<p><?php esc_html_e( 'Evaluación en tiempo real del motor PHP frente a CVE-2026-109618/19, CVE-2026-126714 (phpAfterShell), CVE-2026-115560, CVE-2026-129289 (PHP-FPM Smuggling), CVE-2026-129538 y UAF PHP 8.5.', 'solutiontech-seguridad-de-acceso' ); ?></p>
+						<h2><?php esc_html_e( 'Diagnóstico y Mitigación PHP (PHP2Shell, phpAfterShell y Parches Dic 2026)', 'solutiontech-seguridad-de-acceso' ); ?></h2>
+						<p><?php esc_html_e( 'Evaluación en tiempo real del motor PHP frente a CVE-2026-109618/19, phpAfterShell (CVE-2026-126714), PHP-FPM Smuggling (CVE-2026-129289) y los 5 fallos críticos del 17 de diciembre de 2026 (CVE-2026-151113, 128988, 151070, 150691, 150630).', 'solutiontech-seguridad-de-acceso' ); ?></p>
 					</div>
 					<span class="st-badge <?php echo ! $php2shell['is_vulnerable'] ? 'st-ok' : ( $waf_shield ? 'st-mid' : 'st-danger' ); ?>">
 						<?php
@@ -9233,7 +10044,15 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 										echo esc_html(
 											sprintf(
 												/* translators: %s: target patched PHP version */
-												__( 'Vulnerable a PHP2Shell, phpAfterShell y PHP-FPM Request Smuggling (CVSS 9.2). Actualiza a PHP %s.', 'solutiontech-seguridad-de-acceso' ),
+												__( 'Vulnerable a PHP2Shell, phpAfterShell y los CVEs críticos de diciembre de 2026 (CVSS 9.2–9.3). Actualiza a PHP %s.', 'solutiontech-seguridad-de-acceso' ),
+												$php2shell['patched_version']
+											)
+										);
+									} elseif ( ! empty( $php2shell['phpaftershell_vulnerable'] ) ) {
+										echo esc_html(
+											sprintf(
+												/* translators: %s: target patched PHP version */
+												__( 'Vulnerable a los boletines críticos de noviembre y diciembre de 2026 (phpAfterShell, PHP-FPM Smuggling y CVEs del 17/12/2026). Actualiza a PHP %s.', 'solutiontech-seguridad-de-acceso' ),
 												$php2shell['patched_version']
 											)
 										);
@@ -9241,13 +10060,16 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 										echo esc_html(
 											sprintf(
 												/* translators: %s: target patched PHP version */
-												__( 'Vulnerable al boletín crítico del 19 de noviembre de 2026 (phpAfterShell CVE-2026-126714, CVE-2026-115560 y PHP-FPM Smuggling CVE-2026-129289, CVSS 9.2). Actualiza a PHP %s.', 'solutiontech-seguridad-de-acceso' ),
+												__( 'Vulnerable al boletín de seguridad PHP del 17 de diciembre de 2026 (CVE-2026-151113 mod_php UAF, CVE-2026-128988 escapeshell, CVE-2026-151070 mysqlnd, CVE-2026-150691 OPcache JIT). Actualiza a PHP %s.', 'solutiontech-seguridad-de-acceso' ),
 												$php2shell['patched_version']
 											)
 										);
 									}
 								} else {
-									esc_html_e( 'Versión segura o parcheada contra PHP2Shell, phpAfterShell y los CVEs de noviembre de 2026.', 'solutiontech-seguridad-de-acceso' );
+									esc_html_e( 'Versión segura o parcheada contra PHP2Shell, phpAfterShell y el boletín de diciembre de 2026.', 'solutiontech-seguridad-de-acceso' );
+								}
+								if ( ! empty( $php2shell['php82_eol_warning'] ) ) {
+									echo ' ' . esc_html__( 'Aviso: PHP 8.2 alcanza el fin de soporte de seguridad (EOL) a fines de diciembre de 2026; planifica migrar a PHP 8.4 u 8.5.', 'solutiontech-seguridad-de-acceso' );
 								}
 								?>
 							</p>
@@ -9296,10 +10118,11 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 								<?php
 								echo esc_html(
 									sprintf(
-										/* translators: 1: zend.exception_ignore_args state, 2: cgi.fix_pathinfo state, 3: SAPI name */
-										__( 'zend.exception_ignore_args=%1$s (CVE-2026-129474) · cgi.fix_pathinfo=%2$s (CVE-2026-129538) · SAPI: %3$s.', 'solutiontech-seguridad-de-acceso' ),
+										/* translators: 1: zend.exception_ignore_args state, 2: cgi.fix_pathinfo state, 3: OPcache JIT state, 4: SAPI name */
+										__( 'zend.exception_ignore_args=%1$s · cgi.fix_pathinfo=%2$s · OPcache JIT=%3$s (CVE-2026-150691) · SAPI: %4$s.', 'solutiontech-seguridad-de-acceso' ),
 										! empty( $php2shell['exception_ignore_args'] ) ? 'On' : 'Off',
 										! empty( $php2shell['cgi_fix_pathinfo'] ) ? 'On' : 'Off',
+										! empty( $php2shell['opcache_jit_enabled'] ) ? 'On' : 'Off',
 										! empty( $php2shell['sapi_name'] ) ? $php2shell['sapi_name'] : 'unknown'
 									)
 								);
@@ -9334,18 +10157,21 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				<div class="st-notice-soft" style="margin-top: 14px; font-size: 13px; line-height: 1.5;">
 					<strong><?php esc_html_e( 'Guía de Mitigación Inmediata en el Servidor:', 'solutiontech-seguridad-de-acceso' ); ?></strong>
 					<p style="margin: 6px 0 10px;">
-						<?php esc_html_e( 'Si tu hosting aún no ha actualizado a PHP parcheado (8.2.36+, 8.3.37+, 8.4.28+, 8.5.13+ u 8.6.0+), aplica estas directivas en tu servidor para mitigar phpAfterShell, PHP-FPM Request Smuggling y UAF:', 'solutiontech-seguridad-de-acceso' ); ?>
+						<?php esc_html_e( 'Si tu hosting aún no ha actualizado a PHP parcheado (8.2.37+, 8.3.38+, 8.4.29+, 8.5.14+ u 8.6.1+) o WordPress 7.1.4+, aplica estas directivas en tu servidor:', 'solutiontech-seguridad-de-acceso' ); ?>
 					</p>
 					<div style="background: #0f172a; color: #f8fafc; padding: 12px 16px; border-radius: 6px; font-family: monospace; font-size: 12px; overflow-x: auto; margin-bottom: 8px;">
 						<div style="color: #94a3b8; margin-bottom: 4px;"># 1. En php.ini o pool de PHP-FPM (/etc/php/.../php.ini):</div>
 						session.upload_progress.enabled = 0<br>
 						zend.exception_ignore_args = On<br>
 						cgi.fix_pathinfo = 0<br>
+						opcache.jit = disable<br>
 						<span style="color:#94a3b8;">; Recomendado contra phpAfterShell (CVE-2026-126714): usar session.save_handler = redis</span><br><br>
-						<div style="color: #94a3b8; margin-bottom: 4px;"># 2. Nginx FastCGI (mitigación directa para CVE-2026-129289 dentro de location ~ \.php$):</div>
+						<div style="color: #94a3b8; margin-bottom: 4px;"># 2. Nginx (mitigación CVE-2026-129289 y bloqueo de /wp-content/upgrade/ para CVE-2026-119977):</div>
 						fastcgi_keep_conn off;<br>
-						fastcgi_param PHP_VALUE &quot;session.upload_progress.enabled=0&quot;;<br><br>
-						<div style="color: #94a3b8; margin-bottom: 4px;"># 3. Apache mod_proxy_fcgi / .htaccess (evitar enablereuse=on en ProxyPassMatch):</div>
+						fastcgi_param PHP_VALUE &quot;session.upload_progress.enabled=0&quot;;<br>
+						location ~* ^/wp-content/(?:upgrade|uploads)/.*\.php$ { deny all; }<br><br>
+						<div style="color: #94a3b8; margin-bottom: 4px;"># 3. Apache .htaccess (bloqueo /wp-content/upgrade/ y mod_php):</div>
+						RewriteRule ^wp-content/upgrade/ - [F,L]<br>
 						&lt;IfModule mod_php.c&gt;<br>
 						&nbsp;&nbsp;php_flag session.upload_progress.enabled Off<br>
 						&lt;/IfModule&gt;
@@ -10157,6 +10983,9 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					}
 					$ext = strtolower( pathinfo( $item->getFilename(), PATHINFO_EXTENSION ) );
 					if ( in_array( $ext, $extensions, true ) ) {
+						if ( class_exists( 'Solutiontech_Seguridad_Acceso_Malware_Scanner' ) && Solutiontech_Seguridad_Acceso_Malware_Scanner::is_benign_index_stub( $norm_path ) ) {
+							continue;
+						}
 						$rel = str_replace( wp_normalize_path( ABSPATH ), '', $norm_path );
 						$suspicious[] = $rel;
 					}
@@ -10174,111 +11003,18 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 	}
 
 	public function scan_mu_plugins_for_threats() {
-		$mu_dir = defined( 'WPMU_PLUGIN_DIR' ) ? WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins';
-		if ( ! is_dir( $mu_dir ) ) {
-			return array(
-				'status'      => 'clean',
-				'exists'      => false,
-				'files'       => array(),
-				'threats'     => array(),
-				'total_files' => 0,
-			);
+		if ( class_exists( 'Solutiontech_Seguridad_Acceso_Malware_Scanner' ) ) {
+			return Solutiontech_Seguridad_Acceso_Malware_Scanner::instance()->audit_mu_plugins();
 		}
-
-		$files      = array();
-		$threats    = array();
-		$extensions = array( 'php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'phps', 'phar', 'inc' );
-
-		$signatures = array(
-			'eval_base64'    => array(
-				'regex' => '/eval\s*\(\s*(?:base64_decode|gzinflate|gzuncompress|str_rot13)\s*\(/i',
-				'label' => __( 'Código PHP ofuscado con eval/base64', 'solutiontech-seguridad-de-acceso' ),
-			),
-			'assert_input'   => array(
-				'regex' => '/assert\s*\(\s*\$_(?:POST|GET|REQUEST|COOKIE)/i',
-				'label' => __( 'Inyección de comandos vía assert() con entradas externas', 'solutiontech-seguridad-de-acceso' ),
-			),
-			'preg_replace_e' => array(
-				'regex' => '/preg_replace\s*\(\s*[\'"].*?\/e[\'"]/i',
-				'label' => __( 'Ejecución de código arbitrario vía preg_replace /e', 'solutiontech-seguridad-de-acceso' ),
-			),
-			'system_exec'    => array(
-				'regex' => '/(?:system|shell_exec|passthru|popen|proc_open)\s*\(\s*\$_(?:POST|GET|REQUEST)/i',
-				'label' => __( 'Ejecución de comandos del sistema operativo', 'solutiontech-seguridad-de-acceso' ),
-			),
-			'dynamic_func'   => array(
-				'regex' => '/\$_(?:POST|GET|REQUEST)\[.*?\]\s*\(\s*\$_(?:POST|GET|REQUEST)/i',
-				'label' => __( 'Llamada a función variable dinámica no sanitizada', 'solutiontech-seguridad-de-acceso' ),
-			),
-			'webshell_sig'   => array(
-				'regex' => '/(?:c99shell|r57shell|WSO_VERSION|alfa_team|FilesMan|b374k)/i',
-				'label' => __( 'Firma conocida de Webshell pública', 'solutiontech-seguridad-de-acceso' ),
-			),
-			'rogue_user_add' => array(
-				'regex' => '/wp_create_user\s*\(.*?\).*?add_user_meta\s*\(.*?wp_user_level.*?10/is',
-				'label' => __( 'Backdoor de creación oculta de administradores', 'solutiontech-seguridad-de-acceso' ),
-			),
-		);
-
-		try {
-			$iterator = new RecursiveIteratorIterator(
-				new RecursiveDirectoryIterator( $mu_dir, RecursiveDirectoryIterator::SKIP_DOTS ),
-				RecursiveIteratorIterator::SELF_FIRST
-			);
-			$scanned = 0;
-			foreach ( $iterator as $item ) {
-				if ( $scanned > 1000 ) {
-					break;
-				}
-				$scanned++;
-				if ( $item->isFile() ) {
-					if ( class_exists( 'Solutiontech_Seguridad_Acceso_MU_Bridge' ) && Solutiontech_Seguridad_Acceso_MU_Bridge::BRIDGE_FILENAME === $item->getFilename() ) {
-						continue;
-					}
-					$ext = strtolower( pathinfo( $item->getFilename(), PATHINFO_EXTENSION ) );
-					if ( in_array( $ext, $extensions, true ) ) {
-						$pathname = $item->getPathname();
-						$rel_path = str_replace( wp_normalize_path( ABSPATH ), '', wp_normalize_path( $pathname ) );
-						$size     = $item->getSize();
-						$files[]  = array(
-							'name'     => $item->getFilename(),
-							'rel_path' => $rel_path,
-							'size'     => $size,
-							'modified' => $item->getMTime(),
-						);
-
-						if ( $size <= 2 * 1024 * 1024 ) {
-							// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-							$content = @file_get_contents( $pathname );
-							if ( false !== $content ) {
-								foreach ( $signatures as $sig_key => $sig_info ) {
-									if ( preg_match( $sig_info['regex'], $content ) ) {
-										$threats[] = array(
-											'file'  => $rel_path,
-											'name'  => $item->getFilename(),
-											'type'  => $sig_key,
-											'label' => $sig_info['label'],
-										);
-										break;
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		} catch ( Exception $e ) {
-			// Fail-safe
-		}
-
-		$status = ! empty( $threats ) ? 'danger' : 'clean';
-
 		return array(
-			'status'      => $status,
-			'exists'      => true,
-			'files'       => $files,
-			'threats'     => $threats,
-			'total_files' => count( $files ),
+			'status'             => 'clean',
+			'exists'             => false,
+			'allowlist_init'     => false,
+			'allowlist_valid'    => true,
+			'files'              => array(),
+			'threats'            => array(),
+			'unauthorized_files' => array(),
+			'total_files'        => 0,
 		);
 	}
 
@@ -10551,6 +11287,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'waf_block_lfi'                 => 1,
 					'waf_block_scanners'            => 0,
 					'waf_block_php2shell'           => 1,
+					'waf_block_sensitive_paths'     => 1,
+					'waf_block_php_wrappers'        => 1,
 					'waf_auto_blacklist'            => 0,
 					'honeypot_protection'           => 1,
 					'hide_wp_version'               => 1,
@@ -10565,10 +11303,13 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'email_alert_admin_created'     => 1,
 					'disallow_file_mods'            => 0,
 					'scan_mu_plugins'               => 1,
+					'mu_watchdog_enabled'           => 1,
+					'malware_scheduled_scan'        => 1,
 					'ghost_admin_sentinel'          => 1,
 					'protect_critical_options'      => 1,
 					'fim_enabled'                   => 1,
 					'webauthn_enabled'              => 1,
+					'fix_upgrader_folder_exists'    => 1,
 				),
 			),
 			'recommended' => array(
@@ -10591,6 +11332,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'waf_block_lfi'                 => 1,
 					'waf_block_scanners'            => 1,
 					'waf_block_php2shell'           => 1,
+					'waf_block_sensitive_paths'     => 1,
+					'waf_block_php_wrappers'        => 1,
 					'waf_auto_blacklist'            => 1,
 					'disable_xmlrpc'                => 1,
 					'disable_pingbacks'             => 1,
@@ -10620,6 +11363,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'email_alert_admin_created'     => 1,
 					'disallow_file_mods'            => 0,
 					'scan_mu_plugins'               => 1,
+					'mu_watchdog_enabled'           => 1,
+					'malware_scheduled_scan'        => 1,
 					'ghost_admin_sentinel'          => 1,
 					'protect_critical_options'      => 1,
 					'fim_enabled'                   => 1,
@@ -10628,6 +11373,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'disable_app_passwords'         => 'admins_only',
 					'rest_rate_limit'               => 120,
 					'inactive_admin_days'           => 90,
+					'fix_upgrader_folder_exists'    => 1,
 				),
 			),
 			'ecommerce'   => array(
@@ -10650,6 +11396,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'waf_block_lfi'                  => 1,
 					'waf_block_scanners'             => 1,
 					'waf_block_php2shell'            => 1,
+					'waf_block_sensitive_paths'      => 1,
+					'waf_block_php_wrappers'         => 1,
 					'waf_auto_blacklist'             => 1,
 					'disable_xmlrpc'                 => 1,
 					'disable_pingbacks'              => 1,
@@ -10688,6 +11436,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'email_alert_admin_created'      => 1,
 					'disallow_file_mods'             => 0,
 					'scan_mu_plugins'                => 1,
+					'mu_watchdog_enabled'            => 1,
+					'malware_scheduled_scan'         => 1,
 					'ghost_admin_sentinel'           => 1,
 					'protect_critical_options'       => 1,
 					'fim_enabled'                    => 1,
@@ -10696,6 +11446,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'disable_app_passwords'          => 'admins_only',
 					'rest_rate_limit'                => 180,
 					'inactive_admin_days'            => 90,
+					'fix_upgrader_folder_exists'     => 1,
 				),
 			),
 			'lockdown'    => array(
@@ -10718,6 +11469,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'waf_block_lfi'                 => 1,
 					'waf_block_scanners'            => 1,
 					'waf_block_php2shell'           => 1,
+					'waf_block_sensitive_paths'     => 1,
+					'waf_block_php_wrappers'        => 1,
 					'waf_auto_blacklist'            => 1,
 					'disable_xmlrpc'                => 1,
 					'disable_pingbacks'             => 1,
@@ -10760,6 +11513,9 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'email_alert_admin_created'     => 1,
 					'disallow_file_mods'            => 1,
 					'scan_mu_plugins'               => 1,
+					'mu_watchdog_enabled'           => 1,
+					'mu_auto_quarantine_critical'   => 1,
+					'malware_scheduled_scan'        => 1,
 					'ghost_admin_sentinel'          => 1,
 					'protect_critical_options'      => 1,
 					'fim_enabled'                   => 1,
@@ -10770,6 +11526,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 					'rest_rate_limit'               => 60,
 					'csp_mode'                      => 'report_only',
 					'inactive_admin_days'           => 45,
+					'fix_upgrader_folder_exists'    => 1,
 				),
 			),
 		);
@@ -10905,8 +11662,12 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			'test'  => array( $this, 'site_health_test_db_sentinel' ),
 		);
 		$tests['direct']['solutiontech_php2shell'] = array(
-			'label' => __( 'Protección del Motor PHP frente a PHP2Shell, phpAfterShell y Request Smuggling', 'solutiontech-seguridad-de-acceso' ),
+			'label' => __( 'Protección del Motor PHP frente a PHP2Shell, phpAfterShell y Parches Dic 2026', 'solutiontech-seguridad-de-acceso' ),
 			'test'  => array( $this, 'site_health_test_php2shell' ),
+		);
+		$tests['direct']['solutiontech_malware_scanner'] = array(
+			'label' => __( 'Analizador Profundo de Scripts y Código Malicioso', 'solutiontech-seguridad-de-acceso' ),
+			'test'  => array( $this, 'site_health_test_malware_scanner' ),
 		);
 		return $tests;
 	}
@@ -11164,8 +11925,34 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				),
 				'actions'     => sprintf(
 					'<p><a href="%s">%s</a></p>',
-					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#diagnostics' ) ),
-					__( 'Ver diagnóstico de MU-Plugins', 'solutiontech-seguridad-de-acceso' )
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#malware' ) ),
+					__( 'Ver Centinela de MU-Plugins', 'solutiontech-seguridad-de-acceso' )
+				),
+				'test'        => 'solutiontech_mu_plugins',
+			);
+		}
+
+		if ( 'warning' === $scan['status'] ) {
+			$unauth_count = isset( $scan['unauthorized_files'] ) && is_array( $scan['unauthorized_files'] ) ? count( $scan['unauthorized_files'] ) : 0;
+			return array(
+				'label'       => sprintf(
+					/* translators: %d: count of unauthorized MU-plugins */
+					__( 'Atención: %d archivo(s) no autorizados o modificados en /wp-content/mu-plugins/', 'solutiontech-seguridad-de-acceso' ),
+					max( 1, $unauth_count )
+				),
+				'status'      => 'recommended',
+				'badge'       => array(
+					'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+					'color' => 'orange',
+				),
+				'description' => sprintf(
+					'<p>%s</p>',
+					__( 'El Centinela HMAC-SHA256 detectó archivos nuevos o modificados dentro de /wp-content/mu-plugins/ fuera de tu línea base autorizada. Revísalos para confirmar su origen o enviarlos a Cuarentena.', 'solutiontech-seguridad-de-acceso' )
+				),
+				'actions'     => sprintf(
+					'<p><a href="%s">%s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#st-card-mu-watchdog' ) ),
+					__( 'Auditar MU-Plugins ahora', 'solutiontech-seguridad-de-acceso' )
 				),
 				'test'        => 'solutiontech_mu_plugins',
 			);
@@ -11189,8 +11976,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			),
 			'actions'     => sprintf(
 				'<p><a href="%s">%s</a></p>',
-				esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#diagnostics' ) ),
-				__( 'Inspeccionar amenazas en MU-Plugins', 'solutiontech-seguridad-de-acceso' )
+				esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#st-card-mu-watchdog' ) ),
+				__( 'Inspeccionar y Aislar amenazas en MU-Plugins', 'solutiontech-seguridad-de-acceso' )
 			),
 			'test'        => 'solutiontech_mu_plugins',
 		);
@@ -11359,7 +12146,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 			return array(
 				'label'       => sprintf(
 					/* translators: %s: PHP Version */
-					__( 'El motor PHP del servidor (%s) cuenta con parche contra PHP2Shell, phpAfterShell y CVEs de noviembre 2026', 'solutiontech-seguridad-de-acceso' ),
+					__( 'El motor PHP del servidor (%s) cuenta con parches hasta el boletín de diciembre de 2026', 'solutiontech-seguridad-de-acceso' ),
 					$status_info['clean_version']
 				),
 				'status'      => 'good',
@@ -11369,7 +12156,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				),
 				'description' => sprintf(
 					'<p>%s</p>',
-					__( 'Tu servidor ejecuta una versión de PHP segura o parcheada contra PHP2Shell (CVE-2026-109618/19), phpAfterShell (CVE-2026-126714), CVE-2026-115560, PHP-FPM Request Smuggling (CVE-2026-129289) y los fallos de memoria corregidos el 19 de noviembre de 2026.', 'solutiontech-seguridad-de-acceso' )
+					__( 'Tu servidor ejecuta una versión de PHP parcheada contra PHP2Shell, phpAfterShell, PHP-FPM Smuggling y el boletín crítico del 17 de diciembre de 2026 (CVE-2026-151113, 128988, 151070, 150691 y 150630).', 'solutiontech-seguridad-de-acceso' )
 				),
 				'actions'     => sprintf(
 					'<p><a href="%s">%s</a></p>',
@@ -11385,7 +12172,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 
 		$desc_text = sprintf(
 			/* translators: 1: Current PHP version, 2: Patched PHP version */
-			__( 'Tu versión de PHP (%1$s) es vulnerable al boletín crítico de seguridad PHP del 19 de noviembre de 2026 (phpAfterShell CVE-2026-126714, CVE-2026-115560, PHP-FPM Smuggling CVE-2026-129289 y UAF PHP 8.5, CVSS 9.2). Se recomienda actualizar de inmediato a PHP %2$s.', 'solutiontech-seguridad-de-acceso' ),
+			__( 'Tu versión de PHP (%1$s) es vulnerable a los boletines críticos de seguridad PHP de finales de 2026 (incluyendo el 17 de diciembre de 2026: CVE-2026-151113, CVE-2026-128988, CVE-2026-151070, CVE-2026-150691, CVSS 9.2–9.3). Se recomienda actualizar de inmediato a PHP %2$s.', 'solutiontech-seguridad-de-acceso' ),
 			'<code>' . esc_html( $status_info['clean_version'] ) . '</code>',
 			'<code>' . esc_html( $status_info['patched_version'] ) . '</code>'
 		);
@@ -11426,6 +12213,91 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				__( 'Configurar Micro-WAF', 'solutiontech-seguridad-de-acceso' )
 			),
 			'test'        => 'solutiontech_php2shell',
+		);
+	}
+
+	public function site_health_test_malware_scanner() {
+		$report = class_exists( 'Solutiontech_Seguridad_Acceso_Malware_Scanner' )
+			? Solutiontech_Seguridad_Acceso_Malware_Scanner::instance()->get_last_scan()
+			: array();
+
+		if ( empty( $report ) ) {
+			return array(
+				'label'       => __( 'Aún no se ha ejecutado un escaneo profundo de código malicioso', 'solutiontech-seguridad-de-acceso' ),
+				'status'      => 'recommended',
+				'badge'       => array(
+					'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+					'color' => 'orange',
+				),
+				'description' => sprintf(
+					'<p>%s</p>',
+					__( 'Ejecuta el analizador profundo para auditar /wp-content/mu-plugins/, /uploads/, /upgrade/, .htaccess y base de datos contra webshells, droppers y skimmers.', 'solutiontech-seguridad-de-acceso' )
+				),
+				'actions'     => sprintf(
+					'<p><a href="%s">%s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#malware' ) ),
+					__( 'Ejecutar Escáner Malware', 'solutiontech-seguridad-de-acceso' )
+				),
+				'test'        => 'solutiontech_malware_scanner',
+			);
+		}
+
+		$total = isset( $report['total_findings'] ) ? absint( $report['total_findings'] ) : 0;
+		$crit  = isset( $report['critical_count'] ) ? absint( $report['critical_count'] ) : 0;
+		$high  = isset( $report['high_count'] ) ? absint( $report['high_count'] ) : 0;
+
+		if ( 0 === $total ) {
+			return array(
+				'label'       => sprintf(
+					/* translators: %d: count of scanned files */
+					__( 'Analizador de Malware sin amenazas (%d archivo(s) inspeccionados)', 'solutiontech-seguridad-de-acceso' ),
+					isset( $report['files_scanned'] ) ? absint( $report['files_scanned'] ) : 0
+				),
+				'status'      => 'good',
+				'badge'       => array(
+					'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+					'color' => 'blue',
+				),
+				'description' => sprintf(
+					'<p>%s</p>',
+					__( 'No se detectaron firmas de webshells, droppers ofuscados, scripts maliciosos ni inyecciones en base de datos en el último escaneo.', 'solutiontech-seguridad-de-acceso' )
+				),
+				'actions'     => sprintf(
+					'<p><a href="%s">%s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#malware' ) ),
+					__( 'Ver Escáner Malware', 'solutiontech-seguridad-de-acceso' )
+				),
+				'test'        => 'solutiontech_malware_scanner',
+			);
+		}
+
+		return array(
+			'label'       => sprintf(
+				/* translators: %d: total malware findings */
+				__( '¡Alerta! El Escáner de Malware detectó %d hallazgo(s) sospechosos', 'solutiontech-seguridad-de-acceso' ),
+				$total
+			),
+			'status'      => ( $crit > 0 || $high > 0 ) ? 'critical' : 'recommended',
+			'badge'       => array(
+				'label' => __( 'Solutiontech', 'solutiontech-seguridad-de-acceso' ),
+				'color' => ( $crit > 0 || $high > 0 ) ? 'red' : 'orange',
+			),
+			'description' => sprintf(
+				'<p>%s</p>',
+				sprintf(
+					/* translators: 1: critical count, 2: high count, 3: total count */
+					__( 'Se identificaron %3$d hallazgos (%1$d críticos, %2$d altos) en scripts, mu-plugins, subidas o base de datos. Revisa y aísla los archivos maliciosos en la Bóveda de Cuarentena.', 'solutiontech-seguridad-de-acceso' ),
+					$crit,
+					$high,
+					$total
+				)
+			),
+			'actions'     => sprintf(
+				'<p><a href="%s" class="button button-primary">%s</a></p>',
+				esc_url( admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#malware' ) ),
+				__( 'Revisar y Aislar Amenazas', 'solutiontech-seguridad-de-acceso' )
+			),
+			'test'        => 'solutiontech_malware_scanner',
 		);
 	}
 
@@ -13729,8 +14601,9 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 	public function handle_quarantine_file() {
 		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_quarantine_file' );
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
-		$rel_path = isset( $_POST['rel_path'] ) ? sanitize_text_field( wp_unslash( $_POST['rel_path'] ) ) : '';
-		$reason   = isset( $_POST['reason'] ) ? sanitize_text_field( wp_unslash( $_POST['reason'] ) ) : __( 'Archivo sospechoso puesto en cuarentena manualmente.', 'solutiontech-seguridad-de-acceso' );
+		$rel_path  = isset( $_POST['rel_path'] ) ? sanitize_text_field( wp_unslash( $_POST['rel_path'] ) ) : '';
+		$reason    = isset( $_POST['reason'] ) ? sanitize_text_field( wp_unslash( $_POST['reason'] ) ) : __( 'Archivo sospechoso puesto en cuarentena manualmente.', 'solutiontech-seguridad-de-acceso' );
+		$return_to = isset( $_POST['return_to'] ) ? sanitize_key( wp_unslash( $_POST['return_to'] ) ) : 'diagnostics';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$res = Solutiontech_Seguridad_Acceso_FIM::instance()->quarantine_file( $rel_path, $reason );
@@ -13741,6 +14614,7 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				'st_msg'    => rawurlencode( $res->get_error_message() ),
 			);
 		} else {
+			delete_transient( 'solutiontech_mu_watchdog_cache' );
 			$this->append_audit_event(
 				'file_quarantined',
 				/* translators: %s: relative file path moved to quarantine */
@@ -13752,7 +14626,8 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 				'st_notice' => 'file_quarantined',
 			);
 		}
-		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) . '#st-card-fim' );
+		$anchor = ( 'malware' === $return_to ) ? '#malware' : '#st-card-fim';
+		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) . $anchor );
 		exit;
 	}
 
@@ -13795,9 +14670,11 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 	public function handle_inspect_file() {
 		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_inspect_file' );
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
-		$rel_path = isset( $_POST['rel_path'] ) ? sanitize_text_field( wp_unslash( $_POST['rel_path'] ) ) : '';
+		$rel_path  = isset( $_POST['rel_path'] ) ? sanitize_text_field( wp_unslash( $_POST['rel_path'] ) ) : '';
+		$return_to = isset( $_POST['return_to'] ) ? sanitize_key( wp_unslash( $_POST['return_to'] ) ) : 'diagnostics';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
-		$preview  = Solutiontech_Seguridad_Acceso_FIM::instance()->inspect_file_preview( $rel_path, 120 );
+		$anchor    = ( 'malware' === $return_to ) ? '#malware' : ( ( 'tools' === $return_to ) ? '#st-card-installed-plugins' : '#st-card-malware-shield' );
+		$preview   = Solutiontech_Seguridad_Acceso_FIM::instance()->inspect_file_preview( $rel_path, 120 );
 		if ( is_wp_error( $preview ) ) {
 			wp_safe_redirect(
 				add_query_arg(
@@ -13807,12 +14684,12 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 						'st_msg'    => rawurlencode( $preview->get_error_message() ),
 					),
 					admin_url( 'admin.php' )
-				) . '#st-card-malware-shield'
+				) . $anchor
 			);
 			exit;
 		}
 		set_transient( 'solutiontech_file_preview_' . get_current_user_id(), $preview, 120 );
-		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'file_preview' ), admin_url( 'admin.php' ) ) . '#st-card-malware-shield' );
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'file_preview' ), admin_url( 'admin.php' ) ) . $anchor );
 		exit;
 	}
 
@@ -13857,6 +14734,979 @@ Si no reconoces este acceso, cambia tu contraseña y cierra las demás sesiones 
 		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_migrate_sql' );
 		Solutiontech_Seguridad_Acceso_Storage::instance()->install_tables();
 		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'sql_migrated' ), admin_url( 'admin.php' ) ) . '#st-card-sql-storage' );
+		exit;
+	}
+
+	/**
+	 * Centinela ligero en admin_init para vigilar /wp-content/mu-plugins/ con caché de 5 minutos.
+	 */
+	public function run_mu_plugins_watchdog() {
+		if ( ! is_admin() || ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) || ( defined( 'DOING_CRON' ) && DOING_CRON ) ) {
+			return;
+		}
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$settings = $this->get_settings();
+		if ( empty( $settings['mu_watchdog_enabled'] ) || ! class_exists( 'Solutiontech_Seguridad_Acceso_Malware_Scanner' ) ) {
+			return;
+		}
+		$cached = get_transient( 'solutiontech_mu_watchdog_cache' );
+		if ( is_array( $cached ) ) {
+			return;
+		}
+		$audit   = Solutiontech_Seguridad_Acceso_Malware_Scanner::instance()->audit_mu_plugins();
+		$summary = array(
+			'status'             => isset( $audit['status'] ) ? $audit['status'] : 'clean',
+			'threats_count'      => isset( $audit['threats'] ) ? count( $audit['threats'] ) : 0,
+			'unauthorized_count' => isset( $audit['unauthorized_files'] ) ? count( $audit['unauthorized_files'] ) : 0,
+			'allowlist_valid'    => ! empty( $audit['allowlist_valid'] ),
+			'checked_at'         => time(),
+		);
+		set_transient( 'solutiontech_mu_watchdog_cache', $summary, 5 * MINUTE_IN_SECONDS );
+	}
+
+	/**
+	 * Muestra un aviso administrativo global si el Centinela detecta MU-Plugins maliciosos o no autorizados.
+	 */
+	public function show_mu_plugins_security_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$settings = $this->get_settings();
+		if ( empty( $settings['mu_watchdog_enabled'] ) ) {
+			return;
+		}
+		$summary = get_transient( 'solutiontech_mu_watchdog_cache' );
+		if ( ! is_array( $summary ) || 'clean' === ( isset( $summary['status'] ) ? $summary['status'] : 'clean' ) ) {
+			return;
+		}
+		$threats = isset( $summary['threats_count'] ) ? absint( $summary['threats_count'] ) : 0;
+		$unauth  = isset( $summary['unauthorized_count'] ) ? absint( $summary['unauthorized_count'] ) : 0;
+		if ( 0 === $threats && 0 === $unauth && ! empty( $summary['allowlist_valid'] ) ) {
+			return;
+		}
+		$is_danger = ( $threats > 0 || empty( $summary['allowlist_valid'] ) );
+		$url       = admin_url( 'admin.php?page=' . self::SETTINGS_PAGE . '#st-card-mu-watchdog' );
+		?>
+		<div class="notice <?php echo $is_danger ? 'notice-error' : 'notice-warning'; ?>">
+			<p>
+				<strong><?php esc_html_e( 'Solutiontech Seguridad — Alerta en /wp-content/mu-plugins/:', 'solutiontech-seguridad-de-acceso' ); ?></strong>
+				<?php
+				if ( $threats > 0 ) {
+					echo esc_html(
+						sprintf(
+							/* translators: %d: count of malicious threats in mu-plugins */
+							__( 'Se detectaron %d amenaza(s) de código malicioso o puerta trasera en mu-plugins.', 'solutiontech-seguridad-de-acceso' ),
+							$threats
+						)
+					);
+				} elseif ( $unauth > 0 ) {
+					echo esc_html(
+						sprintf(
+							/* translators: %d: count of unauthorized MU-plugins */
+							__( 'Se detectaron %d archivo(s) nuevos o modificados fuera de la lista blanca HMAC.', 'solutiontech-seguridad-de-acceso' ),
+							$unauth
+						)
+					);
+				} else {
+					esc_html_e( 'La firma criptográfica HMAC de la lista blanca de MU-Plugins fue alterada.', 'solutiontech-seguridad-de-acceso' );
+				}
+				?>
+				<a href="<?php echo esc_url( $url ); ?>" class="button button-small" style="margin-left:8px;"><?php esc_html_e( 'Auditar / Aislar ahora', 'solutiontech-seguridad-de-acceso' ); ?></a>
+			</p>
+		</div>
+		<?php
+	}
+
+	public function handle_run_malware_scan() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_run_malware_scan' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
+		$scope = isset( $_POST['scope'] ) && 'deep' === sanitize_key( wp_unslash( $_POST['scope'] ) ) ? 'deep' : 'quick';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		$report = Solutiontech_Seguridad_Acceso_Malware_Scanner::instance()->run_scan( $scope );
+		delete_transient( 'solutiontech_mu_watchdog_cache' );
+		$this->append_audit_event(
+			'malware_scan_completed',
+			sprintf(
+				/* translators: 1: scope, 2: scanned files count, 3: findings count */
+				__( 'Escaneo de malware (%1$s) completado: %2$d archivos analizados, %3$d hallazgo(s).', 'solutiontech-seguridad-de-acceso' ),
+				$scope,
+				(int) $report['files_scanned'],
+				(int) $report['total_findings']
+			),
+			'malware_scanner'
+		);
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'malware_scanned' ), admin_url( 'admin.php' ) ) . '#st-card-malware-analyzer' );
+		exit;
+	}
+
+	public function handle_approve_mu_plugin() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_approve_mu_plugin' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
+		$rel_path = isset( $_POST['rel_path'] ) ? sanitize_text_field( wp_unslash( $_POST['rel_path'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		$res = Solutiontech_Seguridad_Acceso_Malware_Scanner::instance()->approve_mu_plugin( $rel_path );
+		if ( is_wp_error( $res ) ) {
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'page'      => self::SETTINGS_PAGE,
+						'st_notice' => 'quarantine_error',
+						'st_msg'    => rawurlencode( $res->get_error_message() ),
+					),
+					admin_url( 'admin.php' )
+				) . '#st-card-mu-watchdog'
+			);
+			exit;
+		}
+		$this->append_audit_event(
+			'mu_plugin_approved',
+			sprintf(
+				/* translators: %s: relative MU-plugin path approved */
+				__( 'MU-Plugin autorizado en lista blanca HMAC: %s', 'solutiontech-seguridad-de-acceso' ),
+				$rel_path
+			),
+			'mu_watchdog'
+		);
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'mu_approved' ), admin_url( 'admin.php' ) ) . '#st-card-mu-watchdog' );
+		exit;
+	}
+
+	public function handle_seal_mu_plugins() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_seal_mu_plugins' );
+		$sealed = Solutiontech_Seguridad_Acceso_Malware_Scanner::instance()->seal_current_mu_plugins();
+		$this->append_audit_event(
+			'mu_plugins_sealed',
+			sprintf(
+				/* translators: %d: count of sealed MU-plugin files */
+				__( 'Línea base HMAC-SHA256 de /wp-content/mu-plugins/ sellada (%d archivo(s)).', 'solutiontech-seguridad-de-acceso' ),
+				count( isset( $sealed['files'] ) ? $sealed['files'] : array() )
+			),
+			'mu_watchdog'
+		);
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'mu_sealed' ), admin_url( 'admin.php' ) ) . '#st-card-mu-watchdog' );
+		exit;
+	}
+
+	public function handle_ignore_malware_finding() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_ignore_malware_finding' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
+		$rel_path = isset( $_POST['rel_path'] ) ? sanitize_text_field( wp_unslash( $_POST['rel_path'] ) ) : '';
+		$sha256   = isset( $_POST['sha256'] ) ? sanitize_key( wp_unslash( $_POST['sha256'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		$scanner = Solutiontech_Seguridad_Acceso_Malware_Scanner::instance();
+		$scanner->ignore_file_hash( $rel_path, $sha256 );
+		$scanner->run_scan( 'quick' );
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'finding_ignored' ), admin_url( 'admin.php' ) ) . '#st-card-malware-analyzer' );
+		exit;
+	}
+
+	public function handle_clear_malware_ignores() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_clear_malware_ignores' );
+		Solutiontech_Seguridad_Acceso_Malware_Scanner::instance()->clear_ignored_files();
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'ignores_cleared' ), admin_url( 'admin.php' ) ) . '#st-card-malware-analyzer' );
+		exit;
+	}
+
+	/**
+	 * Resuelve automáticamente el error "La carpeta de destino ya existe" (folder_exists)
+	 * al instalar plugins o temas desde el repositorio oficial de WordPress.org (o al subir un ZIP sobre una carpeta residual corrupta).
+	 * Nunca elimina plugins activos, temas activos ni el propio plugin de seguridad.
+	 *
+	 * @param string|WP_Error $source        Ruta descomprimida del paquete.
+	 * @param string          $remote_source Carpeta temporal padre en wp-content/upgrade/.
+	 * @param WP_Upgrader     $upgrader      Instancia del instalador.
+	 * @param array           $hook_extra    Metadatos de la operación ('type', 'action').
+	 * @return string|WP_Error
+	 */
+	public function resolve_upgrader_destination_conflict( $source, $remote_source, $upgrader, $hook_extra = array() ) {
+		unset( $remote_source, $upgrader );
+		if ( is_wp_error( $source ) || ! is_string( $source ) || '' === $source ) {
+			return $source;
+		}
+		if ( ! is_admin() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return $source;
+		}
+		$settings = $this->get_settings();
+		if ( empty( $settings['fix_upgrader_folder_exists'] ) ) {
+			return $source;
+		}
+
+		$type   = isset( $hook_extra['type'] ) ? sanitize_key( (string) $hook_extra['type'] ) : '';
+		$action = isset( $hook_extra['action'] ) ? sanitize_key( (string) $hook_extra['action'] ) : '';
+		if ( 'install' !== $action || ! in_array( $type, array( 'plugin', 'theme' ), true ) ) {
+			return $source;
+		}
+		if ( 'plugin' === $type && ! current_user_can( 'install_plugins' ) ) {
+			return $source;
+		}
+		if ( 'theme' === $type && ! current_user_can( 'install_themes' ) ) {
+			return $source;
+		}
+
+		$slug = basename( untrailingslashit( wp_normalize_path( $source ) ) );
+		if ( '' === $slug || '.' === $slug || '..' === $slug || ! preg_match( '/^[a-zA-Z0-9._-]+$/', $slug ) ) {
+			return $source;
+		}
+
+		global $wp_filesystem;
+		if ( ! is_object( $wp_filesystem ) ) {
+			if ( ! function_exists( 'WP_Filesystem' ) && defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/file.php' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+			if ( function_exists( 'WP_Filesystem' ) ) {
+				WP_Filesystem();
+			}
+		}
+		if ( ! is_object( $wp_filesystem ) ) {
+			return $source;
+		}
+
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- WordPress core upgrader has already verified capabilities and nonces before firing upgrader_source_selection.
+		$req_action = isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		$is_manual_zip = in_array( $req_action, array( 'upload-plugin', 'upload-theme' ), true );
+
+		if ( 'plugin' === $type ) {
+			$self_dir = basename( __DIR__ );
+			if ( $slug === $self_dir ) {
+				return $source;
+			}
+			$base_dir     = defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR : WP_CONTENT_DIR . '/plugins';
+			$target_local = trailingslashit( wp_normalize_path( $base_dir ) ) . $slug;
+			if ( ! is_dir( $target_local ) ) {
+				return $source;
+			}
+
+			// Nunca eliminar una carpeta perteneciente a un plugin actualmente activo (sitio o red Multisite).
+			$active_plugins = (array) get_option( 'active_plugins', array() );
+			if ( is_multisite() ) {
+				$active_plugins = array_merge( $active_plugins, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+			}
+			foreach ( $active_plugins as $ap ) {
+				if ( is_string( $ap ) && 0 === strpos( $ap, $slug . '/' ) ) {
+					return $source;
+				}
+			}
+
+			if ( ! function_exists( 'get_plugins' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+			$existing_plugins = function_exists( 'get_plugins' ) ? get_plugins( '/' . $slug ) : array();
+			$is_broken_orphan = empty( $existing_plugins );
+
+			// Si es una subida manual ZIP sobre un plugin válido ya instalado, conservar la pantalla nativa de confirmación de WordPress.
+			if ( $is_manual_zip && ! $is_broken_orphan ) {
+				return $source;
+			}
+
+			$remote_base = $wp_filesystem->find_folder( $base_dir );
+			if ( $remote_base ) {
+				$remote_target = trailingslashit( $remote_base ) . $slug;
+				if ( $wp_filesystem->is_dir( $remote_target ) ) {
+					$deleted = $wp_filesystem->delete( $remote_target, true );
+					if ( $deleted ) {
+						if ( function_exists( 'wp_clean_plugins_cache' ) ) {
+							wp_clean_plugins_cache( true );
+						}
+						$this->append_audit_event(
+							'upgrader_folder_conflict_resolved',
+							sprintf(
+								/* translators: %s: plugin directory slug cleared before install */
+								__( 'Instalador WordPress: eliminada carpeta residual previa de plugin “%s” para evitar el error «La carpeta de destino ya existe».', 'solutiontech-seguridad-de-acceso' ),
+								$slug
+							),
+							'upgrader'
+						);
+					}
+				}
+			}
+		} elseif ( 'theme' === $type ) {
+			$active_style = function_exists( 'get_stylesheet' ) ? (string) get_stylesheet() : (string) get_option( 'stylesheet', '' );
+			$active_tpl   = function_exists( 'get_template' ) ? (string) get_template() : (string) get_option( 'template', '' );
+			if ( $slug === $active_style || $slug === $active_tpl ) {
+				return $source;
+			}
+
+			$base_dir     = function_exists( 'get_theme_root' ) ? (string) get_theme_root() : WP_CONTENT_DIR . '/themes';
+			$target_local = trailingslashit( wp_normalize_path( $base_dir ) ) . $slug;
+			if ( ! is_dir( $target_local ) ) {
+				return $source;
+			}
+
+			$theme_obj        = function_exists( 'wp_get_theme' ) ? wp_get_theme( $slug ) : null;
+			$is_broken_orphan = ( ! is_file( $target_local . '/style.css' ) || ( $theme_obj instanceof WP_Theme && is_wp_error( $theme_obj->errors() ) ) );
+
+			if ( $is_manual_zip && ! $is_broken_orphan ) {
+				return $source;
+			}
+
+			$remote_base = $wp_filesystem->find_folder( $base_dir );
+			if ( $remote_base ) {
+				$remote_target = trailingslashit( $remote_base ) . $slug;
+				if ( $wp_filesystem->is_dir( $remote_target ) ) {
+					$deleted = $wp_filesystem->delete( $remote_target, true );
+					if ( $deleted ) {
+						if ( function_exists( 'wp_clean_themes_cache' ) ) {
+							wp_clean_themes_cache( true );
+						}
+						$this->append_audit_event(
+							'upgrader_folder_conflict_resolved',
+							sprintf(
+								/* translators: %s: theme directory slug cleared before install */
+								__( 'Instalador WordPress: eliminada carpeta residual previa de tema “%s” para evitar el error «La carpeta de destino ya existe».', 'solutiontech-seguridad-de-acceso' ),
+								$slug
+							),
+							'upgrader'
+						);
+					}
+				}
+			}
+		}
+
+		return $source;
+	}
+
+	/**
+	 * Escanea carpetas huérfanas o corruptas en plugins/temas y restos temporales en /wp-content/upgrade/.
+	 *
+	 * @return array
+	 */
+	public function scan_orphan_upgrader_folders() {
+		$result = array(
+			'plugins' => array(),
+			'themes'  => array(),
+			'upgrade' => array(),
+		);
+
+		if ( ! function_exists( 'get_plugins' ) && defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$plugins_dir = defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR : WP_CONTENT_DIR . '/plugins';
+		$self_dir    = basename( __DIR__ );
+		$active_list = (array) get_option( 'active_plugins', array() );
+		if ( is_multisite() ) {
+			$active_list = array_merge( $active_list, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+		}
+
+		if ( is_dir( $plugins_dir ) ) {
+			$entries = @scandir( $plugins_dir );
+			if ( is_array( $entries ) ) {
+				foreach ( $entries as $entry ) {
+					if ( '.' === $entry || '..' === $entry || $self_dir === $entry || '.' === $entry[0] ) {
+						continue;
+					}
+					$full = trailingslashit( $plugins_dir ) . $entry;
+					if ( ! is_dir( $full ) ) {
+						continue;
+					}
+					$is_active = false;
+					foreach ( $active_list as $ap ) {
+						if ( is_string( $ap ) && 0 === strpos( $ap, $entry . '/' ) ) {
+							$is_active = true;
+							break;
+						}
+					}
+					if ( $is_active ) {
+						continue;
+					}
+					$valid_headers = function_exists( 'get_plugins' ) ? get_plugins( '/' . $entry ) : array();
+					if ( empty( $valid_headers ) ) {
+						$result['plugins'][] = array(
+							'type'     => 'plugin',
+							'name'     => $entry,
+							'rel_path' => 'wp-content/plugins/' . $entry . '/',
+							'reason'   => __( 'Carpeta vacía o sin archivo PHP principal con cabecera válida de plugin (provoca el error «La carpeta de destino ya existe»).', 'solutiontech-seguridad-de-acceso' ),
+						);
+					}
+				}
+			}
+		}
+
+		$themes_dir   = function_exists( 'get_theme_root' ) ? (string) get_theme_root() : WP_CONTENT_DIR . '/themes';
+		$active_style = function_exists( 'get_stylesheet' ) ? (string) get_stylesheet() : (string) get_option( 'stylesheet', '' );
+		$active_tpl   = function_exists( 'get_template' ) ? (string) get_template() : (string) get_option( 'template', '' );
+		if ( '' !== $themes_dir && is_dir( $themes_dir ) ) {
+			$t_entries = @scandir( $themes_dir );
+			if ( is_array( $t_entries ) ) {
+				foreach ( $t_entries as $entry ) {
+					if ( '.' === $entry || '..' === $entry || '.' === $entry[0] || $entry === $active_style || $entry === $active_tpl ) {
+						continue;
+					}
+					$full = trailingslashit( $themes_dir ) . $entry;
+					if ( ! is_dir( $full ) ) {
+						continue;
+					}
+					if ( ! is_file( $full . '/style.css' ) ) {
+						$result['themes'][] = array(
+							'type'     => 'theme',
+							'name'     => $entry,
+							'rel_path' => 'wp-content/themes/' . $entry . '/',
+							'reason'   => __( 'Carpeta de tema incompleta sin style.css válido.', 'solutiontech-seguridad-de-acceso' ),
+						);
+					}
+				}
+			}
+		}
+
+		$upgrade_dir = WP_CONTENT_DIR . '/upgrade';
+		if ( is_dir( $upgrade_dir ) ) {
+			$u_entries = @scandir( $upgrade_dir );
+			if ( is_array( $u_entries ) ) {
+				foreach ( $u_entries as $entry ) {
+					if ( '.' === $entry || '..' === $entry || '.htaccess' === $entry ) {
+						continue;
+					}
+					$full = trailingslashit( $upgrade_dir ) . $entry;
+					if ( is_file( $full ) && class_exists( 'Solutiontech_Seguridad_Acceso_Malware_Scanner' ) && Solutiontech_Seguridad_Acceso_Malware_Scanner::is_benign_index_stub( $full ) ) {
+						continue;
+					}
+					$result['upgrade'][] = array(
+						'name'     => $entry,
+						'rel_path' => 'wp-content/upgrade/' . $entry,
+						'is_dir'   => is_dir( $full ),
+					);
+				}
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Elimina de forma segura una carpeta residual verificada (huérfana/corrupta) en plugins o temas.
+	 *
+	 * @param string $type        'plugin' o 'theme'.
+	 * @param string $folder_name Nombre de la carpeta de un solo segmento.
+	 * @return true|WP_Error
+	 */
+	public function delete_orphan_upgrader_folder( $type, $folder_name ) {
+		$type        = sanitize_key( (string) $type );
+		$folder_name = (string) $folder_name;
+		if ( ! in_array( $type, array( 'plugin', 'theme' ), true ) || '' === $folder_name || ! preg_match( '/^[a-zA-Z0-9._-]+$/', $folder_name ) || '.' === $folder_name || '..' === $folder_name ) {
+			return new WP_Error( 'invalid_folder', __( 'Nombre de carpeta no válido.', 'solutiontech-seguridad-de-acceso' ) );
+		}
+
+		// Confirmar que figura en el escaneo actual como carpeta huérfana/corrupta (impide borrar plugins/temas válidos o activos).
+		$scan  = $this->scan_orphan_upgrader_folders();
+		$list  = 'theme' === $type ? $scan['themes'] : $scan['plugins'];
+		$found = false;
+		foreach ( $list as $item ) {
+			if ( isset( $item['name'] ) && $item['name'] === $folder_name ) {
+				$found = true;
+				break;
+			}
+		}
+		if ( ! $found ) {
+			return new WP_Error( 'not_orphan', __( 'La carpeta indicada no corresponde a una carpeta residual huérfana o pertenece a una extensión activa/válida.', 'solutiontech-seguridad-de-acceso' ) );
+		}
+
+		global $wp_filesystem;
+		if ( ! function_exists( 'WP_Filesystem' ) && file_exists( ABSPATH . 'wp-admin/includes/file.php' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		if ( function_exists( 'WP_Filesystem' ) && ! $wp_filesystem ) {
+			WP_Filesystem();
+		}
+		if ( ! is_object( $wp_filesystem ) ) {
+			return new WP_Error( 'fs_unavailable', __( 'WP_Filesystem no está disponible para eliminar la carpeta.', 'solutiontech-seguridad-de-acceso' ) );
+		}
+
+		$base_dir    = 'theme' === $type ? ( function_exists( 'get_theme_root' ) ? (string) get_theme_root() : WP_CONTENT_DIR . '/themes' ) : ( defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR : WP_CONTENT_DIR . '/plugins' );
+		$remote_base = $wp_filesystem->find_folder( $base_dir );
+		if ( ! $remote_base ) {
+			return new WP_Error( 'fs_path_missing', __( 'No se pudo localizar el directorio destino en el servidor.', 'solutiontech-seguridad-de-acceso' ) );
+		}
+		$remote_target = trailingslashit( $remote_base ) . $folder_name;
+		if ( ! $wp_filesystem->delete( $remote_target, true ) ) {
+			return new WP_Error( 'delete_failed', __( 'No se pudo eliminar la carpeta residual. Verifica los permisos de escritura.', 'solutiontech-seguridad-de-acceso' ) );
+		}
+
+		if ( 'plugin' === $type && function_exists( 'wp_clean_plugins_cache' ) ) {
+			wp_clean_plugins_cache( true );
+		} elseif ( 'theme' === $type && function_exists( 'wp_clean_themes_cache' ) ) {
+			wp_clean_themes_cache( true );
+		}
+
+		$this->append_audit_event(
+			'orphan_folder_deleted',
+			sprintf(
+				/* translators: 1: folder type, 2: folder name */
+				__( 'Carpeta residual huérfana eliminada (%1$s): %2$s', 'solutiontech-seguridad-de-acceso' ),
+				$type,
+				$folder_name
+			),
+			'upgrader'
+		);
+
+		return true;
+	}
+
+	/**
+	 * Limpia los archivos y carpetas residuales dentro de /wp-content/upgrade/ preservando index.php y .htaccess.
+	 *
+	 * @return int Número de elementos eliminados.
+	 */
+	public function clean_upgrade_directory() {
+		$scan = $this->scan_orphan_upgrader_folders();
+		if ( empty( $scan['upgrade'] ) ) {
+			return 0;
+		}
+		global $wp_filesystem;
+		if ( ! function_exists( 'WP_Filesystem' ) && file_exists( ABSPATH . 'wp-admin/includes/file.php' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		if ( function_exists( 'WP_Filesystem' ) && ! $wp_filesystem ) {
+			WP_Filesystem();
+		}
+		if ( ! is_object( $wp_filesystem ) ) {
+			return 0;
+		}
+
+		$upgrade_base = $wp_filesystem->find_folder( WP_CONTENT_DIR . '/upgrade' );
+		if ( ! $upgrade_base ) {
+			return 0;
+		}
+
+		$removed = 0;
+		foreach ( $scan['upgrade'] as $entry ) {
+			$name = isset( $entry['name'] ) ? (string) $entry['name'] : '';
+			if ( '' === $name || '.' === $name || '..' === $name || false !== strpos( $name, '/' ) || false !== strpos( $name, '\\' ) ) {
+				continue;
+			}
+			if ( $wp_filesystem->delete( trailingslashit( $upgrade_base ) . $name, true ) ) {
+				$removed++;
+			}
+		}
+
+		if ( $removed > 0 ) {
+			$this->append_audit_event(
+				'upgrade_dir_cleaned',
+				sprintf(
+					/* translators: %d: count of removed entries */
+					__( 'Directorio /wp-content/upgrade/ limpiado (%d elemento(s) temporales eliminados).', 'solutiontech-seguridad-de-acceso' ),
+					$removed
+				),
+				'upgrader'
+			);
+		}
+
+		return $removed;
+	}
+
+	public function handle_delete_orphan_folder() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_delete_orphan_folder' );
+		if ( ! current_user_can( 'install_plugins' ) ) {
+			wp_die( esc_html__( 'No tienes permisos suficientes para eliminar carpetas de plugins o temas.', 'solutiontech-seguridad-de-acceso' ), '', array( 'response' => 403 ) );
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
+		$folder_type = isset( $_POST['folder_type'] ) ? sanitize_key( wp_unslash( $_POST['folder_type'] ) ) : 'plugin';
+		$folder_name = isset( $_POST['folder_name'] ) ? sanitize_text_field( wp_unslash( $_POST['folder_name'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		$res = $this->delete_orphan_upgrader_folder( $folder_type, $folder_name );
+		if ( is_wp_error( $res ) ) {
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'page'      => self::SETTINGS_PAGE,
+						'st_notice' => 'quarantine_error',
+						'st_msg'    => rawurlencode( $res->get_error_message() ),
+					),
+					admin_url( 'admin.php' )
+				) . '#st-card-upgrader-cleaner'
+			);
+			exit;
+		}
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'orphan_folder_deleted' ), admin_url( 'admin.php' ) ) . '#st-card-upgrader-cleaner' );
+		exit;
+	}
+
+	public function handle_clean_upgrade_dir() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_clean_upgrade_dir' );
+		$this->clean_upgrade_directory();
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'upgrade_dir_cleaned' ), admin_url( 'admin.php' ) ) . '#st-card-upgrader-cleaner' );
+		exit;
+	}
+
+	/**
+	 * Devuelve el mapa persistente de procedencia de plugins (quién instaló, actualizó o activó cada plugin).
+	 *
+	 * @return array
+	 */
+	public function get_plugin_provenance_data() {
+		$data = get_option( self::OPTION_PLUGIN_PROVENANCE, array() );
+		if ( ! is_array( $data ) || ! isset( $data['plugins'] ) || ! is_array( $data['plugins'] ) ) {
+			$data = array(
+				'started_at' => time(),
+				'plugins'    => array(),
+			);
+			update_option( self::OPTION_PLUGIN_PROVENANCE, $data, false );
+		}
+		return $data;
+	}
+
+	/**
+	 * Registra en la tabla de procedencia quién instaló, actualizó o activó un plugin.
+	 *
+	 * @param string $plugin_file Ruta relativa del plugin (ej. carpeta/plugin.php).
+	 * @param string $event_type  'installed', 'updated' o 'activated'.
+	 */
+	public function record_plugin_provenance_event( $plugin_file, $event_type = 'installed' ) {
+		$plugin_file = ltrim( str_replace( '\\', '/', sanitize_text_field( (string) $plugin_file ) ), '/' );
+		if ( '' === $plugin_file ) {
+			return;
+		}
+		$data    = $this->get_plugin_provenance_data();
+		$plugins = $data['plugins'];
+		$entry   = isset( $plugins[ $plugin_file ] ) && is_array( $plugins[ $plugin_file ] ) ? $plugins[ $plugin_file ] : array();
+
+		$uid   = function_exists( 'get_current_user_id' ) ? absint( get_current_user_id() ) : 0;
+		$user  = $uid > 0 ? get_userdata( $uid ) : null;
+		$login = $user instanceof WP_User ? (string) $user->user_login : ( ( defined( 'WP_CLI' ) && WP_CLI ) ? 'WP-CLI' : ( ( defined( 'DOING_CRON' ) && DOING_CRON ) ? 'WP-Cron' : 'Sistema' ) );
+		$name  = $user instanceof WP_User ? (string) $user->display_name : $login;
+		$email = $user instanceof WP_User ? (string) $user->user_email : '';
+		$ip    = $this->client_ip();
+		$now   = time();
+
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only detection of WordPress core installer context.
+		$req_action = isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		$source = 'upgrader';
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			$source = 'wp_cli';
+		} elseif ( 'upload-plugin' === $req_action ) {
+			$source = 'zip_upload';
+		} elseif ( 'install-plugin' === $req_action ) {
+			$source = 'wordpress_repo';
+		}
+
+		if ( 'installed' === $event_type ) {
+			$entry['installed_by_id']    = $uid;
+			$entry['installed_by_login'] = $login;
+			$entry['installed_by_name']  = $name;
+			$entry['installed_by_email'] = $email;
+			$entry['installed_by_ip']    = $ip;
+			$entry['installed_at']       = $now;
+			$entry['source']             = $source;
+		} elseif ( 'updated' === $event_type ) {
+			$entry['updated_by_login'] = $login;
+			$entry['updated_at']       = $now;
+		} elseif ( 'activated' === $event_type ) {
+			$entry['activated_by_id']    = $uid;
+			$entry['activated_by_login'] = $login;
+			$entry['activated_by_name']  = $name;
+			$entry['activated_at']       = $now;
+			$entry['activated_ip']       = $ip;
+		}
+
+		$plugins[ $plugin_file ] = $entry;
+		$data['plugins']         = $plugins;
+		update_option( self::OPTION_PLUGIN_PROVENANCE, $data, false );
+	}
+
+	/**
+	 * Devuelve el inventario completo de plugins instalados enriquecido con procedencia (quién instaló/activó),
+	 * dueño en el sistema operativo, fecha en disco y recuento de CVEs abiertos.
+	 *
+	 * @return array
+	 */
+	public function get_installed_plugins_inventory() {
+		if ( ! function_exists( 'get_plugins' ) && defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		if ( ! function_exists( 'get_plugins' ) ) {
+			return array();
+		}
+
+		$all_plugins = get_plugins();
+		if ( ! is_array( $all_plugins ) ) {
+			return array();
+		}
+
+		$prov_data      = $this->get_plugin_provenance_data();
+		$prov_started   = isset( $prov_data['started_at'] ) ? absint( $prov_data['started_at'] ) : 0;
+		$prov_map       = isset( $prov_data['plugins'] ) && is_array( $prov_data['plugins'] ) ? $prov_data['plugins'] : array();
+		$self_basename  = plugin_basename( __FILE__ );
+		$plugins_dir    = defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR : WP_CONTENT_DIR . '/plugins';
+		$active_list    = (array) get_option( 'active_plugins', array() );
+		$network_active = is_multisite() ? array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) : array();
+
+		// Mapa de CVEs conocidos por slug desde el escáner CVE (caché local sin llamadas HTTP).
+		$cve_by_slug = array();
+		if ( class_exists( 'Solutiontech_Seguridad_Acceso_CVE_Scanner' ) ) {
+			$cve_res = Solutiontech_Seguridad_Acceso_CVE_Scanner::instance()->get_scan_results( false );
+			if ( ! empty( $cve_res['vulnerable_items'] ) && is_array( $cve_res['vulnerable_items'] ) ) {
+				foreach ( $cve_res['vulnerable_items'] as $cv ) {
+					if ( isset( $cv['type'], $cv['slug'] ) && 'plugin' === $cv['type'] ) {
+						$cslug                 = (string) $cv['slug'];
+						$cve_by_slug[ $cslug ] = isset( $cve_by_slug[ $cslug ] ) ? $cve_by_slug[ $cslug ] + 1 : 1;
+					}
+				}
+			}
+		}
+
+		// Respaldo histórico desde el Audit Log SQL para plugins instalados/activados antes de v3.1.0.
+		$audit_installs = array();
+		if ( class_exists( 'Solutiontech_Seguridad_Acceso_Storage' ) ) {
+			$hist_logs = Solutiontech_Seguridad_Acceso_Storage::instance()->get_audit_logs( 1000 );
+			if ( is_array( $hist_logs ) ) {
+				foreach ( $hist_logs as $hrow ) {
+					if ( ! is_array( $hrow ) || empty( $hrow['event'] ) || empty( $hrow['object'] ) ) {
+						continue;
+					}
+					$hev = (string) $hrow['event'];
+					if ( ! in_array( $hev, array( 'plugin_install', 'plugin_activated' ), true ) ) {
+						continue;
+					}
+					$hobj = trim( (string) $hrow['object'] );
+					if ( '' === $hobj || isset( $audit_installs[ $hobj ] ) ) {
+						continue;
+					}
+					$audit_installs[ $hobj ] = array(
+						'event' => $hev,
+						'user'  => isset( $hrow['user'] ) ? (string) $hrow['user'] : '',
+						'ip'    => isset( $hrow['ip'] ) ? (string) $hrow['ip'] : '',
+						'time'  => isset( $hrow['time'] ) ? absint( $hrow['time'] ) : 0,
+					);
+				}
+			}
+		}
+
+		$source_labels = array(
+			'wordpress_repo' => __( 'Repositorio WP.org', 'solutiontech-seguridad-de-acceso' ),
+			'zip_upload'     => __( 'Subida manual ZIP', 'solutiontech-seguridad-de-acceso' ),
+			'wp_cli'         => __( 'WP-CLI', 'solutiontech-seguridad-de-acceso' ),
+			'upgrader'       => __( 'Instalador WordPress', 'solutiontech-seguridad-de-acceso' ),
+		);
+
+		$inventory = array();
+		foreach ( $all_plugins as $plugin_file => $pdata ) {
+			$slug       = false !== strpos( $plugin_file, '/' ) ? explode( '/', $plugin_file )[0] : basename( $plugin_file, '.php' );
+			$full_path  = trailingslashit( $plugins_dir ) . $plugin_file;
+			$mtime      = is_file( $full_path ) ? (int) @filemtime( $full_path ) : 0;
+			$fs_owner   = '';
+			if ( is_file( $full_path ) ) {
+				$owner_uid = @fileowner( $full_path );
+				if ( false !== $owner_uid ) {
+					if ( function_exists( 'posix_getpwuid' ) ) {
+						$pw       = @posix_getpwuid( (int) $owner_uid );
+						$fs_owner = ( is_array( $pw ) && ! empty( $pw['name'] ) ) ? (string) $pw['name'] : 'uid:' . (int) $owner_uid;
+					} else {
+						$fs_owner = 'uid:' . (int) $owner_uid;
+					}
+				}
+			}
+
+			$prov             = isset( $prov_map[ $plugin_file ] ) && is_array( $prov_map[ $plugin_file ] ) ? $prov_map[ $plugin_file ] : array();
+			$installer_label  = '';
+			$installer_ip     = '';
+			$source_label     = '';
+			$activator_note   = '';
+			$event_time       = $mtime;
+			$is_external_drop = false;
+
+			if ( ! empty( $prov['installed_by_login'] ) ) {
+				$ilogin          = (string) $prov['installed_by_login'];
+				$iname           = ! empty( $prov['installed_by_name'] ) && $prov['installed_by_name'] !== $ilogin ? ' (' . $prov['installed_by_name'] . ')' : '';
+				$installer_label = $ilogin . $iname;
+				$installer_ip    = isset( $prov['installed_by_ip'] ) ? (string) $prov['installed_by_ip'] : '';
+				$src_key         = isset( $prov['source'] ) ? (string) $prov['source'] : 'upgrader';
+				$source_label    = isset( $source_labels[ $src_key ] ) ? $source_labels[ $src_key ] : $source_labels['upgrader'];
+				$event_time      = ! empty( $prov['installed_at'] ) ? absint( $prov['installed_at'] ) : $mtime;
+			} elseif ( isset( $audit_installs[ $plugin_file ] ) ) {
+				$hrec            = $audit_installs[ $plugin_file ];
+				$installer_label = '' !== $hrec['user'] ? $hrec['user'] : __( 'Administrador (Audit Log)', 'solutiontech-seguridad-de-acceso' );
+				$installer_ip    = $hrec['ip'];
+				$source_label    = 'plugin_install' === $hrec['event']
+					? __( 'Audit Log (Instalación)', 'solutiontech-seguridad-de-acceso' )
+					: __( 'Audit Log (Activación)', 'solutiontech-seguridad-de-acceso' );
+				$event_time      = $hrec['time'] > 0 ? $hrec['time'] : $mtime;
+			} else {
+				// Sin registro en el instalador de WordPress: o preinstalado antes de activar el rastreador o subido directamente a disco (SFTP/intrusión).
+				$dropped_after_start = ( $prov_started > 0 && $mtime > ( $prov_started + 60 ) );
+				$is_external_drop    = true;
+				$installer_label     = $dropped_after_start
+					? __( 'Desconocido (Subido fuera de WordPress)', 'solutiontech-seguridad-de-acceso' )
+					: __( 'Previo al rastreo / Preinstalado', 'solutiontech-seguridad-de-acceso' );
+				$source_label        = $dropped_after_start
+					? __( '⚠ SFTP / Disco externo', 'solutiontech-seguridad-de-acceso' )
+					: __( 'Previo / SFTP / Hosting', 'solutiontech-seguridad-de-acceso' );
+			}
+
+			if ( ! empty( $prov['activated_by_login'] ) ) {
+				$activator_note = sprintf(
+					/* translators: 1: activator username, 2: activation date */
+					__( 'Activado por %1$s (%2$s)', 'solutiontech-seguridad-de-acceso' ),
+					(string) $prov['activated_by_login'],
+					! empty( $prov['activated_at'] ) ? wp_date( 'Y-m-d H:i', absint( $prov['activated_at'] ) ) : '—'
+				);
+			}
+
+			$is_net_act = in_array( $plugin_file, $network_active, true );
+			$is_act     = $is_net_act || in_array( $plugin_file, $active_list, true );
+
+			$inventory[] = array(
+				'file'             => $plugin_file,
+				'slug'             => $slug,
+				'name'             => ! empty( $pdata['Name'] ) ? wp_strip_all_tags( (string) $pdata['Name'] ) : $plugin_file,
+				'version'          => ! empty( $pdata['Version'] ) ? (string) $pdata['Version'] : '—',
+				'author'           => ! empty( $pdata['Author'] ) ? wp_strip_all_tags( (string) $pdata['Author'] ) : '',
+				'active'           => $is_act,
+				'network_active'   => $is_net_act,
+				'is_self'          => ( $plugin_file === $self_basename ),
+				'installer_label'  => $installer_label,
+				'installer_ip'     => $installer_ip,
+				'source_label'     => $source_label,
+				'activator_note'   => $activator_note,
+				'event_time'       => $event_time,
+				'fs_owner'         => $fs_owner,
+				'is_external_drop' => $is_external_drop,
+				'cve_count'        => isset( $cve_by_slug[ $slug ] ) ? (int) $cve_by_slug[ $slug ] : 0,
+			);
+		}
+
+		usort(
+			$inventory,
+			static function ( $a, $b ) {
+				if ( $a['is_external_drop'] !== $b['is_external_drop'] ) {
+					return $a['is_external_drop'] ? -1 : 1;
+				}
+				return strcasecmp( (string) $a['name'], (string) $b['name'] );
+			}
+		);
+
+		return $inventory;
+	}
+
+	/**
+	 * Desactiva (si está activo) y elimina permanentemente un plugin instalado mediante la API oficial de WordPress.
+	 *
+	 * @param string $plugin_file Ruta relativa del plugin (ej. carpeta/plugin.php).
+	 * @return true|WP_Error
+	 */
+	public function safely_delete_installed_plugin( $plugin_file ) {
+		$plugin_file = ltrim( str_replace( '\\', '/', sanitize_text_field( (string) $plugin_file ) ), '/' );
+		if ( '' === $plugin_file || false !== strpos( $plugin_file, '..' ) ) {
+			return new WP_Error( 'invalid_plugin', __( 'Identificador de plugin no válido.', 'solutiontech-seguridad-de-acceso' ) );
+		}
+		if ( $plugin_file === plugin_basename( __FILE__ ) ) {
+			return new WP_Error( 'protected_self', __( 'Por seguridad, no puedes eliminar Solutiontech Seguridad de acceso desde este panel.', 'solutiontech-seguridad-de-acceso' ) );
+		}
+
+		if ( ! function_exists( 'get_plugins' ) || ! function_exists( 'delete_plugins' ) || ! function_exists( 'deactivate_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		if ( ! function_exists( 'WP_Filesystem' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+
+		$all_plugins = get_plugins();
+		if ( ! isset( $all_plugins[ $plugin_file ] ) ) {
+			return new WP_Error( 'plugin_not_found', __( 'El plugin seleccionado no existe en el servidor.', 'solutiontech-seguridad-de-acceso' ) );
+		}
+
+		$plugin_name = ! empty( $all_plugins[ $plugin_file ]['Name'] ) ? wp_strip_all_tags( (string) $all_plugins[ $plugin_file ]['Name'] ) : $plugin_file;
+
+		global $wp_filesystem;
+		if ( function_exists( 'WP_Filesystem' ) && ! $wp_filesystem ) {
+			WP_Filesystem();
+		}
+
+		// Desactivar primero si el plugin se encuentra activo.
+		$is_net = is_multisite() && function_exists( 'is_plugin_active_for_network' ) && is_plugin_active_for_network( $plugin_file );
+		if ( $is_net || ( function_exists( 'is_plugin_active' ) && is_plugin_active( $plugin_file ) ) ) {
+			deactivate_plugins( $plugin_file, false, $is_net );
+		}
+
+		$del_res = delete_plugins( array( $plugin_file ) );
+		if ( is_wp_error( $del_res ) ) {
+			return $del_res;
+		}
+		if ( true !== $del_res ) {
+			return new WP_Error( 'plugin_delete_failed', __( 'No fue posible eliminar el plugin. Verifica los permisos de escritura de /wp-content/plugins/.', 'solutiontech-seguridad-de-acceso' ) );
+		}
+
+		$prov = $this->get_plugin_provenance_data();
+		if ( isset( $prov['plugins'][ $plugin_file ] ) ) {
+			unset( $prov['plugins'][ $plugin_file ] );
+			update_option( self::OPTION_PLUGIN_PROVENANCE, $prov, false );
+		}
+		if ( function_exists( 'wp_clean_plugins_cache' ) ) {
+			wp_clean_plugins_cache( true );
+		}
+
+		$this->append_audit_event(
+			'plugin_deleted',
+			sprintf(
+				/* translators: 1: plugin display name, 2: plugin file path */
+				__( 'Eliminó permanentemente el plugin “%1$s” (%2$s) desde el Inventario Forense.', 'solutiontech-seguridad-de-acceso' ),
+				$plugin_name,
+				$plugin_file
+			),
+			$plugin_file
+		);
+
+		return true;
+	}
+
+	public function handle_deactivate_installed_plugin() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_deactivate_installed_plugin' );
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			wp_die( esc_html__( 'No tienes permisos para desactivar plugins.', 'solutiontech-seguridad-de-acceso' ), '', array( 'response' => 403 ) );
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
+		$plugin_file = isset( $_POST['plugin_file'] ) ? sanitize_text_field( wp_unslash( $_POST['plugin_file'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		if ( '' === $plugin_file || $plugin_file === plugin_basename( __FILE__ ) ) {
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'page'      => self::SETTINGS_PAGE,
+						'st_notice' => 'quarantine_error',
+						'st_msg'    => rawurlencode( __( 'Plugin protegido o no válido.', 'solutiontech-seguridad-de-acceso' ) ),
+					),
+					admin_url( 'admin.php' )
+				) . '#st-card-installed-plugins'
+			);
+			exit;
+		}
+		if ( ! function_exists( 'deactivate_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		$is_net = is_multisite() && function_exists( 'is_plugin_active_for_network' ) && is_plugin_active_for_network( $plugin_file );
+		deactivate_plugins( $plugin_file, false, $is_net );
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'plugin_deactivated' ), admin_url( 'admin.php' ) ) . '#st-card-installed-plugins' );
+		exit;
+	}
+
+	public function handle_delete_installed_plugin() {
+		$this->require_manage_options_and_nonce( 'solutiontech_seguridad_acceso_delete_installed_plugin' );
+		if ( ! current_user_can( 'delete_plugins' ) ) {
+			wp_die( esc_html__( 'No tienes permisos para eliminar plugins.', 'solutiontech-seguridad-de-acceso' ), '', array( 'response' => 403 ) );
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in require_manage_options_and_nonce() above.
+		$plugin_file = isset( $_POST['plugin_file'] ) ? sanitize_text_field( wp_unslash( $_POST['plugin_file'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		$res = $this->safely_delete_installed_plugin( $plugin_file );
+		if ( is_wp_error( $res ) ) {
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'page'      => self::SETTINGS_PAGE,
+						'st_notice' => 'quarantine_error',
+						'st_msg'    => rawurlencode( $res->get_error_message() ),
+					),
+					admin_url( 'admin.php' )
+				) . '#st-card-installed-plugins'
+			);
+			exit;
+		}
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SETTINGS_PAGE, 'st_notice' => 'plugin_deleted' ), admin_url( 'admin.php' ) ) . '#st-card-installed-plugins' );
 		exit;
 	}
 

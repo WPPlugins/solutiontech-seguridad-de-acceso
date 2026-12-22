@@ -149,9 +149,36 @@ final class Solutiontech_Seguridad_Acceso_Reports {
 		$php_status = $ctx['php_status'];
 		$cve_data   = $ctx['cve_data'];
 		$fim_scan   = $ctx['fim_scan'];
-		$sys_checks = $ctx['sys_checks'];
-		$inactive   = $ctx['inactive_admins'];
-		$mu_status  = $ctx['mu_status'];
+		$sys_checks   = $ctx['sys_checks'];
+		$inactive     = $ctx['inactive_admins'];
+		$mu_status    = $ctx['mu_status'];
+		$malware_scan = isset( $ctx['malware_scan'] ) && is_array( $ctx['malware_scan'] ) ? $ctx['malware_scan'] : array();
+		$mu_audit     = isset( $ctx['mu_audit'] ) && is_array( $ctx['mu_audit'] ) ? $ctx['mu_audit'] : array();
+
+		if ( ! empty( $malware_scan['critical_count'] ) || ! empty( $malware_scan['high_count'] ) || ( isset( $mu_audit['status'] ) && 'danger' === $mu_audit['status'] ) ) {
+			$mal_total = isset( $malware_scan['total_findings'] ) ? (int) $malware_scan['total_findings'] : count( isset( $mu_audit['threats'] ) ? $mu_audit['threats'] : array() );
+			$recs[]    = array(
+				'priority' => 'CRÍTICA',
+				'color'    => '#dc2626',
+				'title'    => sprintf(
+					/* translators: %d: malware finding count */
+					__( 'Aislar %d amenaza(s) detectadas por el Escáner de Malware y MU-Plugins', 'solutiontech-seguridad-de-acceso' ),
+					max( 1, $mal_total )
+				),
+				'detail'   => __( 'El analizador profundo detectó scripts sospechosos, código ofuscado o puertas traseras en /wp-content/mu-plugins/, /uploads/, /upgrade/ o base de datos. Revisa la pestaña Escáner Malware y aísla los archivos en Cuarentena.', 'solutiontech-seguridad-de-acceso' ),
+			);
+		} elseif ( ! empty( $mu_audit['unauthorized_files'] ) ) {
+			$recs[] = array(
+				'priority' => 'ALTA',
+				'color'    => '#d97706',
+				'title'    => sprintf(
+					/* translators: %d: unauthorized MU-plugin file count */
+					__( 'Revisar %d archivo(s) no autorizados o modificados en /wp-content/mu-plugins/', 'solutiontech-seguridad-de-acceso' ),
+					count( $mu_audit['unauthorized_files'] )
+				),
+				'detail'   => __( 'El Centinela HMAC de MU-Plugins detectó cambios respecto a la línea base sellada. Inspecciona cada archivo y autorízalo o envíalo a Cuarentena.', 'solutiontech-seguridad-de-acceso' ),
+			);
+		}
 
 		if ( ! empty( $php_status['is_vulnerable'] ) ) {
 			$recs[] = array(
@@ -365,13 +392,16 @@ final class Solutiontech_Seguridad_Acceso_Reports {
 		$fim_scan        = $fim->get_last_scan();
 		$quarantine_list = $fim->get_quarantine_list();
 		$mu_status       = Solutiontech_Seguridad_Acceso_MU_Bridge::instance()->get_status();
+		$malware_scanner = class_exists( 'Solutiontech_Seguridad_Acceso_Malware_Scanner' ) ? Solutiontech_Seguridad_Acceso_Malware_Scanner::instance() : null;
+		$malware_scan    = $malware_scanner ? $malware_scanner->get_last_scan() : array();
+		$mu_audit        = $malware_scanner ? $malware_scanner->audit_mu_plugins() : array();
 		$core_info       = get_option( Solutiontech_Seguridad_Acceso::OPTION_CORE_INTEGRITY, array() );
 		$logs_404        = Solutiontech_Seguridad_Acceso_Storage::instance()->get_404_logs( 100 );
 
 		$auditor         = Solutiontech_Seguridad_Acceso_Compliance_Auditor::instance();
 		$sys_checks      = $auditor->audit_system_posture();
 		$inactive_admins = $auditor->audit_inactive_admins( isset( $settings['inactive_admin_days'] ) ? (int) $settings['inactive_admin_days'] : 90 );
-		$compliance      = $auditor->get_compliance_matrix( $settings, $php_status, $fim_scan, $cve_count );
+		$compliance      = $auditor->get_compliance_matrix( $settings, $php_status, $fim_scan, $cve_count, $malware_scan );
 
 		$timeline        = $this->build_timeline_series( $stats['threat_events'], $period );
 
@@ -405,6 +435,8 @@ final class Solutiontech_Seguridad_Acceso_Reports {
 			'fim_scan'        => $fim_scan,
 			'quarantine_list' => $quarantine_list,
 			'mu_status'       => $mu_status,
+			'malware_scan'    => $malware_scan,
+			'mu_audit'        => $mu_audit,
 			'core_info'       => is_array( $core_info ) ? $core_info : array(),
 			'logs_404'        => array_slice( array_values( $logs_404 ), 0, 10 ),
 			'sys_checks'      => $sys_checks,
@@ -481,7 +513,7 @@ final class Solutiontech_Seguridad_Acceso_Reports {
 
 		if ( 'json' === $format ) {
 			$json_payload = array(
-				'schema_version'  => '3.0.0',
+				'schema_version'  => '3.1.0',
 				'generated_at'    => gmdate( 'c', $ctx['generated_at'] ),
 				'agency'          => $ctx['agency'],
 				'site_name'       => $ctx['site_name'],
@@ -514,6 +546,13 @@ final class Solutiontech_Seguridad_Acceso_Reports {
 					'items'  => isset( $ctx['cve_data']['vulnerable_items'] ) ? $ctx['cve_data']['vulnerable_items'] : array(),
 				),
 				'fim_integrity'   => $ctx['fim_scan'],
+				'malware_scan'    => $ctx['malware_scan'],
+				'mu_plugins_audit'=> array(
+					'status'             => isset( $ctx['mu_audit']['status'] ) ? $ctx['mu_audit']['status'] : 'clean',
+					'total_files'        => isset( $ctx['mu_audit']['total_files'] ) ? (int) $ctx['mu_audit']['total_files'] : 0,
+					'threats_count'      => isset( $ctx['mu_audit']['threats'] ) ? count( $ctx['mu_audit']['threats'] ) : 0,
+					'unauthorized_count' => isset( $ctx['mu_audit']['unauthorized_files'] ) ? count( $ctx['mu_audit']['unauthorized_files'] ) : 0,
+				),
 				'quarantine_count'=> count( $ctx['quarantine_list'] ),
 				'system_checks'   => $ctx['sys_checks'],
 				'compliance'      => $ctx['compliance'],
@@ -735,14 +774,15 @@ final class Solutiontech_Seguridad_Acceso_Reports {
 					<div class="st-kpi-sub"><?php echo 0 === $ctx['cve_count'] ? esc_html__( 'Core, plugins y PHP al día', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Hallazgos abiertos', 'solutiontech-seguridad-de-acceso' ); ?></div>
 				</div>
 				<div class="st-kpi">
-					<div class="st-kpi-lbl"><?php esc_html_e( 'Integridad FIM & Core', 'solutiontech-seguridad-de-acceso' ); ?></div>
+					<div class="st-kpi-lbl"><?php esc_html_e( 'Integridad, Malware & MU', 'solutiontech-seguridad-de-acceso' ); ?></div>
 					<?php
-					$fim_ok = empty( $fim['status'] ) || 'clean' === $fim['status'];
+					$mal_ok = ( empty( $ctx['malware_scan']['status'] ) || 'clean' === $ctx['malware_scan']['status'] ) && ( empty( $ctx['mu_audit']['status'] ) || 'clean' === $ctx['mu_audit']['status'] );
+					$fim_ok = ( empty( $fim['status'] ) || 'clean' === $fim['status'] ) && $mal_ok;
 					?>
-					<div class="st-kpi-val" style="font-size:20px;padding-top:4px;color:<?php echo $fim_ok ? '#059669' : '#d97706'; ?>;">
-						<?php echo $fim_ok ? esc_html__( 'Verificada', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Cambios', 'solutiontech-seguridad-de-acceso' ); ?>
+					<div class="st-kpi-val" style="font-size:20px;padding-top:4px;color:<?php echo $fim_ok ? '#059669' : '#dc2626'; ?>;">
+						<?php echo $fim_ok ? esc_html__( 'Verificada', 'solutiontech-seguridad-de-acceso' ) : esc_html__( 'Revisar', 'solutiontech-seguridad-de-acceso' ); ?>
 					</div>
-					<div class="st-kpi-sub"><?php echo esc_html( sprintf( '%d %s', count( $ctx['quarantine_list'] ), __( 'en cuarentena', 'solutiontech-seguridad-de-acceso' ) ) ); ?></div>
+					<div class="st-kpi-sub"><?php echo esc_html( sprintf( '%d MU · %d %s', isset( $ctx['mu_audit']['total_files'] ) ? (int) $ctx['mu_audit']['total_files'] : 0, count( $ctx['quarantine_list'] ), __( 'en cuarentena', 'solutiontech-seguridad-de-acceso' ) ) ); ?></div>
 				</div>
 			</section>
 
