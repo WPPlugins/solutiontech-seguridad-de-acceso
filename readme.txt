@@ -4,18 +4,20 @@ Tags: login, security, audit log, brute force, content protection
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.1.0
+Stable tag: 3.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Enterprise WordPress security suite: malware scanner, must-use plugin watchdog, firewall, file integrity quarantine, Passkeys, 2FA, and CVE reports.
+Enterprise WordPress security suite: pre-PHP .htaccess shields, upload firewall, malware & mu-plugins watchdog, Passkeys, 2FA, and CVE reports.
 
 == Description ==
 
-**Solutiontech Seguridad de acceso** is an enterprise-grade cybersecurity and perimeter defense suite for WordPress built to protect authentication, block active attacks in real time, safeguard database and file integrity, and synchronize threat intelligence across sites — without modifying WordPress core files or editing `.htaccess`.
+**Solutiontech Seguridad de acceso** is an enterprise-grade cybersecurity and perimeter defense suite for WordPress built to protect authentication, block active attacks in real time, safeguard database and file integrity, and synchronize threat intelligence across sites — without modifying WordPress core files.
 
-### 1. Web Application Firewall (Micro-WAF), Pre-WP MU Shield & Custom Rules
-* **Real-Time Perimeter Micro-WAF:** Inspects incoming requests (URI, query strings, headers, `POST` forms, and `application/json` payloads) with multi-level URL decoding to block **SQL Injection (SQLi)**, **Cross-Site Scripting (XSS)**, **Local File Inclusion / Path Traversal / Remote Code Execution (LFI / RCE)**, and automated vulnerability scanners (SQLMap, WPScan, Nikto, Acunetix).
+### 1. Web Application Firewall (Micro-WAF), Pre-PHP .htaccess Shields & Custom Rules
+* **1-Click Pre-PHP `.htaccess` Server Shields & Edge Snippets:** Optional non-destructive Apache/LiteSpeed `.htaccess` blocks for `/wp-content/upgrade/` (denies HTTP access before PHP starts to close `CVE-2026-119977` upgrade-window probes and eliminate email alert floods) and `/wp-content/uploads/` (blocks `.php`/`.phtml`/`.phar`/CGI execution while keeping media working), plus 1-click `wp-config.php` (`0440`) and `.htaccess` (`0444`) permission hardening and copyable Nginx / Cloudflare WAF rules.
+* **Real-Time Upload Firewall (`wp_handle_upload_prefilter`):** Inspects uploads before they enter `/wp-content/uploads/`, blocking executable extensions, suspicious double extensions (`avatar.php.jpg`), embedded PHP tags inside images/PDFs/text, and malicious SVG scripts or event handlers.
+* **Real-Time Perimeter Micro-WAF with Instant Trap-Path Ban & Alert Cooldown:** Inspects incoming requests (URI, query strings, headers, `POST` forms, and `application/json` payloads) with multi-level URL decoding to block **SQL Injection (SQLi)**, **Cross-Site Scripting (XSS)**, **Local File Inclusion / Path Traversal / Remote Code Execution (LFI / RCE)**, and automated scanners. Bans attackers on the 1st attempt when probing trap paths (`/wp-content/upgrade/`, `setup-config.php`, `.env`, PHP wrappers) and groups massive WAF botnet email bursts under a configurable global cooldown window while keeping critical integrity alerts immediate.
 * **Pre-WordPress Early Shield (MU-Plugin WAF Bridge):** Optional 1-click deployment of a lightweight `mu-plugins` loader (`solutiontech-waf-bridge.php`) to stop hostile IPs, SQLi, PHP2Shell, phpAfterShell, and LFI payloads before third-party plugins or themes load.
 * **PHP2Shell, phpAfterShell, Late-2026 PHP & Sensitive Path Shields (`CVE-2026-119977`, `CVE-2026-87902`, `CVE-2026-109555`, `CVE-2026-151113`, `CVE-2026-109618/19`, `CVE-2026-126714`, `CVE-2026-129289`):** Blocks unauthorized access to `/wp-content/upgrade/` (Upgrade-Window RCE CISA KEV), `setup-config.php`, `install.php`, `/wp-content/uploads/*.php`, `.env`/`.git`/`wp-config.bak`, dangerous PHP stream wrappers (`php://filter`, `php://input`, `phar://`, `expect://`, `data://text`), chunked `multipart/form-data` `mod_php` UAF payloads, low-privilege PHP object injection gadgets, `PHP_SESSION_UPLOAD_PROGRESS` abuse, and HTTP Request Smuggling.
 * **Custom Firewall Rules Engine:** Build custom rules targeting URI, Query String, User-Agent, or POST payloads using exact, contains, prefix, or ReDoS-safe regular expression matching in either `HTTP 403` Block mode or Forensic Monitor mode.
@@ -50,7 +52,9 @@ Enterprise WordPress security suite: malware scanner, must-use plugin watchdog, 
 
 ### 6. System Hardening, Sessions, Redirects, WP-CLI & Executive Reports
 * **Core Hardening & HTTP Security Headers:** Hides WP version metadata, removes legacy discovery links (RSD, WLWManifest, oEmbed), blocks author enumeration (`?author=1` and `/wp/v2/users`), disables XML-RPC, enforces `DISALLOW_FILE_EDIT` / optional `DISALLOW_FILE_MODS`, and adds `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and `HSTS`.
-* **Dedicated SQL Audit Tables & WP-CLI:** Indexed SQL storage (`wp_st_audit_logs` and `wp_st_404_logs`) and `wp solutiontech` CLI commands (`status`, `scan-cve`, `scan-fim`, `scan-malware`, `audit-mu`, `clean-upgrade`, `plugins`, `unban`, `panic-logout`, `resync-sentinel`).
+* **Timed Read-Only Write Lock, Owner Lock & Anti-Tamper PIN:** Keep plugin/theme installation and editing locked by default with password-confirmed 15/30/60-minute temporary maintenance windows and auto re-lock; lock designated owner accounts against modification or deletion by any other administrator; and set an optional hashed Anti-Tamper PIN to prevent unauthorized plugin deactivation or disabling of critical security shields (with `SOLUTIONTECH_ACCESS_RECOVERY` emergency escape hatch).
+* **WP-Cron Malware Sentinel & Outbound HTTP (Egress) Firewall:** Audits `_get_cron_array()` for suspicious/obfuscated hooks, callbacks registered from `/uploads/`, `/tmp/`, `/mu-plugins/`, or `eval()`, short intervals, and orphaned tasks with 1-click removal; monitors recent external HTTP hosts and optionally blocks outbound C2 raw-IP connections and custom blocked domains.
+* **Dedicated SQL Audit Tables & WP-CLI:** Indexed SQL storage (`wp_st_audit_logs` and `wp_st_404_logs`) and `wp solutiontech` CLI commands (`status`, `shields`, `scan-cve`, `scan-fim`, `scan-malware`, `audit-mu`, `clean-upgrade`, `plugins`, `unban`, `panic-logout`, `resync-sentinel`).
 * **Sessions & Global Kill-Switch:** View active sessions, enforce single-session/inactivity policies, receive new-device alerts, and revoke all active sessions in one click.
 * **404 Monitor & Redirect Manager:** Tracks 404 URLs without storing personal data and manages `301`, `302`, `307`, and `308` redirects to internal paths or external URLs with loop protection.
 * **Interactive Executive Reports & OWASP/ISO Compliance:** Generates executive HTML/PDF and structured JSON reports with period selection (`24h`, `7d`, `30d`, `90d`), interactive SVG charts, OWASP Top 10 / ISO 27001 posture scoring, scheduled weekly/monthly emails, and alerts via Email, Discord, Slack, Telegram, and JSON Webhooks.
@@ -73,7 +77,7 @@ Use the emergency recovery URL displayed inside the plugin settings page and sto
 
 = Does the plugin modify .htaccess or server configuration files? =
 
-No. All protections (login cloaking, Micro-WAF, rate limiting, IP filtering, redirects, and session controls) run dynamically in PHP within WordPress without modifying `.htaccess` or core files. Only optional modules that you explicitly enable (such as the MU-Plugin Bridge or Quarantine Vault `.htaccess` guard) create isolated files inside `wp-content/mu-plugins/` or `wp-content/uploads/solutiontech-quarantine/`.
+Never automatically and never inside WordPress core files. By default all protections run dynamically in PHP. Under *Advanced Shield (Blindaje Avanzado)*, administrators can optionally deploy or cleanly remove isolated, non-destructive `.htaccess` blocks inside `/wp-content/upgrade/` and `/wp-content/uploads/` (as well as the optional MU-Plugin Bridge or Quarantine Vault `.htaccess` guard) in one click.
 
 = Why are plugin and theme installation/update buttons hidden on a protected site? =
 
@@ -150,6 +154,18 @@ This plugin does not collect or send telemetry without administrator consent. Al
 4. Live Forensic Audit Log with instant search, category filters, Executive Reports, and CSV/JSON exports.
 
 == Changelog ==
+
+= 3.2.0 =
+* **Advanced Anti-Intrusion & Anti-Sabotage Suite (`includes/class-hardening-shield.php`) + New "Blindaje Avanzado" Console:**
+  * **1-Click Pre-PHP `.htaccess` Shields & Critical File Permissions:** Non-destructive Apache/LiteSpeed `.htaccess` deployment and clean removal for `/wp-content/upgrade/` (`Require all denied`, pre-PHP mitigation for `CVE-2026-119977`) and `/wp-content/uploads/` (blocks PHP/PHTML/PHAR/CGI execution without breaking media), 1-click read-only `chmod` hardening for `wp-config.php` (`0440`) and `.htaccess` (`0444`), and copy-ready Nginx & Cloudflare WAF rules.
+  * **Instant 1st-Attempt Ban on Trap Paths & WAF Alert Email Anti-Spam Cooldown:** Immediately bans IPs on attempt #1 when probing sensitive trap paths (`/wp-content/upgrade/`, `setup-config.php`, `.env`, PHP stream wrappers), and introduces a configurable global cooldown window (`0 / 15 / 60 / 360 / 1440` min, default `60` min) with a suppressed-attack counter summary so botnet waves never flood your inbox while critical integrity alerts still fire immediately.
+  * **Real-Time Upload Firewall (`wp_handle_upload_prefilter`):** Blocks executable extensions, double extensions (`photo.php.jpg`), embedded `<?php`/`<?=` code in images/PDFs/text, and malicious SVG scripts/event handlers before files reach `/uploads/`.
+  * **Timed Read-Only Write Lock, HMAC Sealed Plugin Allowlist & OS Directory Lock (`0555`):** Blocks `file_mod_allowed` and plugin/theme install/edit/update capabilities by default with password-confirmed `15`/`30`/`60`-minute unlock windows; adds a cryptographically sealed `HMAC-SHA256` plugin allowlist that strips unauthorized plugins via `option_active_plugins` (including early in the MU-Bridge), blocks silent activation via `pre_update_option_active_plugins` while capturing a **Forensic PHP Backtrace** pinpointing the hidden dropper file and line number, optionally auto-quarantines and deletes unauthorized plugin folders dropped directly onto disk, and provides 1-click OS-level read-only (`0555`) locking on `/wp-content/plugins/` and `/wp-content/mu-plugins/` synced with the temporary write window.
+  * **Dropper Hunter & Unknown Core PHP Detection:** Added specialized Malware Scanner signatures detecting plugin-reinstaller droppers, silent `active_plugins` tampering, and dynamic fake plugin headers, and upgraded Core Integrity Checksums to flag unknown extra `.php` files dropped inside `wp-includes/`, `wp-admin/`, or the WordPress root directory.
+  * **Owner Lock & Anti-Tamper PIN:** Protects selected administrator accounts from being edited, demoted, or deleted by any other user (including another compromised admin) with self-preservation in settings; optional hashed Anti-Tamper PIN protects the plugin against unauthorized deactivation on `plugins.php` and blocks turning off critical shields until PIN-unlocked (with `SOLUTIONTECH_ACCESS_RECOVERY` emergency override).
+  * **WP-Cron Malware Sentinel & Cleaner:** Inspects `_get_cron_array()` for suspicious/obfuscated hooks, callbacks loaded from `/uploads/`, `/tmp/`, `/mu-plugins/`, or `eval()`, short intervals (`< 5 min`), and orphaned tasks with 1-click safe deletion.
+  * **Outbound HTTP (Egress) Firewall (`pre_http_request`):** Logs recent external hosts (bounded 50-entry ring buffer) and optionally blocks outbound requests to raw IP addresses (C2/droppers) and custom blocked domains while always allowing WordPress.org, CVE/HIBP/Turnstile/reCAPTCHA, and custom allowed domains.
+  * **Site Health, Executive Reports, Compliance & WP-CLI:** Added Site Health test `solutiontech_server_shields`, `.htaccess` posture checks in Compliance Auditor, dynamic shield & WP-Cron recommendations in Executive Reports (JSON schema `3.2.0`), and `wp solutiontech shields [--deploy-upgrade] [--deploy-uploads] [--cron-audit]`.
 
 = 3.1.0 =
 * Deep Malicious Script & Code Analyzer (`includes/class-malware-scanner.php`): Added a full static + heuristic (Shannon entropy) malware scanning engine with a dedicated **Malware Scanner** sidebar console supporting Quick (`mu-plugins`, `uploads`, `upgrade`, root `.htaccess`/`wp-config.php`/`index.php`, and database) and Deep (`+ plugins` and `themes`) scans, exact line numbers, risk scoring, interactive severity filters, read-only code inspection, 1-click Quarantine Vault isolation, and SHA-256-pinned false-positive ignore management.

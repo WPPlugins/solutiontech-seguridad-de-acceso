@@ -151,7 +151,7 @@ final class Solutiontech_Seguridad_Acceso_MU_Bridge {
 /**
  * __ST_MU_PLUGIN_HEADER__
  * Description: Puente perimetral de ejecución temprana generado por Solutiontech Seguridad de acceso para bloquear IPs maliciosas e inyecciones críticas antes de cargar plugins de terceros.
- * Version: 3.1.0
+ * Version: 3.2.0
  * Author: solutiontechcl
  */
 
@@ -295,6 +295,46 @@ if ( ( defined( 'WP_CLI' ) && WP_CLI ) || ( defined( 'SOLUTIONTECH_ACCESS_RECOVE
 		status_header( 403 );
 		nocache_headers();
 		exit( 'Blocked by Solutiontech Early LFI Shield (403).' );
+	}
+
+	// Candado temprano Pre-Plugins: impide que plugins no sellados en la lista blanca HMAC lleguen a cargarse.
+	if ( ! empty( $settings['plugin_allowlist_lock_enabled'] ) && function_exists( 'add_filter' ) ) {
+		add_filter(
+			'option_active_plugins',
+			static function ( $active_plugins ) {
+				if ( ! is_array( $active_plugins ) ) {
+					return $active_plugins;
+				}
+				if ( (int) get_transient( 'solutiontech_write_lock_unlocked_until' ) > time() ) {
+					return $active_plugins;
+				}
+				$allow = get_option( 'solutiontech_seguridad_acceso_plugin_allowlist', array() );
+				if ( ! is_array( $allow ) || empty( $allow['slugs'] ) || ! is_array( $allow['slugs'] ) || empty( $allow['hmac'] ) ) {
+					return $active_plugins;
+				}
+				$slugs = array_values( array_unique( array_map( 'strval', $allow['slugs'] ) ) );
+				sort( $slugs );
+				$hmac_key = ( defined( 'AUTH_KEY' ) ? AUTH_KEY : '' )
+					. '|' . ( defined( 'AUTH_SALT' ) ? AUTH_SALT : '' )
+					. '|' . ( defined( 'SECURE_AUTH_SALT' ) ? SECURE_AUTH_SALT : '' )
+					. '|' . ( defined( 'ABSPATH' ) ? ABSPATH : __FILE__ )
+					. '|plugin_allowlist';
+				$expected = hash_hmac( 'sha256', wp_json_encode( $slugs ), $hmac_key );
+				if ( ! hash_equals( $expected, (string) $allow['hmac'] ) ) {
+					return $active_plugins;
+				}
+				$clean = array();
+				foreach ( $active_plugins as $pf ) {
+					$pf_norm = ltrim( str_replace( '\\', '/', trim( (string) $pf ) ), '/' );
+					$slug    = false !== strpos( $pf_norm, '/' ) ? explode( '/', $pf_norm, 2 )[0] : $pf_norm;
+					if ( 'solutiontech-seguridad-de-acceso' === $slug || in_array( $slug, $slugs, true ) ) {
+						$clean[] = $pf;
+					}
+				}
+				return $clean;
+			},
+			999
+		);
 	}
 } )();
 PHP;

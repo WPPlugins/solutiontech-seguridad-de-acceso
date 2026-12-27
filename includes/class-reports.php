@@ -152,8 +152,32 @@ final class Solutiontech_Seguridad_Acceso_Reports {
 		$sys_checks   = $ctx['sys_checks'];
 		$inactive     = $ctx['inactive_admins'];
 		$mu_status    = $ctx['mu_status'];
-		$malware_scan = isset( $ctx['malware_scan'] ) && is_array( $ctx['malware_scan'] ) ? $ctx['malware_scan'] : array();
-		$mu_audit     = isset( $ctx['mu_audit'] ) && is_array( $ctx['mu_audit'] ) ? $ctx['mu_audit'] : array();
+		$malware_scan     = isset( $ctx['malware_scan'] ) && is_array( $ctx['malware_scan'] ) ? $ctx['malware_scan'] : array();
+		$mu_audit         = isset( $ctx['mu_audit'] ) && is_array( $ctx['mu_audit'] ) ? $ctx['mu_audit'] : array();
+		$htaccess_shields = isset( $ctx['htaccess_shields'] ) && is_array( $ctx['htaccess_shields'] ) ? $ctx['htaccess_shields'] : array();
+		$cron_audit       = isset( $ctx['cron_audit'] ) && is_array( $ctx['cron_audit'] ) ? $ctx['cron_audit'] : array();
+
+		if ( ! empty( $cron_audit['suspicious_count'] ) ) {
+			$recs[] = array(
+				'priority' => 'CRÍTICA',
+				'color'    => '#dc2626',
+				'title'    => sprintf(
+					/* translators: %d: suspicious cron event count */
+					__( 'Eliminar %d tarea(s) WP-Cron sospechosas detectadas', 'solutiontech-seguridad-de-acceso' ),
+					absint( $cron_audit['suspicious_count'] )
+				),
+				'detail'   => __( 'El Auditor WP-Cron detectó tareas programadas con callbacks inyectados, nombres ofuscados o intervalos anómalos (< 5 min). Revisa Blindaje Avanzado para cortar posibles reinfecciones.', 'solutiontech-seguridad-de-acceso' ),
+			);
+		}
+
+		if ( ! empty( $htaccess_shields ) && ( empty( $htaccess_shields['upgrade']['active'] ) || empty( $htaccess_shields['uploads']['active'] ) ) ) {
+			$recs[] = array(
+				'priority' => 'ALTA',
+				'color'    => '#d97706',
+				'title'    => __( 'Activar Escudos .htaccess Pre-PHP en /wp-content/upgrade/ y /uploads/', 'solutiontech-seguridad-de-acceso' ),
+				'detail'   => __( 'Despliega en 1 clic los escudos .htaccess desde Blindaje Avanzado para bloquear accesos HTTP a /upgrade/ (CVE-2026-119977) y ejecución PHP en /uploads/ antes de que PHP arranque.', 'solutiontech-seguridad-de-acceso' ),
+			);
+		}
 
 		if ( ! empty( $malware_scan['critical_count'] ) || ! empty( $malware_scan['high_count'] ) || ( isset( $mu_audit['status'] ) && 'danger' === $mu_audit['status'] ) ) {
 			$mal_total = isset( $malware_scan['total_findings'] ) ? (int) $malware_scan['total_findings'] : count( isset( $mu_audit['threats'] ) ? $mu_audit['threats'] : array() );
@@ -392,10 +416,13 @@ final class Solutiontech_Seguridad_Acceso_Reports {
 		$fim_scan        = $fim->get_last_scan();
 		$quarantine_list = $fim->get_quarantine_list();
 		$mu_status       = Solutiontech_Seguridad_Acceso_MU_Bridge::instance()->get_status();
-		$malware_scanner = class_exists( 'Solutiontech_Seguridad_Acceso_Malware_Scanner' ) ? Solutiontech_Seguridad_Acceso_Malware_Scanner::instance() : null;
-		$malware_scan    = $malware_scanner ? $malware_scanner->get_last_scan() : array();
-		$mu_audit        = $malware_scanner ? $malware_scanner->audit_mu_plugins() : array();
-		$core_info       = get_option( Solutiontech_Seguridad_Acceso::OPTION_CORE_INTEGRITY, array() );
+		$malware_scanner  = class_exists( 'Solutiontech_Seguridad_Acceso_Malware_Scanner' ) ? Solutiontech_Seguridad_Acceso_Malware_Scanner::instance() : null;
+		$malware_scan     = $malware_scanner ? $malware_scanner->get_last_scan() : array();
+		$mu_audit         = $malware_scanner ? $malware_scanner->audit_mu_plugins() : array();
+		$hardening_shield = class_exists( 'Solutiontech_Seguridad_Acceso_Hardening_Shield' ) ? Solutiontech_Seguridad_Acceso_Hardening_Shield::instance() : null;
+		$htaccess_shields = $hardening_shield ? $hardening_shield->get_htaccess_shields_status() : array();
+		$cron_audit       = $hardening_shield ? $hardening_shield->audit_wp_cron() : array();
+		$core_info        = get_option( Solutiontech_Seguridad_Acceso::OPTION_CORE_INTEGRITY, array() );
 		$logs_404        = Solutiontech_Seguridad_Acceso_Storage::instance()->get_404_logs( 100 );
 
 		$auditor         = Solutiontech_Seguridad_Acceso_Compliance_Auditor::instance();
@@ -435,9 +462,11 @@ final class Solutiontech_Seguridad_Acceso_Reports {
 			'fim_scan'        => $fim_scan,
 			'quarantine_list' => $quarantine_list,
 			'mu_status'       => $mu_status,
-			'malware_scan'    => $malware_scan,
-			'mu_audit'        => $mu_audit,
-			'core_info'       => is_array( $core_info ) ? $core_info : array(),
+			'malware_scan'     => $malware_scan,
+			'mu_audit'         => $mu_audit,
+			'htaccess_shields' => $htaccess_shields,
+			'cron_audit'       => $cron_audit,
+			'core_info'        => is_array( $core_info ) ? $core_info : array(),
 			'logs_404'        => array_slice( array_values( $logs_404 ), 0, 10 ),
 			'sys_checks'      => $sys_checks,
 			'inactive_admins' => $inactive_admins,
@@ -513,7 +542,7 @@ final class Solutiontech_Seguridad_Acceso_Reports {
 
 		if ( 'json' === $format ) {
 			$json_payload = array(
-				'schema_version'  => '3.1.0',
+				'schema_version'  => '3.2.0',
 				'generated_at'    => gmdate( 'c', $ctx['generated_at'] ),
 				'agency'          => $ctx['agency'],
 				'site_name'       => $ctx['site_name'],
@@ -552,6 +581,15 @@ final class Solutiontech_Seguridad_Acceso_Reports {
 					'total_files'        => isset( $ctx['mu_audit']['total_files'] ) ? (int) $ctx['mu_audit']['total_files'] : 0,
 					'threats_count'      => isset( $ctx['mu_audit']['threats'] ) ? count( $ctx['mu_audit']['threats'] ) : 0,
 					'unauthorized_count' => isset( $ctx['mu_audit']['unauthorized_files'] ) ? count( $ctx['mu_audit']['unauthorized_files'] ) : 0,
+				),
+				'htaccess_shields'=> array(
+					'upgrade_active' => ! empty( $ctx['htaccess_shields']['upgrade']['active'] ),
+					'uploads_active' => ! empty( $ctx['htaccess_shields']['uploads']['active'] ),
+				),
+				'cron_audit'      => array(
+					'total'            => isset( $ctx['cron_audit']['total'] ) ? (int) $ctx['cron_audit']['total'] : 0,
+					'suspicious_count' => isset( $ctx['cron_audit']['suspicious_count'] ) ? (int) $ctx['cron_audit']['suspicious_count'] : 0,
+					'orphan_count'     => isset( $ctx['cron_audit']['orphan_count'] ) ? (int) $ctx['cron_audit']['orphan_count'] : 0,
 				),
 				'quarantine_count'=> count( $ctx['quarantine_list'] ),
 				'system_checks'   => $ctx['sys_checks'],

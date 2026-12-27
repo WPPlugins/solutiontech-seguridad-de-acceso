@@ -38,6 +38,10 @@ final class Solutiontech_Seguridad_Acceso_CLI {
 		WP_CLI::log( sprintf( 'Score de Seguridad: %d%% (%s) - %d/%d controles activos', $status['score'], $status['level'], $status['enabled'], $status['total'] ) );
 		WP_CLI::log( sprintf( 'Motor PHP: %s (%s)', $php_info['clean_version'], ! empty( $php_info['is_vulnerable'] ) ? 'VULNERABLE -> ' . $php_info['patched_version'] : 'Parcheado / Seguro' ) );
 		WP_CLI::log( sprintf( 'Escudo MU-Plugin Temprano: %s | MU-Plugins: %d archivo(s) (Amenazas: %d, No autorizados: %d)', ! empty( $mu['installed'] ) ? 'Instalado' : 'No instalado', (int) $mu_audit['total_files'], count( $mu_audit['threats'] ), count( $mu_audit['unauthorized_files'] ) ) );
+		if ( class_exists( 'Solutiontech_Seguridad_Acceso_Hardening_Shield' ) ) {
+			$ht = Solutiontech_Seguridad_Acceso_Hardening_Shield::instance()->get_htaccess_shields_status();
+			WP_CLI::log( sprintf( 'Escudos .htaccess Pre-PHP: /upgrade/=%s | /uploads/=%s', ! empty( $ht['upgrade']['active'] ) ? 'Activo' : 'Inactivo', ! empty( $ht['uploads']['active'] ) ? 'Activo' : 'Inactivo' ) );
+		}
 		WP_CLI::log( sprintf( 'Eventos en Audit Log SQL: %d | Archivos en Cuarentena: %d', $storage->count_audit_logs(), count( $quar ) ) );
 	}
 
@@ -301,6 +305,95 @@ final class Solutiontech_Seguridad_Acceso_CLI {
 			);
 		}
 		WP_CLI\Utils\format_items( $format, $rows, array( 'plugin', 'version', 'status', 'installed_by', 'source', 'date' ) );
+	}
+
+	/**
+	 * Audita y despliega Escudos .htaccess Pre-PHP (/upgrade/ y /uploads/) y audita tareas WP-Cron.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--deploy-upgrade]
+	 * : Despliega el escudo .htaccess en /wp-content/upgrade/ (CVE-2026-119977).
+	 *
+	 * [--deploy-uploads]
+	 * : Despliega el escudo .htaccess anti-PHP en /wp-content/uploads/.
+	 *
+	 * [--cron-audit]
+	 * : Muestra la auditoría de tareas WP-Cron sospechosas o huérfanas.
+	 *
+	 * [--seal-plugins]
+	 * : Sella con HMAC-SHA256 la lista actual de plugins instalados en /wp-content/plugins/.
+	 *
+	 * [--audit-plugins]
+	 * : Compara los plugins en disco contra la lista blanca HMAC sellada.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp solutiontech shields
+	 *     wp solutiontech shields --deploy-upgrade --deploy-uploads --seal-plugins
+	 *     wp solutiontech shields --cron-audit --audit-plugins
+	 *
+	 * @subcommand shields
+	 */
+	public function shields( $args, $assoc_args ) {
+		unset( $args );
+		$shield = Solutiontech_Seguridad_Acceso_Hardening_Shield::instance();
+
+		if ( ! empty( $assoc_args['deploy-upgrade'] ) ) {
+			$res = $shield->deploy_htaccess_shield( 'upgrade' );
+			if ( is_wp_error( $res ) ) {
+				WP_CLI::error( $res->get_error_message() );
+			}
+			WP_CLI::success( 'Escudo .htaccess Pre-PHP desplegado en /wp-content/upgrade/.' );
+		}
+		if ( ! empty( $assoc_args['deploy-uploads'] ) ) {
+			$res = $shield->deploy_htaccess_shield( 'uploads' );
+			if ( is_wp_error( $res ) ) {
+				WP_CLI::error( $res->get_error_message() );
+			}
+			WP_CLI::success( 'Escudo .htaccess Anti-PHP desplegado en /wp-content/uploads/.' );
+		}
+		if ( ! empty( $assoc_args['seal-plugins'] ) ) {
+			$sealed = $shield->seal_plugin_allowlist();
+			WP_CLI::success( sprintf( 'Lista blanca HMAC-SHA256 de plugins sellada (%d plugins autorizados).', count( $sealed['slugs'] ) ) );
+		}
+
+		$st = $shield->get_htaccess_shields_status();
+		WP_CLI::log(
+			sprintf(
+				'Escudos .htaccess: /wp-content/upgrade/ = %s | /wp-content/uploads/ = %s',
+				! empty( $st['upgrade']['active'] ) ? 'ACTIVO' : 'INACTIVO',
+				! empty( $st['uploads']['active'] ) ? 'ACTIVO' : 'INACTIVO'
+			)
+		);
+
+		if ( ! empty( $assoc_args['audit-plugins'] ) ) {
+			$pa = $shield->audit_plugins_against_allowlist();
+			WP_CLI::log( sprintf( 'Candado HMAC Plugins: %s | Autorizados: %d | En disco: %d | Intrusos: %d', $pa['status'], $pa['allowed_count'], $pa['disk_count'], count( $pa['unauthorized'] ) ) );
+			if ( ! empty( $pa['unauthorized'] ) ) {
+				WP_CLI\Utils\format_items( 'table', $pa['unauthorized'], array( 'slug', 'owner_uid', 'main_file' ) );
+				WP_CLI::warning( 'Se detectaron plugins intrusos no autorizados en disco.' );
+			} else {
+				WP_CLI::success( 'Sin plugins no autorizados en /wp-content/plugins/.' );
+			}
+		}
+
+		if ( ! empty( $assoc_args['cron-audit'] ) ) {
+			$cron = $shield->audit_wp_cron();
+			WP_CLI::log( sprintf( 'WP-Cron: %d tareas totales | %d sospechosas | %d huérfanas', $cron['total'], $cron['suspicious_count'], $cron['orphan_count'] ) );
+			if ( ! empty( $cron['events'] ) ) {
+				$rows = array();
+				foreach ( array_slice( $cron['events'], 0, 50 ) as $ev ) {
+					$rows[] = array(
+						'hook'     => $ev['hook'],
+						'status'   => $ev['status'],
+						'schedule' => $ev['schedule'],
+						'reason'   => $ev['reason'],
+					);
+				}
+				WP_CLI\Utils\format_items( 'table', $rows, array( 'hook', 'status', 'schedule', 'reason' ) );
+			}
+		}
 	}
 }
 

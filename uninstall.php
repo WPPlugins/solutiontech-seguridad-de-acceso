@@ -33,8 +33,16 @@ $solutiontech_seguridad_acceso_delete_site_data = static function () {
 	delete_option( 'solutiontech_seguridad_acceso_mu_allowlist' );
 	delete_option( 'solutiontech_seguridad_acceso_malware_ignore' );
 	delete_option( 'solutiontech_seguridad_acceso_plugin_provenance' );
+	delete_option( 'solutiontech_seguridad_acceso_egress_log' );
+	delete_option( 'solutiontech_seguridad_acceso_tamper_pin' );
+	delete_option( 'solutiontech_seguridad_acceso_plugin_allowlist' );
+	delete_option( 'solutiontech_seguridad_acceso_os_dir_lock' );
 	delete_transient( 'solutiontech_seguridad_acceso_cve_results' );
 	delete_transient( 'solutiontech_mu_watchdog_cache' );
+	delete_transient( 'solutiontech_write_lock_unlocked_until' );
+	delete_transient( 'solutiontech_waf_global_cooldown' );
+	delete_transient( 'solutiontech_waf_suppressed_count' );
+	delete_transient( 'solutiontech_plugin_watchdog_cache' );
 	delete_metadata( 'user', 0, 'solutiontech_seguridad_acceso_totp_secret', '', true );
 	delete_metadata( 'user', 0, 'solutiontech_seguridad_acceso_totp_enabled', '', true );
 	delete_metadata( 'user', 0, 'solutiontech_seguridad_acceso_backup_codes', '', true );

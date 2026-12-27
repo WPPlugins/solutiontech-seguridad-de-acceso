@@ -208,6 +208,30 @@ final class Solutiontech_Seguridad_Acceso_Compliance_Auditor {
 			);
 		}
 
+		// 7. Escudos .htaccess Pre-PHP en /wp-content/upgrade/ y /wp-content/uploads/.
+		if ( class_exists( 'Solutiontech_Seguridad_Acceso_Hardening_Shield' ) ) {
+			$ht_st   = Solutiontech_Seguridad_Acceso_Hardening_Shield::instance()->get_htaccess_shields_status();
+			$up_on   = ! empty( $ht_st['upgrade']['active'] );
+			$ul_on   = ! empty( $ht_st['uploads']['active'] );
+			$both_on = $up_on && $ul_on;
+			$checks[] = array(
+				'key'    => 'htaccess_pre_php_shields',
+				'label'  => __( 'Escudos .htaccess Pre-PHP (/upgrade/ y /uploads/)', 'solutiontech-seguridad-de-acceso' ),
+				'status' => $both_on ? 'ok' : 'warn',
+				'value'  => $both_on
+					? __( 'Ambos activos', 'solutiontech-seguridad-de-acceso' )
+					: sprintf(
+						/* translators: 1: upgrade shield state, 2: uploads shield state */
+						__( '/upgrade/: %1$s · /uploads/: %2$s', 'solutiontech-seguridad-de-acceso' ),
+						$up_on ? 'OK' : 'Off',
+						$ul_on ? 'OK' : 'Off'
+					),
+				'note'   => $both_on
+					? __( 'El servidor web bloquea accesos HTTP a /wp-content/upgrade/ y la ejecución PHP en /uploads/ antes de iniciar WordPress.', 'solutiontech-seguridad-de-acceso' )
+					: __( 'Despliega en 1 clic los escudos .htaccess desde Blindaje Avanzado para mitigar CVE-2026-119977 y webshells en /uploads/ antes de PHP.', 'solutiontech-seguridad-de-acceso' ),
+			);
+		}
+
 		return $checks;
 	}
 
@@ -247,8 +271,8 @@ final class Solutiontech_Seguridad_Acceso_Compliance_Auditor {
 			array(
 				'standard' => 'OWASP A03:2021 · Inyección (SQLi/XSS/RCE)',
 				'iso_ref'  => 'ISO 27001 A.8.26',
-				'control'  => __( 'Micro-WAF Perimetral, Escudo PHP2Shell/phpAfterShell y CSP', 'solutiontech-seguridad-de-acceso' ),
-				'status'   => ( $has_waf && $has_php_ok ) ? 'compliant' : 'attention',
+				'control'  => __( 'Micro-WAF Perimetral, Cortafuegos de Subidas, Escudo PHP2Shell/phpAfterShell y CSP', 'solutiontech-seguridad-de-acceso' ),
+				'status'   => ( $has_waf && $has_php_ok && ! empty( $settings['upload_firewall_enabled'] ) ) ? 'compliant' : 'attention',
 			),
 			array(
 				'standard' => 'OWASP A06:2021 · Componentes Vulnerables',
